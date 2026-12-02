@@ -91,8 +91,7 @@ func strike(at:Vector3,radius:float,damage:float,ice:=false) -> bool:
 func melee(player) -> bool:
 	if melee_cd>0: return false
 	melee_cd=.42
-	var ahead:Vector3=-player.xr.head.global_basis.z if player.xr else -player.transform.basis.z
-	ahead=Vector3(ahead.x,0,ahead.z).normalized()
+	var ahead:Vector3=player.facing()
 	var offset:Vector3=actor.position-player.position
 	var flat:=Vector3(offset.x,0,offset.z)
 	if flat.normalized().dot(ahead)<.30: return false
@@ -126,7 +125,8 @@ func step(dt:float,player) -> void:
 			move=heading*8.5
 			if flat.length()<1.33 and absf(offset.y)<1.65 and not struck:
 				struck=true
-				player_hp=maxf(0,player_hp-23.)
+				var guarding:bool=player.guards_against(heading)
+				player_hp=maxf(0,player_hp-(3. if guarding else 23.))
 				player.shake=.53
 				if player_hp<=0:
 					phase="lost"

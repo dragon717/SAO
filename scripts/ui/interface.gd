@@ -14,7 +14,16 @@ const PAPER := Color("#edf0edf4")
 const SILVER := Color("#c7cbca")
 const TYPE := Color("#40444a")
 const AMBER := Color("#d89b37")
-const TABS := ["Equipment", "Party", "Messages", "Quest", "System"]
+const TABS := ["Self", "Party", "Messages", "Quest", "System"]
+const TAB_HELP := ["查看自己的武器和剑技。","查看当前队伍成员。","回看原野里发生的事。","接受讨伐，或前往回廊。","调整视角、声音和空间模式。"]
+const TOUR := ["唤出菜单","选择装备","接受试炼","转移地点"]
+var tab_order: Array[int]=[1,2,0,3,4]
+var item_page := ""
+var pending_item := ""
+var tour_step := 0
+var hit_flash:=0.
+var displayed_hp:=100.
+var menu_tween: Tween
 var portrait: SubViewport
 var mannequin: Node3D
 var category := 0
@@ -112,6 +121,7 @@ func _draw() -> void:
 		"pause": _menu()
 		"confirm": _confirm()
 		"book": _book()
+		"tutorial": _tour()
 		_: _play()
 
 func _title() -> void:
@@ -128,6 +138,7 @@ func _title() -> void:
 	_text(Vector2(60,418),"艾恩葛朗特第一层    ·    元素与剑技沙盒",16,MIST)
 	_button(Rect2(60,470,270,51),"begin","进入原野",true)
 	_button(Rect2(60,536,270,45),"book","剑技手册")
+	_button(Rect2(60,591,270,40),"tour","操作教程")
 	_text(Vector2(60,675),"看向按钮，右手捏合确认" if game.xr_active() else "ENTER  确认",12,Color(IVORY,.77),small)
 	_line(Vector2(60,691),Vector2(1220,691),Color(IVORY,.27))
 	_text(Vector2(1089,675),"A I N C R A D    /    0 1",11,IVORY,small)
@@ -213,7 +224,7 @@ func refresh_portrait() -> void:
 	portrait.render_target_update_mode=SubViewport.UPDATE_ONCE
 
 func _profile() -> void:
-	_sheet(Rect2(261,192,251,331),"Kirito")
+	_sheet(Rect2(261,192,251,331),"Self")
 	var center := Vector2(386,358)
 	draw_arc(center,78,0,TAU,72,SILVER,1,true)
 	draw_arc(center,65,0,TAU,64,Color("#d9dcdb"),1,true)
@@ -224,56 +235,137 @@ func _profile() -> void:
 		_line(point,point+Vector2(signf(marker.x)*20,0),Color("#a5aaab"))
 		draw_circle(point,4,PAPER)
 		draw_arc(point,4,0,TAU,24,AMBER,1.4,true)
-	_center(Vector2(386,477),"Lv. 1",16,TYPE,small)
+	_center(Vector2(386,477),"Kirito    Lv. 1",16,TYPE,small)
 	_center(Vector2(386,502),"HP   %d / 100"%ceili(game.trial.player_hp),14,TYPE,small)
 
+func on_menu_open() -> void:
+	item_page=""
+	pending_item=""
+	if menu_tween: menu_tween.kill()
+	modulate.a=.3
+	menu_tween=create_tween()
+	menu_tween.tween_property(self,"modulate:a",1.,.15)
+
+func select_category(index: int) -> void:
+	var other:=tab_order.find(index)
+	if other>=0:
+		tab_order[other]=category
+		tab_order[2]=index
+	category=index
+	item_page=""
+	pending_item=""
+	game.sound.menu_click()
+
 func _menu() -> void:
-	draw_rect(Rect2(-inset/fit,size/fit),Color(.07,.09,.10,.25))
-	_profile()
-	for i in TABS.size():
+	if category==0:
+		_profile()
+	else:
+		_sheet(Rect2(261,192,251,331),TABS[category])
+		_category_icon(Vector2(386,335),category,TYPE)
+		_line(Vector2(280,389),Vector2(493,389),SILVER)
+		_center(Vector2(386,425),TAB_HELP[category],15,TYPE)
+	for i in tab_order.size():
+		var id:=tab_order[i]
 		var p:=Vector2(568,221+i*69)
-		_round(p,27,"tab%d"%i,AMBER if category==i else Color("#939b9d"))
-		_category_icon(p,i,Color.WHITE)
-	var rect:=Rect2(622,192,365,331)
-	_sheet(rect,TABS[category])
-	var x:=rect.position.x+19
+		_round(p,27,"tab%d"%id,AMBER if category==id else Color("#99a1a3"))
+		_category_icon(p,id,Color.WHITE)
+	var x:=622.
 	match category:
 		0:
-			_row(Rect2(x,270,327,46),"book","剑技手册")
-			_text(Vector2(x+10,355),"装备中",13,TYPE)
-			_glyph(Vector2(x+28,392),game.slot,1.1,TYPE)
-			_text(Vector2(x+53,400),"单手剑" if game.xr_active() and game.xr.sword_mode else str(Arts.LIST[game.slot][0]),21,TYPE)
-			if game.xr_active():
-				_row(Rect2(x,426,327,42),"sword","装备单手剑")
+			_row(Rect2(x,285,240,42),"items","Items · 物品",item_page=="items")
+			_row(Rect2(x,333,240,42),"book","Skills · 剑技")
+			_row(Rect2(x,381,240,42),"equipment","Equipment · 装备",item_page=="equipment")
+			if item_page in ["items","equipment"]:
+				_sheet(Rect2(890,239,300,243),"Items" if item_page=="items" else "Equipment")
+				if item_page=="items":
+					_row(Rect2(906,311,268,45),"choose_sword","单手剑",game.single_sword)
+					_row(Rect2(906,365,268,45),"choose_staff","元素杖",not game.single_sword)
+				else:
+					var plated:bool=game.player.avatar.rig.armor.visible
+					_row(Rect2(906,311,268,45),"choose_plate","回廊钢甲",plated)
+					_row(Rect2(906,365,268,45),"choose_cloth","原野轻装",not plated)
+				_text(Vector2(914,454),"Kirito   ·   Lv. 1",14,TYPE,small)
 		1:
-			_text(Vector2(x+9,296),"队伍成员    1 / 1",19,TYPE)
-			_text(Vector2(x+9,348),"Kirito     Lv. 1",17,TYPE,small)
+			_sheet(Rect2(x,276,281,144),"Party")
+			_text(Vector2(x+25,377),"Kirito     Lv. 1      1 / 1",18,TYPE,small)
 		2:
-			_text(Vector2(x+9,296),"收件箱",19,TYPE)
-			_text(Vector2(x+9,348),"暂无消息",16,TYPE)
+			_sheet(Rect2(x,216,388,277),"Information")
+			var recent: Array=game.journal.slice(-5)
+			if recent.is_empty(): _text(Vector2(x+22,321),"暂无系统消息",16,TYPE)
+			for i in recent.size():
+				_text(Vector2(x+22,307+32*i),recent[i],15,TYPE)
 		3:
-			_text(Vector2(x+9,296),"第一层 · 狂暴山猪",19,TYPE)
-			var state: String={"idle":"可在青色水晶处接受","won":"已完成","lost":"可返回水晶再战"}.get(game.trial.phase,"讨伐中")
-			_text(Vector2(x+9,341),state,16,TYPE)
-			_text(Vector2(x+9,383),"讨伐完成   %d 次"%game.trial.rounds,15,TYPE)
-			if game.near_crystal() and not game.trial.active() and not game.time_stopped:
-				_row(Rect2(x,426,327,42),"trial","接受试炼")
+			_row(Rect2(x,281,244,42),"quests","讨伐委托",item_page=="quests")
+			_row(Rect2(x,331,244,42),"places","地区转移",item_page=="places")
+			if item_page=="places":
+				_sheet(Rect2(879,238,300,211),"Transfer")
+				_row(Rect2(895,315,268,49),"world","风见原野" if game.place=="arena" else "回廊竞技场")
+			elif item_page=="quests":
+				_sheet(Rect2(879,238,300,239),"Quest")
+				_text(Vector2(899,334),"狂暴山猪   ·   完成 %d 次"%game.trial.rounds,16,TYPE)
+				if game.near_crystal() and not game.trial.active() and not game.time_stopped:
+					_row(Rect2(895,378,268,42),"trial","接受试炼")
+				else:
+					_text(Vector2(899,402),"讨伐中" if game.trial.active() else "靠近青色水晶接受委托",15,TYPE)
 		4:
-			_row(Rect2(x,263,327,42),"sound","声音    "+("关" if game.sound.muted else "开"))
+			_row(Rect2(x,223,275,40),"sound","声音    "+("关" if game.sound.muted else "开"))
 			if game.xr_active():
-				_row(Rect2(x,319,327,42),"travel","转移到视线落点")
+				if game.place!="room": _row(Rect2(x,273,275,40),"travel","转移到视线落点")
+				if game.xr.supports_mixed(): _row(Rect2(x,423,275,40),"mixed","返回虚拟世界" if game.place=="room" else "进入现实空间")
 			else:
-				_row(Rect2(x,319,327,42),"view","视角    "+("肩后" if game.player.third_person else "第一人称"))
-			_row(Rect2(x,375,327,42),"reset","复原原野")
-	_row(Rect2(685,544,238,42),"begin","继续探索")
+				_row(Rect2(x,273,275,40),"view","视角    "+("肩后" if game.player.third_person else "第一人称"))
+			_row(Rect2(x,323,275,40),"reset","复原当前区域")
+			_row(Rect2(x,373,275,40),"tour","操作教程")
+	_row(Rect2(623,548,238,42),"begin","继续探索")
+	if not pending_item.is_empty():
+		buttons.clear()
+		_dialog("装备"+str({"sword":"单手剑","staff":"元素杖","plate":"回廊钢甲","cloth":"原野轻装"}.get(pending_item))+"？","item_yes","item_no")
+
+func accept_item() -> void:
+	match pending_item:
+		"sword": game.equip_sword()
+		"staff":
+			game.select_slot(game.slot)
+			game.begin()
+			game.note("已装备元素杖")
+		"plate","cloth":
+			game.player.avatar.rig.armor.visible=pending_item=="plate"
+			game.note("已换上回廊钢甲" if pending_item=="plate" else "已换上原野轻装")
+			refresh_portrait()
+	pending_item=""
+
+func update_damage(dt:float) -> void:
+	var hp:float=game.trial.player_hp
+	if hp<displayed_hp: hit_flash=.28
+	else: hit_flash=maxf(0.,hit_flash-dt)
+	displayed_hp=hp
+
+func advance_tour(direction:int) -> void:
+	if tour_step+direction>=TOUR.size(): game.close_tutorial()
+	else: tour_step=clampi(tour_step+direction,0,TOUR.size()-1)
+	queue_redraw()
+
+func _tour() -> void:
+	var hints:=["右键下划或 Esc 唤出菜单。","在 Self 的 Items 中选武器，按绿勾装备。","靠近青色水晶，打开 Quest 接受讨伐。","Quest 的地区转移可往返原野和浮空竞技场。"]
+	if game.xr_active(): hints[0]="左手快捷键或向下划唤出菜单，向左划收起。"
+	_sheet(Rect2(349,188,582,339),"Operation Guide")
+	_text(Vector2(390,297),"%02d / %02d"%[tour_step+1,TOUR.size()],14,TYPE,small)
+	_text(Vector2(390,350),TOUR[tour_step],25,TYPE)
+	_text(Vector2(390,393),hints[tour_step],16,TYPE)
+	if tour_step>0: _row(Rect2(385,445,146,41),"previous","上一步")
+	_row(Rect2(540,445,138,41),"end_tour","关闭")
+	_row(Rect2(690,445,194,41),"next","完成" if tour_step==3 else "下一步")
 
 func _confirm() -> void:
+	_dialog("将当前区域和试炼恢复到开局？","yes","no")
+
+func _dialog(message:String,accept_id:String,cancel_id:String) -> void:
 	draw_rect(Rect2(-inset/fit,size/fit),Color(.07,.09,.10,.28))
-	_sheet(Rect2(425,238,430,242),"Confirm")
-	_center(Vector2(640,343),"将原野和试炼恢复到开局？",20,TYPE)
+	_sheet(Rect2(425,238,430,242),"Message")
+	_center(Vector2(640,343),message,20,TYPE)
 	for i in 2:
 		var p:=Vector2(575+i*130,411)
-		_round(p,26,"yes" if i==0 else "no",Color("#568aa9") if i==0 else Color("#ae6570"))
+		_round(p,26,accept_id if i==0 else cancel_id,Color("#419359") if i==0 else Color("#bd5359"))
 		if i==0:
 			draw_polyline(PackedVector2Array([p+Vector2(-9,0),p+Vector2(-2,7),p+Vector2(10,-8)]),Color.WHITE,3,true)
 		else:
@@ -312,6 +404,8 @@ func _hp() -> void:
 	_text(Vector2(276,78),"%d / 100    Lv. 1"%ceili(game.trial.player_hp),13,Color.WHITE,small)
 
 func _play() -> void:
+	if hit_flash>0.:
+		draw_rect(Rect2(-inset/fit,size/fit),Color(.72,.12,.09,hit_flash*.44))
 	_hp()
 	# Compact compass follows the actual yaw.
 	var heading:=fposmod(-rad_to_deg(game.player.rotation.y),360)
@@ -368,11 +462,11 @@ func _play() -> void:
 		draw_rect(Rect2(Vector2.ZERO,Vector2(1280,720)),Color(.91,.83,.99,slash_flash*.45))
 	var art:int=game.slot
 	var label:=str(Arts.LIST[art][0])+"   /   "+str(Arts.LIST[art][1])
-	if game.xr_active() and game.xr.sword_mode: label="单手剑    /    SWORD"
+	if game.single_sword: label="单手剑    /    SWORD"
 	if game.xr_active() and game.xr.travel: label="看向地面 · 右手捏合转移"
 	draw_rect(Rect2(514,592,252,31),Color(.045,.10,.13,.71))
 	_center(Vector2(640,613),label,16,IVORY)
-	for i in (0 if game.xr_active() and game.xr.sword_mode else 9):
+	for i in (0 if game.single_sword else 9):
 		var x:=640.+(i-4)*50.
 		var pt:=Vector2(x,653)
 		var on:=art==i
@@ -414,16 +508,24 @@ func click(view_pos:Vector2) -> void:
 		"back":
 			if game.was_started: game.menu()
 			else: game.mode="title"
+		"items","equipment","quests","places":
+			item_page=hover
+			game.sound.menu_click()
+		"world":game.travel_to("meadow" if game.place=="arena" else "arena")
+		"mixed":game.travel_to(game.xr.previous_virtual if game.place=="room" else "room")
+		"choose_sword","choose_staff","choose_plate","choose_cloth":pending_item=hover.trim_prefix("choose_")
+		"item_yes":accept_item()
+		"item_no":pending_item=""
+		"tour":game.open_tutorial()
+		"next":advance_tour(1)
+		"previous":advance_tour(-1)
+		"end_tour":game.close_tutorial()
 		"reset":game.ask_reset()
 		"yes":game.reset_meadow()
 		"no":game.dismiss_reset()
 		"sound":game.sound.muted=not game.sound.muted
 		"view":game.player.set_view(not game.player.third_person)
 		"travel":game.xr.arm_travel()
-		"sword":
-			game.xr.sword_mode=true
-			game.player.avatar.select(Arts.tint(Arts.CLEAVE),true)
-			game.begin()
 		"trial":
 			game.begin()
 			game.start_trial()
@@ -432,7 +534,7 @@ func click(view_pos:Vector2) -> void:
 			game.begin()
 		_:
 			if hover.begins_with("tab"):
-				category=hover.substr(3).to_int()
+				select_category(hover.substr(3).to_int())
 			elif hover.begins_with("skill"):
 				game.select_slot(book_index)
 				game.begin()

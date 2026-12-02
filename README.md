@@ -8,19 +8,35 @@
 
 本项目使用独立的 Apple Silicon 版 Godot 4.8 RC1。换一台 Mac 时，将官方编辑器解压到 `~/Library/Application Support/SAO/Godot/4.8-rc1/Godot.app`，在它旁边放一个名为 `_sc_` 的空文件，即可将编辑器设置和模板都存放在该目录。也可以用环境变量 `SAO_GODOT_DIR` 指定同样结构的目录。[官方编辑器与模板下载](https://github.com/godotengine/godot-builds/releases/tag/4.8-rc1)
 
-WASD 移动，鼠标转向，空格跳跃。轻按 Shift 冲刺，长按疾跑。V 在第一人称和肩后第三人称间切换。数字 1–9 或滚轮选择技能，Tab 打开剑技手册。Esc 或按住右键向下划打开浮空菜单，M 切换声音，R 打开原野复原确认窗。蓝色勾或 Enter 确认，红色叉或 Esc 取消。
+WASD 移动，鼠标转向，空格跳跃。轻按 Shift 冲刺，长按疾跑。V 在第一人称和肩后第三人称间切换。数字 1–9 或滚轮选择技能，Tab 打开剑技手册。Esc 或按住右键向下划打开浮空菜单，M 切换声音，G 按住正面格挡，R 打开当前区域的复原确认窗。绿色勾或 Enter 确认，红色叉或 Esc 取消。
 
 ## 浮空菜单
 
-左侧展示角色当前的装备形象、等级和生命。中央五枚圆钮依次打开装备、队伍、消息、任务和系统。可在装备页切换九种剑技，在水晶附近从 Quest 接受试炼，在 System 切换声音、视角或复原原野。左上角的阶梯形血条读取试炼生命值，受伤和时溯都会改变显示。[浮空菜单实机截图](docs/浮空菜单实机.png)
+菜单对照原作者演示和上游 `a95679e` 的菜单、物品和手势脚本重建。点击中央圆钮会交换选中位置，左侧切换角色或类别说明，右侧展开子项。选择 Self → Items → 单手剑，点绿勾装备，点红叉取消。Self → Equipment 可更换钢甲和轻装，Skills 打开九种剑技。Messages 记录本局发生的事件。[原作者演示](https://www.bilibili.com/video/BV13h4y1B71P/) · [上游菜单脚本](https://github.com/whx-prog/SubspaceHunter-SAO/blob/a95679ef022024485f4d412121cec5bf1f1e5c58/Assets/SubspaceHunter/Script/WangSiFu/UI/Main_menuClick.cs) · [本版实机截图](docs/浮空菜单实机.png)
+
+选择 **Quest → 地区转移 → 回廊竞技场** 即可到达直径 25 米的浮空圆台。走近水晶接受山猪讨伐。原野和竞技场分别保留试炼、地表、碎块、时停和回溯历史。标题或 System 中的「操作教程」支持逐页查看。[竞技场实机截图](docs/回廊竞技场实机.png)
 
 ## Vision Pro
 
-目标为 visionOS 26 及以上的 Apple Vision Pro。使用 Godot 原生 visionOS 接口、Metal Mobile 渲染器和全沉浸空间。启动后看向「进入原野」，右手捏合确认。左手捏合打开菜单，再次捏合返回。菜单在打开处悬浮。
+目标为 visionOS 26 及以上。空间菜单在眼前 1.7 米展开。左手捏合或用已追踪的左手腕向下划可打开菜单，向左划可收起。看向按钮并右手捏合确认。使用手柄时，右手射线指向菜单，扳机确认。
 
-- **施法与挥剑**。看向目标，右手捏住蓄力或持续施法，松开释放。在 Equipment 选择「装备单手剑」后，面向近处的山猪捏合挥剑。雷霆大斩先捏合一次停时，再次捏住、横划并松开。
-- **移动与试炼**。可在现实空间小步移动。远距离移动时打开 System，选「转移到视线落点」，看向附近空旷的地面并用右手捏合。在水晶附近打开 Quest 即可接受讨伐。
-- **本地导出**。SAO 专用编辑器使用配套的 `editor_data/export_templates/4.8.rc1/visionos.zip`。双击 [导出VisionPro.command](导出VisionPro.command) 生成 Xcode 工程和未签名的 arm64 真机应用。打开 `build/visionOS/SAOMeadow.xcodeproj`，在 Signing & Capabilities 中选择自己的 Team 和可用的 Bundle Identifier，再选择已配对的 Vision Pro 运行。当前已通过真机目标编译与模拟追踪输入测试，佩戴体验和机上帧率待实测。RC1 官方模板只提供真机引擎库。[Godot 官方 visionOS 说明](https://godotengine.org/article/godot-apple-vision-pro/)
+- **施法与挥剑**。装备元素杖可捏合蓄力、拖动或施法。装备单手剑后，裸手捏合可近战攻击。接入持续追踪的手柄时按剑尖移动速度与扫过的路径判定命中，左握把格挡正面攻击，右握把切换持剑与持杖。
+- **转移与透视**。在虚拟场景可用左摇杆或 System 中的「转移到视线落点」。System → 进入现实空间会请求系统透视，保留试炼水晶与敌人。允许世界感知后，ARKit 的水平和垂直平面网格参与碰撞和接影。拒绝授权或设备暂时没有识别到地面时，使用水平参考地面。
+- **真机工程**。将配套 `visionos.zip` 放入专用编辑器的 `editor_data/export_templates/4.8.rc1/` 后，双击导出脚本。它把 ARKit 桥接编入 Xcode 工程并构建未签名 arm64 应用。用自己的 Team 和 Bundle Identifier 签名后可部署至已配对的设备。[导出 Vision Pro](导出VisionPro.command) · [Godot 官方说明](https://godotengine.org/article/godot-apple-vision-pro/)
+
+## Quest 和 Pico
+
+两个 Android 目标使用 Godot Mobile、OpenXR 和 OpenXR Vendors 5.2.0。共享的动作映射覆盖 Touch、Pico 4 及受运行时支持的手部交互。具备 Alpha Blend 的运行时可以从 System 进入现实空间。设备提供空间实体时，平面跟踪器的网格和姿态用于碰撞和接影。支持 90 Hz 的运行时会收到 90 Hz 刷新率请求。[Godot Android XR 部署说明](https://docs.godotengine.org/en/latest/tutorials/xr/deploying_to_android.html)
+
+双击导出脚本可分别生成 `build/Android/meta/SAOMeadow.apk` 和 `build/Android/pico/SAOMeadow.apk`。两者使用相同的应用 ID，以本地开发密钥签名。本机工具链已配置。换机需要 JDK 17、Android SDK Platform 36、Build Tools 36.1.0、platform-tools、cmdline-tools、Godot 配套的 `android_source.zip` 及调试密钥。专用编辑器的 Android 导出设置应指向这些工具。脚本在独立的构建目录加载厂商插件并校验下载摘要。[导出 Android XR](导出AndroidXR.command)
+
+## 角色和分阶段验收
+
+玩家和竞技场守卫使用同一套 53 骨骼人形，原模采用 T 姿态。52 个面部形态键使用 ARKit 名称，运行时支持眨眼和表情权重输入。待机、行走和上半身挥剑经过动画树混合。自制动作可作为后续真人素材重定向的基线。[角色源模型](art/characters/field_swordsman.glb) · [人形骨骼映射](art/characters/humanoid_map.tres) · [Blender 生成脚本](tools/art/forge_swordsman.py)
+
+1. **Mac 和 Vision Pro 切片**。在 Mac 实际渲染菜单和竞技场，检查物品确认、往返和讨伐。Forward+ 场景使用分级石材受光、角色面部阴影图、金属高光、反射探针、SDFGI、体积雾和自制三维调色表。头显使用 Mobile 渲染路径。Vision Pro 已完成真机目标编译。
+2. **Android 构建**。已导出 Quest、Pico 两个 arm64 调试 APK，核验签名、OpenXR 组件和厂商清单。模拟追踪输入覆盖菜单射线、手势、剑尖命中、正面格挡、平面碰撞增删及 VR/MR 往返。
+3. **设备验收**。仍需在头显上测量帧时间、持续运行后的热降频、菜单触达、空间授权和虚实对齐，并用真人动作与面捕素材验证重定向效果。当前没有设备帧率或与商业游戏画面相似度的测量值。
 
 ## 进原野后可以试什么
 
@@ -62,4 +78,4 @@ WASD 移动，鼠标转向，空格跳跃。轻按 Shift 冲刺，长按疾跑�
 
 界面参考艾恩葛朗特篇的玩家血条与菜单，以及参考工程中的空间交互。原野左侧的大树使用固定种子生成分枝，河岸树冠较窄，林地树冠向外舒展。建筑可物理切割，山体和树木是固定布景。[血条布局参考](https://github.com/qwqcode/SAO-UI) · [XR 交互参考](https://github.com/whx-prog/SubspaceHunter-SAO) · [神树之地](https://www.superagentonline.com/tree)
 
-本工程维护于 `godot-sao` 分支。桌面键鼠与 Vision Pro 共用一套玩法脚本，Quest、Pico 和 MR 透视仍属于后续适配范围。
+本工程维护于 `godot-sao` 分支。原版 Unity 项目作交互参考，发布分支中的模型、美术生成脚本和游戏逻辑均来自本工程。

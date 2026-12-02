@@ -1,9 +1,10 @@
 config_version=5
 
 [application]
+config/icon="res://art/visionos/blade.svg"
 config/name="Sword Art Online · 风见原野"
 run/main_scene="res://scenes/Meadow.tscn"
-config/features=PackedStringArray("4.8", "GL Compatibility")
+config/features=PackedStringArray("4.8", "Forward Plus")
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.07, 0.12, 0.15, 1)
 
@@ -16,8 +17,8 @@ window/stretch/mode="canvas_items"
 
 [rendering]
 textures/vram_compression/import_etc2_astc=true
-renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
 anti_aliasing/quality/msaa_3d=1
 renderer/rendering_method.visionos="mobile"
 rendering_device/driver.visionos="metal"
@@ -25,5 +26,18 @@ rendering_device/driver.visionos="metal"
 [xr]
 
 shaders/enabled.visionos=true
-visionos/enable_hand_tracking=false
-visionos/enable_controller_tracking=false
+visionos/enable_hand_tracking=true
+visionos/enable_controller_tracking=true
+shaders/enabled.android=true
+openxr/enabled.android=true
+openxr/default_action_map="res://scripts/xr/openxr_action_map.tres"
+openxr/extensions/spatial_entity/enabled.android=true
+openxr/extensions/spatial_entity/enable_builtin_plane_detection.android=true
+openxr/extensions/spatial_entity/enable_builtin_anchor_detection.android=true
+openxr/extensions/hand_tracking=false
+openxr/extensions/hand_tracking.android=true
+openxr/extensions/meta/passthrough.meta=true
+openxr/extensions/spatial_entity/enable_plane_tracking.android=true
+openxr/extensions/spatial_entity/enable_spatial_anchors.android=true
+openxr/foveation_level.android=2
+openxr/foveation_dynamic.android=true

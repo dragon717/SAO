@@ -41,6 +41,8 @@ func play(slot:int) -> void:
 		return
 	var voice:=voices[cursor%voices.size()]
 	cursor+=1
+	voice.pitch_scale=1.
+	voice.volume_db=-8
 	voice.stream=clips[slot]
 	voice.play()
 
@@ -49,3 +51,12 @@ func _exit_tree() -> void:
 		if is_instance_valid(voice):
 			voice.stop()
 			voice.stream=null
+
+func menu_click() -> void:
+	if muted or voices.is_empty(): return
+	var voice:=voices[cursor%voices.size()]
+	cursor+=1
+	voice.stream=clips[3]
+	voice.pitch_scale=2.1
+	voice.volume_db=-18
+	voice.play()

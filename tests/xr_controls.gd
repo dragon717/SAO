@@ -2,6 +2,8 @@ extends SceneTree
 
 # Drive the same XRServer pose and trigger events that the visionOS interface publishes.
 class OfflineInterface extends XRInterfaceExtension:
+	var immersion_style:=0
+	func set_immersion_style(value:int) -> void: immersion_style=value
 	func _get_name() -> StringName: return &"Meadow input test"
 	func _is_initialized() -> bool: return true
 	func _get_camera_offsets(_tracker: StringName) -> Array[Transform3D]:
@@ -88,7 +90,7 @@ func run() -> void:
 	pinch(left,false)
 	await wait_frames()
 	check(game.mode=="pause" and not game.held,"Left pinch opens the floating menu")
-	await select_ui(Vector2(772,297))
+	await select_ui(Vector2(745,353))
 	check(game.mode=="book","Spatial equipment row opens the skill book")
 	await select_ui(Vector2(630,233))
 	check(game.mode=="play" and game.slot==1,"Spatial selection equips frost")
@@ -102,7 +104,7 @@ func run() -> void:
 	pinch(left,false)
 	await wait_frames()
 	await select_ui(Vector2(568,497))
-	await select_ui(Vector2(790,340))
+	await select_ui(Vector2(790,291))
 	check(rig.travel and game.mode=="play","System menu arms ground travel")
 	var destination:=Vector3(3.5,0,5.5)
 	look_at_point(destination)
@@ -113,13 +115,17 @@ func run() -> void:
 	pinch(left,false)
 	await wait_frames()
 	await select_ui(Vector2(568,428))
-	await select_ui(Vector2(783,446))
+	await select_ui(Vector2(750,301))
+	await select_ui(Vector2(980,402))
 	check(game.mode=="play" and game.trial.active(),"Quest starts the trial at the crystal")
 	pinch(left,true)
 	pinch(left,false)
 	await wait_frames()
-	await select_ui(Vector2(568,221))
-	await select_ui(Vector2(786,447))
+	await select_ui(Vector2(568,497))
+	await select_ui(Vector2(750,304))
+	await select_ui(Vector2(1024,335))
+	check(not rig.sword_mode and game.hud.pending_item=="sword","Item preview waits for confirmation")
+	await select_ui(Vector2(575,411))
 	pinch(right,true)
 	pinch(right,false)
 	check(rig.sword_mode and game.trial.melee_cd>0,"The single-handed sword uses the normal melee action")
@@ -142,6 +148,56 @@ func run() -> void:
 	var before: Vector3=game.player.position
 	for i in 5: await physics_frame
 	check(game.player.position.x>before.x+.35 and absf(rig.head.global_position.x-game.player.position.x)<.04,"Room-scale side step moves the capsule once")
+	check(is_equal_approx(rig.head.global_position.distance_to(rig.panel.global_position),1.7),"Spatial menu sits 1.7 m ahead")
+	rig.track_gesture(Vector3(-.24,.1,-.45),.05)
+	rig.track_gesture(Vector3(-.23,-.09,-.45),.10)
+	check(game.mode=="pause","Downward gesture opens the system menu")
+	rig.gesture_cooldown=0
+	rig.gesture_age=1
+	rig.track_gesture(Vector3(-.2,0,-.4),.05)
+	rig.track_gesture(Vector3(-.41,.01,-.4),.1)
+	check(game.mode=="play","Leftward gesture closes the menu")
+	check(game.travel_to("room") and root.transparent_bg and interface.immersion_style==1,"Mixed mode switches both compositor and virtual room")
+	var patch:Dictionary={"wall":{"vertices":[-1,0,-2,1,0,-2,1,2,-2,-1,2,-2],"indices":[0,1,2,0,2,3],"floor":false}}
+	rig.room_surfaces.apply_planes(patch)
+	await wait_frames()
+	var eye:Vector3=rig.global_position+Vector3.UP
+	var observed:Dictionary=game.player.trace(eye,eye+Vector3.FORWARD*4.,1)
+	check(not observed.is_empty() and observed.collider==rig.room_surfaces.previous.wall.body,"Measured plane mesh collides in tracking coordinates")
+	rig.room_surfaces.apply_planes({})
+	await wait_frames()
+	check(game.player.trace(eye,eye+Vector3.FORWARD*4.,1).is_empty(),"Removing an anchor removes its collision")
+	check(game.travel_to("meadow") and not root.transparent_bg and interface.immersion_style==0,"Full immersion restores the saved virtual world")
+	var rail=load("res://scripts/xr/openxr_action_map.tres")
+	var profiles: Array=rail.interaction_profiles.map(func(p):return p.interaction_profile_path)
+	check("/interaction_profiles/oculus/touch_controller" in profiles and "/interaction_profiles/bytedance/pico4_controller" in profiles,"Packaged action map includes both controller profiles")
+	pose(right,Transform3D(Basis.IDENTITY,Vector3(.22,1.2,-.40)),&"grip")
+	await wait_frames()
+	pinch(left,true)
+	pinch(left,false)
+	await wait_frames()
+	var uv:=Vector2(720.,569.)/Vector2(rig.PIXELS)-Vector2(.5,.5)
+	var target:=rig.panel.to_global(Vector3(uv.x*rig.PANEL_SIZE.x,-uv.y*rig.PANEL_SIZE.y,0))
+	var origin:=Vector3(.22,1.2,-.40)
+	pose(right,Transform3D(Basis.IDENTITY,origin).looking_at(rig.to_local(target)),&"aim")
+	await wait_frames()
+	pinch(right,true)
+	pinch(right,false)
+	check(game.mode=="play","Tracked controller selects a world-space button without the eye ray")
+	game.equip_sword()
+	game.trial.start(Vector3.ZERO)
+	var tip:Vector3=rig.weapon.to_global(Vector3.UP*1.15)
+	game.trial.actor.global_position=tip-Vector3.UP*.65
+	rig.measured_tip=false
+	rig.sample_swing(1./60.)
+	rig.sample_swing(1./60.)
+	check(game.trial.health==100.,"A stationary tracked blade does not cause damage")
+	pose(right,right.get_pose(&"aim").transform.translated(Vector3(.22,0,0)),&"aim")
+	await wait_frames(2)
+	check(game.trial.health<100. and game.trial.melee_cd>0,"A moving tracked blade damages the target on its swept path")
+	left.set_input(&"grip_click",true)
+	check(game.player.guards_against(-game.player.facing()) and not game.player.guards_against(game.player.facing()),"Grip blocks attacks only from the front")
+	left.set_input(&"grip_click",false)
 	for tracker: XRPositionalTracker in [eyes,head,left,right]:
 		XRServer.remove_tracker(tracker)
 	game.queue_free()

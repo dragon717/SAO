@@ -47,6 +47,7 @@ func _ground() -> void:
 	for z in range(-64, 65):
 		for x in range(-64, 65):
 			st.set_normal(Vector3(height_at(x-0.25,z)-height_at(x+0.25,z), 0.5, height_at(x,z-0.25)-height_at(x,z+0.25)).normalized())
+			st.set_uv2(Vector2(x+64,z+64)/128.)
 			st.add_vertex(Vector3(x, height_at(x,z), z))
 	for z in SIZE:
 		for x in SIZE:

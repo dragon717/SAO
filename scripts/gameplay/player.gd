@@ -99,6 +99,11 @@ func run(dt:float,charge:float,allow_move:bool) -> void:
 	if allow_move:
 		input=Vector2(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W))).normalized()
 	var dir:=transform.basis*Vector3(input.x,0,input.y)
+	if xr and allow_move and xr.platform.controller_aim():
+		var stick:Vector2=xr.left.get_vector2(&"primary")
+		if stick.length()>.17:
+			var ahead:=facing()
+			dir=(ahead*stick.y+ahead.cross(Vector3.UP)*stick.x).limit_length(1.)
 	var running:=Input.is_physical_key_pressed(KEY_SHIFT)
 	var speed:=7.4 if running else 4.55
 	dash=maxf(0,dash-dt)
@@ -118,6 +123,14 @@ func run(dt:float,charge:float,allow_move:bool) -> void:
 	position.z=clampf(position.z,-52.,52.)
 	avatar.animate(dt,Vector2(velocity.x,velocity.z).length(),charge)
 	update_camera(dt)
+
+func facing() -> Vector3:
+	var direction:Vector3=-xr.head.global_basis.z if xr else -global_basis.z
+	return Vector3(direction.x,0,direction.z).normalized()
+
+func guards_against(attack_direction:Vector3) -> bool:
+	var guarding:bool=xr.blocked if xr else Input.is_physical_key_pressed(KEY_G)
+	return guarding and facing().dot(-attack_direction)>.30
 
 func try_dash() -> void:
 	if dash_lock<=0:

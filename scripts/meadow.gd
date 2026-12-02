@@ -8,6 +8,16 @@ const Effects=preload("res://scripts/gameplay/effects.gd")
 const Sound=preload("res://scripts/gameplay/audio.gd")
 const Interface=preload("res://scripts/ui/interface.gd")
 
+const SkyArena=preload("res://scripts/world/sky_arena.gd")
+const MixedRoom=preload("res://scripts/world/mixed_room.gd")
+var place := "meadow"
+var sleeping_places := {}
+var scene_root := Node3D.new()
+var journal: Array[String] = []
+var single_sword := false
+var tutorial_return := "title"
+var last_trial_phase := "idle"
+
 const MeadowXR = preload("res://scripts/xr/meadow_xr.gd")
 var xr: MeadowXR
 var reset_return := "play"
@@ -52,19 +62,22 @@ var was_started:=false
 var time_before_cut:=false
 var menu_drag := false
 var menu_drag_y := 0.
+var menu_close_drag:=false
+var menu_close_distance:=0.
 
 func _ready() -> void:
 	_light()
-	add_child(land)
+	add_child(scene_root)
+	scene_root.add_child(land)
 	land.generate()
-	add_child(ruins)
+	scene_root.add_child(ruins)
 	ruins.build()
 	add_child(fx)
-	add_child(trial)
+	scene_root.add_child(trial)
 	trial.build(fx)
 	shrine_index=ruins.groups.rfind("waystone")
 	add_child(player)
-	player.position=Vector3(.2,.03,11.4)
+	player.position=spawn_point()
 	player.build()
 	player.avatar.select(Arts.tint(slot),false)
 	add_child(vista)
@@ -77,14 +90,15 @@ func _ready() -> void:
 	sound.build()
 	add_child(hud)
 	hud.game=self
-	if OS.has_feature("visionos"):
+	var runtime:=MeadowXR.Adapter.runtime()
+	if runtime:
 		xr=MeadowXR.new()
 		player.add_child(xr)
-		if xr.setup(self, XRServer.find_interface("visionOS")):
+		if xr.setup(self,runtime):
 			player.xr=xr
 			player.first_hand.visible=false
 		else:
-			push_error("未能初始化 visionOS 沉浸视图")
+			push_error("未能初始化头显沉浸视图")
 	initial_state=_snapshot()
 	history.append(initial_state)
 	_set_pause(true)
@@ -96,6 +110,7 @@ func _light() -> void:
 	env.sky=Sky.new()
 	var sky:=sky_material
 	sky.shader=preload("res://shaders/sky.gdshader")
+	sky.set_shader_parameter("linear_output",RenderingServer.get_current_rendering_method()!="gl_compatibility")
 	env.sky.sky_material=sky
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color=Color("#d3e4f0")
@@ -119,6 +134,134 @@ func _light() -> void:
 func xr_active() -> bool:
 	return is_instance_valid(xr) and xr.active
 
+func spawn_point() -> Vector3:
+	match place:
+		"arena": return Vector3(0,.05,9)
+		"room": return Vector3(0,.05,0)
+	return Vector3(.2,.03,11.4)
+
+func travel_to(destination: String) -> bool:
+	if destination==place or destination not in ["meadow","arena","room"]: return false
+	if destination=="room" and (not xr_active() or not xr.set_mixed(true)):
+		note("当前设备未提供透视模式")
+		return false
+	if place=="room" and not xr.set_mixed(false): return false
+	cancel_cast()
+	fx.clear_transients()
+	sleeping_places[place]={"root":scene_root,"land":land,"ruins":ruins,"trial":trial,"initial":initial_state,
+		"frame":_snapshot(),"history":history,"stopped":time_stopped,"pose":player.transform,"pitch":player.pitch}
+	remove_child(scene_root)
+	place=destination
+	if sleeping_places.has(place):
+		var saved:Dictionary=sleeping_places[place]
+		sleeping_places.erase(place)
+		scene_root=saved.root
+		land=saved.land
+		ruins=saved.ruins
+		trial=saved.trial
+		initial_state=saved.initial
+		history=saved.history
+		add_child(scene_root)
+		time_stopped=saved.stopped
+		_restore(saved.frame)
+		player.transform=saved.pose
+		player.pitch=saved.pitch
+	else:
+		scene_root=Node3D.new()
+		add_child(scene_root)
+		land=MixedRoom.new() if place=="room" else SkyArena.new()
+		ruins=Structures.new()
+		trial=FieldTrial.new()
+		scene_root.add_child(land)
+		land.generate()
+		scene_root.add_child(ruins)
+		ruins.build(place)
+		scene_root.add_child(trial)
+		trial.build(fx)
+		pending.clear()
+		time_stopped=false
+		initial_state=_snapshot()
+		history=[initial_state]
+		player.position=spawn_point()
+		player.rotation.y=0
+		player.pitch=-.06
+	shrine_index=ruins.groups.rfind("waystone")
+	fx.show_fire(land)
+	player.velocity=Vector3.ZERO
+	player.update_camera(0)
+	# Eliminate spells and counters carried across the transition.
+	recording_clock=0
+	fire_tick=0
+	last_trial_phase=trial.phase
+	if is_instance_valid(time_glyph):
+		time_glyph.queue_free()
+		time_glyph=null
+	environment.background_mode=Environment.BG_COLOR if place=="room" else Environment.BG_SKY
+	environment.fog_enabled=place!="room"
+	var cinematic:=place=="arena" and RenderingServer.get_current_rendering_method()=="forward_plus"
+	environment.volumetric_fog_enabled=cinematic
+	environment.volumetric_fog_density=.0028
+	environment.fog_density=.0024 if place=="arena" else .0058
+	environment.volumetric_fog_anisotropy=.68
+	environment.ssao_enabled=cinematic
+	environment.ssil_enabled=cinematic
+	environment.sdfgi_enabled=cinematic
+	environment.sdfgi_cascades=4
+	environment.sdfgi_bounce_feedback=.7
+	environment.adjustment_enabled=place=="arena"
+	if place=="arena" and not environment.adjustment_color_correction:
+		environment.adjustment_color_correction=_arena_grade()
+	sun.light_energy=(1.12 if place=="arena" else .72)*(1.-.5*spell_shadow)
+	environment.tonemap_exposure=1.14 if place=="arena" else 1.
+	environment.ambient_light_energy=.45 if place=="arena" else .57
+	environment.glow_enabled=place=="arena" and RenderingServer.get_current_rendering_method()!="gl_compatibility"
+	environment.tonemap_mode=Environment.TONE_MAPPER_AGX if place=="arena" else Environment.TONE_MAPPER_LINEAR
+	environment.ambient_light_color=Color("#c4d0eb") if place=="arena" else Color("#d3e4f0")
+	environment.reflected_light_source=Environment.REFLECTION_SOURCE_SKY if place=="arena" else Environment.REFLECTION_SOURCE_DISABLED
+	begin()
+	note({"arena":"已转移至回廊竞技场","room":"已进入现实空间试炼","meadow":"已返回风见原野"}[place])
+	return true
+
+func _arena_grade() -> Texture3D:
+	var slices:Array[Image]=[]
+	for b in 16:
+		var image:=Image.create_empty(16,16,false,Image.FORMAT_RGB8)
+		for g in 16:
+			for r in 16:
+				var rgb:=Vector3(r,g,b)/15.
+				var luma:=rgb.dot(Vector3(.213,.715,.072))
+				rgb=Vector3.ONE*luma+(rgb-Vector3.ONE*luma)*1.13
+				var shade:=1.-smoothstep(.09,.56,luma)
+				rgb+=(Vector3(-.022,.001,.029)*shade+Vector3(.017,.009,-.012)*(1.-shade))
+				image.set_pixel(r,g,Color(rgb.x,rgb.y,rgb.z))
+		slices.append(image)
+	var lut:=ImageTexture3D.new()
+	lut.create(Image.FORMAT_RGB8,16,16,16,false,slices)
+	return lut
+
+func _exit_tree() -> void:
+	for saved: Dictionary in sleeping_places.values():
+		saved.root.free()
+	sleeping_places.clear()
+
+func equip_sword() -> void:
+	cancel_cast()
+	single_sword=true
+	if xr_active(): xr.sword_mode=true
+	player.avatar.select(Arts.tint(Arts.CLEAVE),true)
+	begin()
+	note("已装备单手剑")
+
+func open_tutorial() -> void:
+	tutorial_return=mode
+	hud.tour_step=0
+	mode="tutorial"
+	_set_pause(true)
+
+func close_tutorial() -> void:
+	if tutorial_return=="title": mode="title"
+	else: menu()
+
 func ask_reset() -> void:
 	reset_return=mode
 	cancel_cast()
@@ -141,10 +284,12 @@ func swing_sword() -> void:
 func start_trial() -> void:
 	if near_crystal() and not trial.active() and not time_stopped and not cleave_mode:
 		trial.start(ruins.pieces[shrine_index].position)
+		if place=="room": trial.actor.position=Vector3(0,.08,-2.4)
 		note("试炼开始 · 讨伐狂暴山猪")
 
 func begin() -> void:
 	was_started=true
+	menu_close_drag=false
 	mode="play"
 	if not xr_active():
 		player.camera.current=true
@@ -160,8 +305,10 @@ func menu() -> void:
 		xr.pinching=false
 		xr.right_down=false
 		xr.travel=false
+		xr.blocked=false
 	cancel_cast()
 	mode="pause"
+	hud.on_menu_open()
 	hud.refresh_portrait()
 	_set_pause(true)
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
@@ -181,17 +328,18 @@ func reset_meadow() -> void:
 	history.assign([initial_state])
 	recording_clock=0
 	fire_tick=0
-	player.position=Vector3(.2,.03,11.4)
+	player.position=spawn_point()
 	player.velocity=Vector3.ZERO
 	player.rotation.y=0
 	player.pitch=-.075
 	player.update_camera(0)
 	select_slot(Arts.FIRE)
 	begin()
-	note("原野已复原")
+	note({"meadow":"原野已复原","arena":"竞技场已复原","room":"现实空间试炼已复原"}[place])
 
 func select_slot(i:int) -> void:
 	cancel_cast()
+	single_sword=false
 	if xr_active(): xr.sword_mode=false
 	slot=posmod(i,Arts.LIST.size())
 	player.avatar.select(Arts.tint(slot),slot==Arts.CLEAVE)
@@ -199,6 +347,8 @@ func select_slot(i:int) -> void:
 
 func note(msg:String) -> void:
 	status=msg
+	if journal.is_empty() or journal.back()!=msg: journal.append(msg)
+	if journal.size()>24: journal.pop_front()
 	status_time=2.35
 
 func cancel_cast() -> void:
@@ -224,6 +374,15 @@ func _unhandled_input(event:InputEvent) -> void:
 		if key==KEY_M:
 			sound.muted=not sound.muted
 			note("声音关闭" if sound.muted else "声音开启")
+			return
+		if mode=="pause" and not hud.pending_item.is_empty():
+			if key==KEY_ESCAPE: hud.pending_item=""
+			elif key in [KEY_ENTER,KEY_KP_ENTER]: hud.accept_item()
+			return
+		if mode=="tutorial":
+			if key in [KEY_ESCAPE,KEY_TAB]: close_tutorial()
+			elif key in [KEY_ENTER,KEY_RIGHT]: hud.advance_tour(1)
+			elif key==KEY_LEFT: hud.advance_tour(-1)
 			return
 		if mode=="confirm":
 			if key in [KEY_ENTER,KEY_KP_ENTER]: reset_meadow()
@@ -262,6 +421,16 @@ func _unhandled_input(event:InputEvent) -> void:
 				if key>=KEY_1 and key<=KEY_9:
 					select_slot(key-KEY_1)
 	if xr_active(): return
+	if mode=="pause":
+		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
+			menu_close_drag=event.pressed
+			menu_close_distance=0
+		if event is InputEventMouseMotion and menu_close_drag:
+			menu_close_distance=maxf(0.,menu_close_distance-event.relative.x)
+			if menu_close_distance>=85:
+				menu_close_drag=false
+				begin()
+				return
 	if mode!="play":
 		if event is InputEventMouseMotion:
 			hud.hover_at(event.position)
@@ -295,7 +464,8 @@ func _unhandled_input(event:InputEvent) -> void:
 					line_end=event.position
 					finish_cleave()
 			elif event.pressed:
-				start_cast()
+				if single_sword: swing_sword()
+				else: start_cast()
 			else:
 				release_cast()
 
@@ -437,11 +607,20 @@ func cut_rays(origin:Vector3,ray_a:Vector3,ray_b:Vector3) -> void:
 func _physics_process(dt:float) -> void:
 	status_time=maxf(0.,status_time-dt)
 	hud.slash_flash=maxf(0.,hud.slash_flash-dt)
+	hud.update_damage(dt)
 	if mode!="play":
 		hud.queue_redraw()
 		return
-	if xr_active(): xr.sync_body()
-	if not cleave_mode:
+	if xr_active():
+		xr.sync_body()
+		xr.sample_swing(dt)
+	if place=="arena": land.keeper.animate(dt,0.)
+	if place=="arena" and player.position.y < -2.:
+		player.position=spawn_point()
+		player.velocity=Vector3.ZERO
+	if place=="room":
+		player.avatar.animate(dt,0.,minf(charge,1.))
+	elif not cleave_mode:
 		player.run(dt,minf(charge,1.),true)
 	_update_atmosphere(dt)
 	if held:
@@ -493,6 +672,9 @@ func _physics_process(dt:float) -> void:
 			ruins.burn_timber(land.fires)
 			fire_tick=0.
 		trial.step(dt,player)
+		if trial.phase!=last_trial_phase and trial.phase in ["won","lost"]:
+			note("讨伐完成 · 狂暴山猪" if trial.phase=="won" else "讨伐失败 · 可再次挑战")
+		last_trial_phase=trial.phase
 		ruins.settle_supports()
 		fx.step(dt)
 		land.refresh_texture()
@@ -538,6 +720,6 @@ func _update_atmosphere(dt:float) -> void:
 		time_glyph.rotation.y+=dt*.42
 	if is_equal_approx(spell_shadow,goal): return
 	spell_shadow=move_toward(spell_shadow,goal,dt*1.8)
-	sun.light_energy=lerpf(.72,.36,spell_shadow)
+	sun.light_energy=(1.12 if place=="arena" else .72)*(1.-.5*spell_shadow)
 	environment.fog_light_color=Color("#b7d5e1").lerp(Color("#797ba1"),spell_shadow)
 	sky_material.set_shader_parameter("eclipse",spell_shadow)

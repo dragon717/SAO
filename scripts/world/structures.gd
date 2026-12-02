@@ -31,7 +31,7 @@ func _surface(color: Color, kind: int) -> ShaderMaterial:
 	mat.set_shader_parameter("surface_kind",kind)
 	return mat
 
-func build() -> void:
+func build(place := "meadow") -> void:
 	rng.seed = 819
 	for c in ["#ded1aa","#cec7a7","#e2d9b7","#c7c5a8","#ded5b5"]:
 		stone.append(_surface(Color(c).darkened(.14),0))
@@ -42,6 +42,15 @@ func build() -> void:
 	glass = Art.material(Color("#406777"),.25)
 	gold = Art.material(Color("#d7ae63"),.5)
 	blue = Art.material(Color("#287579"))
+	if place=="room":
+		_crystal_marker(Vector3(1.05,0,-1.35))
+		_map_supports()
+		return
+	if place=="arena":
+		_arena_arcades()
+		_crystal_marker(Vector3(3.2,0,5.8))
+		_map_supports()
+		return
 	_cottage(Vector3(-6.6,0,-4.4),"cottage",.11)
 	_cottage(Vector3(-12,0,-19),"farm",-.32)
 	_arcade(Vector3(1.1,0,-11))
@@ -49,6 +58,29 @@ func build() -> void:
 	_bridge()
 	_crystal_marker(Vector3(3.4,0,3.4))
 	_map_supports()
+
+func _arena_arcades() -> void:
+	for gate in 6:
+		var angle:=gate*TAU/6.
+		var yaw:=Basis(Vector3.UP,angle)
+		var base:=yaw*Vector3(0,0,-10.5)
+		for side in [-1,1]:
+			var post:=base+yaw*Vector3(side*2.12,0,0)
+			_block(post+Vector3.UP*.22,Vector3(1.22,.44,1.14),stone[1],"arena",yaw)
+			var layers:=3 if gate==2 and side==1 else 6
+			for layer in layers:
+				_block(post+Vector3.UP*(.73+layer*.57),Vector3(.76,.57,.82),stone[(gate+layer)%5],"arena",yaw)
+			if layers<6: continue
+			_block(post+Vector3.UP*4.04,Vector3(1.06,.37,1.03),stone[2],"arena",yaw)
+			# Each arc rises toward a pointed keystone; two bays are broken open.
+			var count:=3 if gate in [1,2] else 9
+			for i in count:
+				var t0:=i/9.
+				var t1:=(i+1.)/9.
+				var a:=Vector3(side*2.12*cos(t0*PI*.5),4.18+2.25*sin(t0*1.1)/sin(1.1),0)
+				var b:=Vector3(side*2.12*cos(t1*PI*.5),4.18+2.25*sin(t1*1.1)/sin(1.1),0)
+				var roll:=atan2((b-a).y,(b-a).x)
+				_block(base+yaw*((a+b)*.5),Vector3(a.distance_to(b)+.025,.42,.72),stone[(i+gate)%5],"arena",yaw*Basis(Vector3.BACK,roll))
 
 func _block(pos: Vector3, size: Vector3, mat: Material, group: String, basis := Basis.IDENTITY) -> int:
 	var b := RigidBody3D.new()
@@ -62,7 +94,8 @@ func _block(pos: Vector3, size: Vector3, mat: Material, group: String, basis := 
 	var collider := CollisionShape3D.new()
 	collider.shape = shape
 	b.add_child(collider)
-	Art.box(b,Vector3.ZERO,size,mat)
+	var model:=Art.box(b,Vector3.ZERO,size,mat)
+	(model.mesh as BoxMesh).add_uv2=true
 	var i := pieces.size()
 	b.set_meta("piece_index",i)
 	add_child(b)
