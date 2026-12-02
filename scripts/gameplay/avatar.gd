@@ -75,7 +75,7 @@ func swing_sword() -> void:
 
 func animate(dt: float, speed: float, charge: float) -> void:
 	clock+=dt*(3.+speed*1.7)
-	rig.animate(dt,speed)
+	rig.animate(dt,speed,charge)
 	strike=move_toward(strike,0,dt*3.2)
 	if melee_pose and strike<=0:
 		melee_pose=false

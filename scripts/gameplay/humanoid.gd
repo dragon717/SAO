@@ -36,7 +36,8 @@ func build(guard:=false) -> void:
 	player.get_animation("Idle").loop_mode=Animation.LOOP_LINEAR
 	player.get_animation("Walk").loop_mode=Animation.LOOP_LINEAR
 	var graph:=AnimationNodeBlendTree.new()
-	for clip: String in ["Idle","Walk","Sword"]:
+	player.get_animation("Invoke").loop_mode=Animation.LOOP_LINEAR
+	for clip: String in ["Idle","Walk","Sword","Invoke"]:
 		var node:=AnimationNodeAnimation.new()
 		node.animation=clip
 		graph.add_node(clip,node)
@@ -52,7 +53,15 @@ func build(guard:=false) -> void:
 		var path:=swing.track_get_path(i)
 		if not str(path).contains("Leg"): upper.set_filter_path(path,true)
 	graph.add_node("SwordAction",upper)
-	graph.connect_node("SwordAction",0,"Locomotion")
+	var casting:=AnimationNodeBlend2.new()
+	casting.filter_enabled=true
+	for i in swing.get_track_count():
+		var path:=swing.track_get_path(i)
+		if not str(path).contains("Leg"): casting.set_filter_path(path,true)
+	graph.add_node("Invocation",casting)
+	graph.connect_node("Invocation",0,"Locomotion")
+	graph.connect_node("Invocation",1,"Invoke")
+	graph.connect_node("SwordAction",0,"Invocation")
 	graph.connect_node("SwordAction",1,"Sword")
 	graph.connect_node("output",0,"SwordAction")
 	model.add_child(tree)
@@ -88,9 +97,11 @@ func set_expression(weights:Dictionary) -> void:
 		expressions[name_]=weight
 		face.set_blend_shape_value(index,weight)
 
-func animate(dt:float,speed:float) -> void:
+func animate(dt:float,speed:float,charge:=0.) -> void:
 	clock+=dt
 	tree.set("parameters/Locomotion/blend_amount",clampf(speed/4.,0,1))
+	var current:float=tree.get("parameters/Invocation/blend_amount")
+	tree.set("parameters/Invocation/blend_amount",move_toward(current,smoothstep(0.,.48,charge),dt*4.))
 	tree.advance(dt)
 	var blink:=maxf(0.,1.-absf(fmod(clock+idle_offset,3.67)-.09)/.09)
 	for eye:String in ["eyeBlinkLeft","eyeBlinkRight"]:

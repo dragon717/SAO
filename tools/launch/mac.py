@@ -134,6 +134,9 @@ def release_port(port):
 
 
 def start_desktop():
+    mode = sys.argv[2:]
+    if mode not in ([], ["--glass-lab"], ["--sorcery-lab"]):
+        raise ValueError("未知的本地试玩入口。")
     port = int(os.environ.get("SAO_LAUNCH_PORT", "46172"))
     if not 1024 <= port <= 65535:
         raise ValueError("SAO_LAUNCH_PORT 需要是 1024 到 65535 的端口号。")
@@ -145,7 +148,7 @@ def start_desktop():
         logs.mkdir(parents=True, exist_ok=True)
         path = logs / "desktop.log"
         with path.open("w", encoding="utf-8") as log:
-            proc = subprocess.Popen([ENGINE, "--path", PROJECT, "--", f"--sao-instance-port={port}"],
+            proc = subprocess.Popen([ENGINE, "--path", PROJECT, "--", f"--sao-instance-port={port}", *mode],
                                     stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
         until = time.monotonic() + 90
         while time.monotonic() < until and proc.poll() is None:

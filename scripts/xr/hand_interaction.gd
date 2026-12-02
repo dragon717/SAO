@@ -16,10 +16,10 @@ var missing_time:=0.
 func setup(owner) -> void:
 	rig=owner
 	socket_hint=Sprite3D.new()
-	socket_hint.texture=preload("res://art/ui/sao-emblems.png")
-	socket_hint.hframes=4
-	socket_hint.vframes=4
-	socket_hint.pixel_size=.00022
+	socket_hint.texture=rig.game.hud.previews.get_texture()
+	socket_hint.hframes=3
+	socket_hint.vframes=3
+	socket_hint.pixel_size=.00062
 	socket_hint.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	socket_hint.visible=false
 	rig.add_child(socket_hint)
@@ -28,7 +28,7 @@ func sample(role:XRController3D,joint:int) -> Variant:
 	var side:="left" if role.tracker==&"left_hand" else "right"
 	var tracker:=XRServer.get_tracker("/user/hand_tracker/"+side) as XRHandTracker
 	if not tracker or not tracker.has_tracking_data: return null
-	if not (tracker.get_hand_joint_flags(joint)&XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED): return null
+	if not (tracker.get_hand_joint_flags(joint)&XRHandTracker.HAND_JOINT_FLAG_POSITION_VALID): return null
 	return rig.global_transform*XRServer.get_reference_frame()*tracker.get_hand_joint_transform(joint).origin
 
 func hand_point(role:XRController3D) -> Variant:
@@ -64,10 +64,10 @@ func press(role:XRController3D,id:String,point:Vector3,grab:=true) -> bool:
 	if id.begins_with("spell"):
 		var icon:=Sprite3D.new()
 		icon.texture=socket_hint.texture
-		icon.hframes=4
-		icon.vframes=4
+		icon.hframes=3
+		icon.vframes=3
 		icon.frame=id.substr(5).to_int()
-		icon.pixel_size=.00028
+		icon.pixel_size=.00075
 		icon.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 		ghost=icon
 	else:
@@ -146,25 +146,39 @@ func update(dt:float,physical:bool) -> void:
 		else:
 			missing_time+=dt
 			if missing_time>.20: reset()
-	if physical or game.mode not in ["palette","pause","book","confirm","tutorial","title","glass_lab"]:
+	if game.mode not in ["palette","pause","book","confirm","tutorial","title","glass_lab"]:
 		contact.clear()
 		return
 	for role:XRController3D in [rig.support_hand,rig.action_hand]:
 		var tip:Variant=sample(role,XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP)
 		if tip==null:
+			if rig.ui_direct and rig.ui_owner==role.tracker:
+				game.hud.end_control()
+				rig.ui_owner=&""
 			contact.erase(role.tracker)
 			continue
 		var local:Vector3=rig.surface.to_local(tip)
+		if rig.ui_direct and rig.ui_owner==role.tracker and absf(local.z)>.045:
+			var thumb_pos:Variant=sample(role,XRHandTracker.HAND_JOINT_THUMB_TIP)
+			if thumb_pos==null or tip.distance_to(thumb_pos)>.044:
+				game.hud.end_control()
+				rig.ui_owner=&""
 		var uv:=Vector2(local.x/rig.surface.world_size.x+.5,.5-local.y/rig.surface.world_size.y)
 		var id:String=game.hud.button_at(uv*Vector2(rig.surface.PIXELS))
 		if local.z>=-.028 and local.z<=.024 and id!="" and not contact.has(role.tracker):
 			contact[role.tracker]=id
-			if not is_draggable(id):
+			if game.hud.begin_control(uv*Vector2(rig.surface.PIXELS)):
+				rig.ui_owner=role.tracker
+				rig.ui_direct=true
+			elif not is_draggable(id):
 				game.hud.activate(id)
 			elif drag_id=="":
 				press(role,id,tip,false)
 		elif absf(local.z)>.045 and contact.has(role.tracker):
 			contact.erase(role.tracker)
 			var thumb:Variant=sample(role,XRHandTracker.HAND_JOINT_THUMB_TIP)
+			if rig.ui_direct and rig.ui_owner==role.tracker and (thumb==null or tip.distance_to(thumb)>.044):
+				game.hud.end_control()
+				rig.ui_owner=&""
 			if drag_owner==role.tracker and thumb!=null and tip.distance_to(thumb)>.045:
 				release(role)

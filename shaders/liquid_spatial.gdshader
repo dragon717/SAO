@@ -10,14 +10,16 @@ void fragment(){
 	vec2 bend=normal*lens_shift(field.x)/VIEWPORT_SIZE;
 	vec2 uv=clamp(SCREEN_UV+bend,vec2(.001),vec2(.999));
 	vec3 scene=texture(scene_color,uv).rgb;
-	if(glass_variant==1){
-		vec2 tap=vec2(2.4)/VIEWPORT_SIZE;
-		scene=scene*.40+.15*(texture(scene_color,uv+tap).rgb+texture(scene_color,uv-tap).rgb
-			+texture(scene_color,uv+vec2(tap.x,-tap.y)).rgb+texture(scene_color,uv+vec2(-tap.x,tap.y)).rgb);
-	}
-	if(glass_variant==2){
-		scene.r=texture(scene_color,uv+bend*.045).r;
-		scene.b=texture(scene_color,uv-bend*.045).b;
+	float mask=under_letters(UV*vec2(1280.,720.));
+	if(mask>.001){
+		vec2 t=(vec2(1.)/VIEWPORT_SIZE)*mix(2.2,4.5,thickness);
+		// Two-dimensional binomial Gaussian: center 4/16, edges 2/16, corners 1/16.
+		vec3 sum=scene*4.;
+		sum+=2.*(texture(scene_color,uv+vec2(t.x,0)).rgb+texture(scene_color,uv-vec2(t.x,0)).rgb+
+			texture(scene_color,uv+vec2(0,t.y)).rgb+texture(scene_color,uv-vec2(0,t.y)).rgb);
+		sum+=texture(scene_color,uv+t).rgb+texture(scene_color,uv-t).rgb+
+			texture(scene_color,uv+vec2(t.x,-t.y)).rgb+texture(scene_color,uv+vec2(-t.x,t.y)).rgb;
+		scene=mix(scene,sum*(.70/16.),mask);
 	}
 	ALBEDO=optical_glass(scene,field,normal);
 	ALPHA=1.0-smoothstep(-.65,.65,field.x);

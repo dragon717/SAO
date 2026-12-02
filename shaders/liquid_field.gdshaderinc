@@ -1,50 +1,56 @@
-// Geometry is expressed in the same 1280 x 720 design coordinates as the input map.
-const int MAX_PANES = 32;
-uniform int glass_variant = 0;
-uniform int pane_count = 0;
-uniform vec4 pane_bounds[32]; // center xy, half extent zw
-uniform vec4 pane_style[32]; // corner radius, amber accent, focus, unused
-uniform vec2 focus_point = vec2(-10000.0);
+// All distances use the shared 1280 x 720 layout, independent of the XR eye texture size.
+uniform int pane_count=0;
+uniform vec4 pane_bounds[32];
+uniform vec4 pane_style[32]; // radius, amber selection, focus, caution
+uniform int text_count=0;
+uniform vec4 text_bounds[40];
+uniform float thickness : hint_range(0.0,1.0)=0.78;
+uniform vec4 flow_box=vec4(0.);
+uniform float rail_flow : hint_range(0.0,1.0)=0.0;
+uniform vec2 focus_point=vec2(-10000.0);
 
-float rounded_box(vec2 p, vec2 extent, float radius) {
-	vec2 q = abs(p) - extent + vec2(radius);
-	return length(max(q, vec2(0.0))) + min(max(q.x,q.y),0.0) - radius;
+float rounded_box(vec2 p,vec2 half_size,float r){
+	vec2 q=abs(p)-half_size+r;
+	return length(max(q,vec2(0.0)))+min(max(q.x,q.y),0.0)-r;
 }
-
-vec4 glass_field(vec2 p) {
-	float distance_to_union = 10000.0;
-	float edge = 0.0;
-	float accent = 0.0;
-	float focus = 0.0;
-	for (int i = 0; i < pane_count; i++) {
-		vec4 box = pane_bounds[i];
-		vec3 style = pane_style[i].xyz;
-		vec2 local = p - box.xy;
-		float proximity = exp(-length(p-focus_point)*0.032);
-		float d = rounded_box(local,box.zw,style.x) - style.z*proximity*1.6;
-		float join = max(5.5-abs(distance_to_union-d),0.0);
-		distance_to_union = min(distance_to_union,d)-join*join/22.0;
-		edge=max(edge,exp(-abs(d+1.1)*0.91));
-		float coverage=1.0-smoothstep(-1.0,1.0,d);
-		accent=max(accent,style.y*coverage);
-		focus=max(focus,style.z*coverage*proximity);
+float under_letters(vec2 p){
+	float d=10000.;
+	for(int i=0;i<text_count;i++){
+		vec4 b=text_bounds[i];
+		d=min(d,rounded_box(p-b.xy,b.zw,3.0));
 	}
-	return vec4(distance_to_union,edge,accent,focus);
+	return 1.0-smoothstep(-1.,3.,d);
 }
-
-float lens_shift(float d){
-	float width=glass_variant==2 ? 15. : (glass_variant==1 ? 7. : 9.);
-	float depth=glass_variant==2 ? 21. : (glass_variant==1 ? 5. : 10.);
-	return exp(-abs(d+width*.38)/width)*depth;
+vec4 glass_field(vec2 p){
+	float surface=10000., rim=0., accent=0., danger=0.;
+	float glint=exp(-length(p-focus_point)*.022);
+	float zone=1.-smoothstep(-4.,12.,rounded_box(p-flow_box.xy,flow_box.zw,0.));
+	float k=mix(10.,50.,rail_flow*zone);
+	for(int i=0;i<pane_count;i++){
+		vec4 b=pane_bounds[i], s=pane_style[i];
+		float d=rounded_box(p-b.xy,b.zw,s.x)-s.z*glint*1.5;
+		float bridge=max(k-abs(surface-d),0.);
+		surface=min(surface,d)-bridge*bridge/(4.*k);
+		rim=max(rim,exp(-abs(d+1.15)*.85)*(1.+.32*s.z*glint));
+		float inside=1.-smoothstep(-1.,1.,d);
+		accent=max(accent,s.y*inside);
+		danger=max(danger,s.w*inside);
+	}
+	return vec4(surface,rim,accent,danger);
 }
-vec3 optical_glass(vec3 scene,vec4 field,vec2 normal) {
-	float rim=field.y*(.18+.82*max(0.,dot(normal,normalize(vec2(-.46,-.88)))));
-	vec3 tint=mix(vec3(.79,.88,.90),vec3(.92,.65,.25),field.z);
-	float tint_amount=(glass_variant==1 ? .065 : .018)+field.z*.10;
-	return mix(scene,tint,tint_amount)+vec3(.88,.92,.96)*(rim*.43+field.w*.032);
-}
-
-vec2 glass_normal(float d) {
+vec2 glass_normal(float d){
 	vec2 g=vec2(dFdx(d),dFdy(d));
 	return g/max(length(g),.001);
+}
+float lens_shift(float d){
+	float width=mix(5.,44.,thickness);
+	float depth=mix(3.,34.,thickness);
+	return depth*exp(-abs(d+width*.32)/width)*(1.-smoothstep(width*.85,width*2.2,-d));
+}
+vec3 optical_glass(vec3 scene,vec4 f,vec2 normal){
+	float side=dot(normal,normalize(vec2(-.55,-.84)));
+	float rim=f.y*(.22+.78*max(0.,side));
+	float bevel=exp(-abs(f.x+4.+thickness*3.)*.40);
+	vec3 tint=mix(mix(vec3(.78,.89,.92),vec3(.96,.68,.25),f.z),vec3(.95,.21,.17),f.w);
+	return mix(scene,tint,.017+.09*f.z+.14*f.w)+rim*vec3(.81,.87,.92)*.48+bevel*side*.075*thickness;
 }

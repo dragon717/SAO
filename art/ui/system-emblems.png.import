@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://df800whg1jyiv"
-path="res://.godot/imported/sao-emblems.png-7e57378400ec4cbb1af6df58335269d6.ctex"
+uid="uid://bj1re78m67ocy"
+path="res://.godot/imported/system-emblems.png-54206cad3a41e892da8b5d360cdd56e6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ui/sao-emblems.png"
-dest_files=["res://.godot/imported/sao-emblems.png-7e57378400ec4cbb1af6df58335269d6.ctex"]
+source_file="res://art/ui/system-emblems.png"
+dest_files=["res://.godot/imported/system-emblems.png-54206cad3a41e892da8b5d360cdd56e6.ctex"]
 
 [params]
 

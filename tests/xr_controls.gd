@@ -3,6 +3,10 @@ extends SceneTree
 # Drive the same XRServer pose and trigger events that the visionOS interface publishes.
 class OfflineInterface extends XRInterfaceExtension:
 	var immersion_style:=0
+	var region_ids:=PackedInt32Array()
+	var eye_supported:=true
+	func is_eye_gaze_interaction_supported() -> bool: return eye_supported
+	func set_menu_hover_regions(_points:PackedVector3Array,ids:PackedInt32Array,_shapes:PackedVector3Array) -> void: region_ids=ids
 	func set_immersion_style(value:int) -> void: immersion_style=value
 	func _get_name() -> StringName: return &"Meadow input test"
 	func _is_initialized() -> bool: return true
@@ -61,7 +65,7 @@ func select_ui(pixel: Vector2) -> void:
 		await wait_frames(2)
 	pinch(action,true)
 	pinch(action,false)
-	await wait_frames()
+	await wait_frames(30 if game.hud.detail_progress!=game.hud.detail_goal else 3)
 
 func button_pixel(id:String) -> Vector2:
 	for b in game.hud.buttons:
@@ -152,7 +156,7 @@ func run() -> void:
 	pinch(left,true)
 	pinch(left,false)
 	await wait_frames()
-	await select_ui(Vector2(568,497))
+	await select_ui(button_pixel("tab0"))
 	await select_ui(Vector2(750,304))
 	await select_ui(Vector2(1024,311))
 	check(not rig.sword_mode and game.hud.pending_item=="sword","Item preview waits for confirmation")
@@ -322,6 +326,7 @@ func run() -> void:
 	check(game.mode=="pause" and game.hud.rail_only and rig.surface.hand_reach,"Real wrist samples open a reachable glass droplet rail")
 	await touch(primary_hand,"tab0")
 	await touch(primary_hand,"items")
+	await wait_frames(28)
 	var flask:=rig.surface.world_at_pixel(button_pixel("choose_potion"))
 	joint(primary_hand,XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP,flask)
 	joint(primary_hand,XRHandTracker.HAND_JOINT_THUMB_TIP,flask+Vector3.RIGHT*.012)
@@ -358,6 +363,50 @@ func run() -> void:
 	await wait_frames(3)
 	check(game.mode=="play" and game.slot==6,"Support-hand spell drops into the operating palm socket")
 	for hand:XRHandTracker in [primary_hand,helper_hand]: XRServer.remove_tracker(hand)
+	var start_local:=rig.to_local(rig.head.global_position)+Vector3(.2,-.14,-.48)
+	rig.gesture_age=1
+	rig.gesture_cooldown=0
+	pose(right,Transform3D(Basis.IDENTITY,start_local),&"grip")
+	await wait_frames(2)
+	for i in 16:
+		pose(right,Transform3D(Basis.IDENTITY,start_local+Vector3.DOWN*(i+1)*.014),&"grip")
+		await wait_frames(2)
+	check(game.mode=="pause" and game.hud.rail_only,"A straight controller downstroke opens the rail without a button")
+	await wait_frames()
+	check(interface.region_ids.size()>=5,"Native compositor adapter receives authored interactive region IDs")
+	var fixed:=button_pixel("tab0")
+	game.hud.activate("tab0")
+	await wait_frames()
+	check(button_pixel("tab0").is_equal_approx(fixed),"Category glyph stays in place after expanding a submenu")
+	var old_panel:Vector3=rig.surface.global_position
+	var old_head:Transform3D=head.get_pose("default").transform
+	pose(head,old_head.translated(Vector3(.21,0,0)))
+	await wait_frames(4)
+	check(rig.surface.global_position.x>old_panel.x+.18 and game.mode=="pause","Open menu follows a room-scale step")
+	game.begin()
+	rig.gesture_age=1
+	rig.gesture_cooldown=0
+	pose(left,Transform3D(Basis.IDENTITY,start_local-Vector3.UP*.23),&"grip")
+	await wait_frames(2)
+	for i in 16:
+		pose(left,Transform3D(Basis.IDENTITY,start_local+Vector3.UP*((i+1)*.015-.23)),&"grip")
+		await wait_frames(2)
+	check(game.mode=="palette","A straight controller upstroke opens spells without a button")
+	rig.platform.spatial_events=false
+	var gaze_target:=rig.surface.world_at_pixel(button_pixel("spell3"))
+	var gaze_local:=Transform3D(Basis.IDENTITY,rig.to_local(rig.head.global_position)).looking_at(rig.to_local(gaze_target))
+	pose(eyes,gaze_local,&"eye_gaze")
+	await wait_frames(5)
+	check(game.hud.hover=="spell3" and game.slot==6,"Live OpenXR gaze highlights a spell without equipping it")
+	interface.eye_supported=false
+	await wait_frames(2)
+	check(rig.gaze_pixel==Vector2(-1,-1),"Unsupported gaze drops cleanly back to the controller")
+	rig.platform.spatial_events=true
+	pose(eyes,gaze_local,&"default")
+	check(rig.platform.live_gaze(rig.global_transform)==null,"A visionOS selection ray is never replayed as continuous gaze")
+	game.begin()
+	await wait_frames(2)
+	check(interface.region_ids.is_empty(),"Gameplay clears native gaze targets")
 	for tracker: XRPositionalTracker in [eyes,head,left,right]:
 		XRServer.remove_tracker(tracker)
 	game.queue_free()

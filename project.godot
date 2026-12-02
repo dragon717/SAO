@@ -42,3 +42,4 @@ openxr/extensions/spatial_entity/enable_plane_tracking.android=true
 openxr/extensions/spatial_entity/enable_spatial_anchors.android=true
 openxr/foveation_level.android=2
 openxr/foveation_dynamic.android=true
+openxr/extensions/eye_gaze_interaction.android=true

@@ -11,8 +11,15 @@ var backing:MeshInstance3D
 var previous:ShaderMaterial
 var previous_panes:=PackedVector4Array()
 var previous_styles:=PackedVector4Array()
-var variant:=0
-var last_variant:=-1
+var thickness:=.78
+var offset:=Vector2.ZERO
+var flow:=0.
+var flow_box:=Vector4.ZERO
+var last_flow_box:=Vector4.ZERO
+var letters:=PackedVector4Array()
+var prior_letters:=PackedVector4Array()
+var last_thickness:=-1.
+var last_flow:=-1.
 var last_point:=Vector2(-10000,-10000)
 
 func _ready() -> void:
@@ -34,21 +41,36 @@ func attach_spatial(mesh:MeshInstance3D) -> void:
 func begin_layout() -> void:
 	panes.clear()
 	styles.clear()
+	letters.clear()
+	offset=Vector2.ZERO
+	flow=0.
 
-func pane(rect:Rect2,radius:float,accent:=false,focused:=false) -> void:
+func join_within(rect:Rect2,amount:float) -> void:
+	if amount<=flow: return
+	flow=amount
+	var c:=rect.get_center()+offset
+	flow_box=Vector4(c.x,c.y,rect.size.x*.5,rect.size.y*.5)
+
+func pane(rect:Rect2,radius:float,accent:=false,focused:=false,danger:=false) -> void:
 	if panes.size()>=LIMIT: return
-	var c:=rect.get_center()
+	var c:=rect.get_center()+offset
 	panes.append(Vector4(c.x,c.y,rect.size.x*.5,rect.size.y*.5))
-	styles.append(Vector4(minf(radius,minf(rect.size.x,rect.size.y)*.5),float(accent),float(focused),0))
+	styles.append(Vector4(minf(radius,minf(rect.size.x,rect.size.y)*.5),float(accent),float(focused),float(danger)))
 
-func present(offset:Vector2,fit:float,point:Vector2,cheap:bool) -> void:
+func text_region(rect:Rect2) -> void:
+	if letters.size()>=40 or rect.size.x<1: return
+	var c:=rect.get_center()+offset
+	letters.append(Vector4(c.x,c.y,rect.size.x*.5+2.,rect.size.y*.5+1.))
+
+func present(inset:Vector2,fit:float,point:Vector2,cheap:bool) -> void:
 	var selected:=desktop
 	if is_instance_valid(backing):
 		selected=passthrough if cheap else spatial
 		backing.visible=not panes.is_empty()
+		backing.position.z=-lerpf(.001,.009,thickness)
 		backing.material_override=selected
 	else:
-		position=offset
+		position=inset
 		size=DESIGN*fit
 		visible=not panes.is_empty()
 	if selected!=previous or panes!=previous_panes or styles!=previous_styles:
@@ -62,9 +84,20 @@ func present(offset:Vector2,fit:float,point:Vector2,cheap:bool) -> void:
 		selected.set_shader_parameter("pane_count",count)
 		selected.set_shader_parameter("pane_bounds",boxes)
 		selected.set_shader_parameter("pane_style",parameters)
-	if selected!=previous or variant!=last_variant:
-		selected.set_shader_parameter("glass_variant",variant)
-		last_variant=variant
+	if selected!=previous or letters!=prior_letters:
+		prior_letters=letters.duplicate()
+		var bounds:=letters.duplicate()
+		bounds.resize(40)
+		selected.set_shader_parameter("text_count",letters.size())
+		selected.set_shader_parameter("text_bounds",bounds)
+	if selected!=previous or thickness!=last_thickness:
+		selected.set_shader_parameter("thickness",thickness)
+		last_thickness=thickness
+	if selected!=previous or flow!=last_flow or flow_box!=last_flow_box:
+		selected.set_shader_parameter("flow_box",flow_box)
+		last_flow_box=flow_box
+		selected.set_shader_parameter("rail_flow",flow)
+		last_flow=flow
 	if selected!=previous or point!=last_point:
 		selected.set_shader_parameter("focus_point",point)
 		last_point=point

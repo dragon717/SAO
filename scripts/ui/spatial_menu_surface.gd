@@ -13,6 +13,7 @@ var shown_mode := ""
 var hand_reach:=false
 var has_anchor := false
 var had_tracking := false
+var previous_head_local:=Vector3.ZERO
 
 func attach(hud:Control) -> void:
 	canvas.size=PIXELS
@@ -64,6 +65,7 @@ func update_anchor(head_pose:Transform3D, mode:String, tracking:bool, dt:=1./60.
 		hand_reach=false
 		world_size=BASE_SIZE*(distance_m/BASE_DISTANCE)
 		(mesh as QuadMesh).size=world_size
+	var head_local:=get_parent_node_3d().to_local(head_pose.origin)
 	var follow:=mode in ["title","loading","play"]
 	if not has_anchor or (tracking and not had_tracking) or (shown_mode=="play" and not hand_reach):
 		place(head_pose)
@@ -72,6 +74,9 @@ func update_anchor(head_pose:Transform3D, mode:String, tracking:bool, dt:=1./60.
 		place(head_pose)
 		if mode!="play" and prior.origin.distance_to(global_position)<1.5:
 			global_transform=prior.interpolate_with(global_transform,1.-exp(-12.*dt))
+	else:
+		position+=head_local-previous_head_local
+	previous_head_local=head_local
 	had_tracking=tracking
 	shown_mode=mode
 

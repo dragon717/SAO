@@ -211,19 +211,25 @@ def rotate(name,axis,angle):
     p=arm.pose.bones[name];rest=rig.bones[name].matrix_local.to_quaternion()
     p.rotation_quaternion=rest.inverted()@Quaternion(Vector(axis),angle)@rest
 arm.animation_data_create()
-for clip,end in [('Idle',49),('Walk',25),('Sword',14)]:
+for clip,end in [('Idle',49),('Walk',25),('Sword',14),('Invoke',37)]:
     action=bpy.data.actions.new(clip);arm.animation_data.action=action
     frames=[1,1+(end-1)//4,1+(end-1)//2,1+3*(end-1)//4,end]
     for frame in frames:
         wave=math.sin(math.tau*(frame-1)/(end-1))
         for side,sg in [('Left',1),('Right',-1)]:
-            rotate(side+'UpperArm',(0,1,0),sg*1.31)
+            rotate(side+'UpperArm',(0,1,0),sg*(1.08 if clip=='Invoke' else 1.31))
             p=arm.pose.bones[side+'UpperArm']
             rest=rig.bones[side+'UpperArm'].matrix_local.to_quaternion()
             pitch=(wave*.34*sg if clip=='Walk' else .035*wave)
+            if clip=='Invoke':pitch=(-.99 if side=='Right' else -.72)+wave*.055
             if clip=='Sword' and side=='Right':pitch=[.06,-.72,-1.39,-.43,.06][frames.index(frame)]
             p.rotation_quaternion=rest.inverted()@Quaternion((1,0,0),pitch)@rest@p.rotation_quaternion
             rotate(side+'LowerArm',(1,0,0),-.21-(.48*abs(wave) if clip=='Sword' and side=='Right' else 0))
+            if clip=='Invoke':
+                rotate(side+'LowerArm',(1,0,0),-.75 if side=='Right' else -.64)
+                p=arm.pose.bones[side+'LowerArm']
+                rest=rig.bones[p.name].matrix_local.to_quaternion()
+                p.rotation_quaternion=rest.inverted()@Quaternion((0,0,1),sg*.58)@rest@p.rotation_quaternion
             rotate(side+'UpperLeg',(1,0,0),-wave*.52*sg if clip=='Walk' else 0)
             rotate(side+'LowerLeg',(1,0,0),.59*max(0,wave*sg) if clip=='Walk' else 0)
         rotate('Chest',(0,0,1),(.07 if clip=='Walk' else .12 if clip=='Sword' else .014)*wave)
@@ -249,4 +255,4 @@ image.colorspace_settings.name="Non-Color"
 image.pixels.foreach_set(pixels)
 image.filepath_raw=str(out.with_name("face_shadow.png"));image.file_format="PNG";image.save()
 bpy.ops.export_scene.gltf(filepath=str(out),export_format='GLB',export_animations=True,export_animation_mode='ACTIONS',export_morph=True,export_morph_normal=False,export_yup=True)
-print(f"Generated {len(bones)} bones, {len(names)} facial shapes and three clips at {out}")
+print(f"Generated {len(bones)} bones, {len(names)} facial shapes and four clips at {out}")

@@ -10,5 +10,9 @@ void fragment(){
 	float glint=smoothstep(.78,1.,a*b);
 	vec3 river=mix(vec3(.09,.51,.59),vec3(.50,.86,.85),glint*.61+(b+1.)*.1);
 	vec3 frost=mix(vec3(.62,.81,.89),vec3(.91,.98,1.),smoothstep(.965,1.,sin(wp.z*3.+sin(wp.x*3.))));
-	ALBEDO=mix(river,frost,ice);ROUGHNESS=.33;SPECULAR=.6;
+	vec3 ripple=(VIEW_MATRIX*vec4(a*.065,0.,b*.085,0.)).xyz;
+	NORMAL=normalize(NORMAL+ripple*(1.-ice));
+	float grazing=pow(1.-max(dot(NORMAL,VIEW),0.),3.);
+	ALBEDO=mix(mix(river,vec3(.44,.65,.76),grazing*.48),frost,ice);
+	ROUGHNESS=mix(.20,.35,ice);SPECULAR=.63;
 }

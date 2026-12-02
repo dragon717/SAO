@@ -10,14 +10,16 @@ void fragment(){
 	vec2 bend=normal*SCREEN_PIXEL_SIZE*lens_shift(field.x);
 	vec2 uv=clamp(SCREEN_UV+bend,vec2(.001),vec2(.999));
 	vec3 scene=texture(scene_color,uv).rgb;
-	if(glass_variant==1){
-		vec2 tap=SCREEN_PIXEL_SIZE*3.0;
-		scene=scene*.40
-			+.15*(texture(scene_color,uv+vec2(tap.x,0.)).rgb+texture(scene_color,uv-vec2(tap.x,0.)).rgb
-			+texture(scene_color,uv+vec2(0.,tap.y)).rgb+texture(scene_color,uv-vec2(0.,tap.y)).rgb);
-	}else if(glass_variant==2){
-		scene.r=texture(scene_color,clamp(uv+bend*.065,vec2(.001),vec2(.999))).r;
-		scene.b=texture(scene_color,clamp(uv-bend*.065,vec2(.001),vec2(.999))).b;
+	float mask=under_letters(UV*vec2(1280.,720.));
+	if(mask>.001){
+		vec2 t=SCREEN_PIXEL_SIZE*mix(2.2,4.5,thickness);
+		// Two-dimensional binomial Gaussian: center 4/16, edges 2/16, corners 1/16.
+		vec3 sum=scene*4.;
+		sum+=2.*(texture(scene_color,uv+vec2(t.x,0)).rgb+texture(scene_color,uv-vec2(t.x,0)).rgb+
+			texture(scene_color,uv+vec2(0,t.y)).rgb+texture(scene_color,uv-vec2(0,t.y)).rgb);
+		sum+=texture(scene_color,uv+t).rgb+texture(scene_color,uv-t).rgb+
+			texture(scene_color,uv+vec2(t.x,-t.y)).rgb+texture(scene_color,uv+vec2(-t.x,t.y)).rgb;
+		scene=mix(scene,sum*(.70/16.),mask);
 	}
 	COLOR=vec4(optical_glass(scene,field,normal),1.0-smoothstep(-.75,.75,field.x));
 }

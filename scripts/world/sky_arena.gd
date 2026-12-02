@@ -17,7 +17,9 @@ func generate() -> void:
 	floor_mesh.radial_segments=96
 	floor_mesh.rings=0
 	floor_mesh.add_uv2=true
-	var floor_node:=Art.model(island,floor_mesh,Vector3.DOWN*.275,_field_material(preload("res://shaders/arena_stone.gdshader")))
+	var floor_material:=_field_material(preload("res://shaders/arena_stone.gdshader"))
+	floor_material.set_shader_parameter("strata",preload("res://art/world/meadow-surfaces.png"))
+	var floor_node:=Art.model(island,floor_mesh,Vector3.DOWN*.275,floor_material)
 	floor_node.create_trimesh_collision()
 	var rock:=Art.material(Color("#647287"))
 	var gold:=Art.material(Color("#b7a16a"),.69)

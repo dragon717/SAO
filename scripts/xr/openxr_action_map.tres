@@ -66,10 +66,16 @@ localized_name = "Haptic"
 action_type = 4
 toplevel_paths = PackedStringArray("/user/hand/left", "/user/hand/right", "/user/vive_tracker_htcx/role/left_foot", "/user/vive_tracker_htcx/role/right_foot", "/user/vive_tracker_htcx/role/left_shoulder", "/user/vive_tracker_htcx/role/right_shoulder", "/user/vive_tracker_htcx/role/left_elbow", "/user/vive_tracker_htcx/role/right_elbow", "/user/vive_tracker_htcx/role/left_knee", "/user/vive_tracker_htcx/role/right_knee", "/user/vive_tracker_htcx/role/waist", "/user/vive_tracker_htcx/role/chest", "/user/vive_tracker_htcx/role/camera", "/user/vive_tracker_htcx/role/keyboard", "/user/vive_tracker_htcx/role/left_wrist", "/user/vive_tracker_htcx/role/right_wrist", "/user/vive_tracker_htcx/role/left_ankle", "/user/vive_tracker_htcx/role/right_ankle")
 
+[sub_resource type="OpenXRAction" id="GazePose"]
+resource_name = "eye_gaze_pose"
+localized_name = "Eye gaze"
+action_type = 3
+toplevel_paths = PackedStringArray("/user/eyes_ext")
+
 [sub_resource type="OpenXRActionSet" id="OpenXRActionSet_4c25s"]
 resource_name = "godot"
 localized_name = "Godot action set"
-actions = [SubResource("OpenXRAction_8phwh"), SubResource("OpenXRAction_v62sg"), SubResource("OpenXRAction_qik1j"), SubResource("OpenXRAction_xa2sj"), SubResource("OpenXRAction_m1ihh"), SubResource("OpenXRAction_iavfy"), SubResource("OpenXRAction_2wbei"), SubResource("OpenXRAction_2spgp"), SubResource("OpenXRAction_x08ci"), SubResource("OpenXRAction_tksnx"), SubResource("OpenXRAction_dy7od")]
+actions = [SubResource("GazePose"), SubResource("OpenXRAction_8phwh"), SubResource("OpenXRAction_v62sg"), SubResource("OpenXRAction_qik1j"), SubResource("OpenXRAction_xa2sj"), SubResource("OpenXRAction_m1ihh"), SubResource("OpenXRAction_iavfy"), SubResource("OpenXRAction_2wbei"), SubResource("OpenXRAction_2spgp"), SubResource("OpenXRAction_x08ci"), SubResource("OpenXRAction_tksnx"), SubResource("OpenXRAction_dy7od")]
 
 [sub_resource type="OpenXRIPBinding" id="OpenXRIPBinding_oinhg"]
 action = SubResource("OpenXRAction_2spgp")
@@ -379,6 +385,14 @@ binding_path = "/user/hand/right/input/grasp_ext/value"
 interaction_profile_path = "/interaction_profiles/ext/hand_interaction_ext"
 bindings = [SubResource("OpenXRIPBinding_gtenb"), SubResource("OpenXRIPBinding_whxsx"), SubResource("OpenXRIPBinding_wx5ox"), SubResource("OpenXRIPBinding_bs724"), SubResource("OpenXRIPBinding_o0a5q"), SubResource("OpenXRIPBinding_nbjel"), SubResource("OpenXRIPBinding_h80tv"), SubResource("OpenXRIPBinding_thv64"), SubResource("OpenXRIPBinding_afper"), SubResource("OpenXRIPBinding_4oyng")]
 
+[sub_resource type="OpenXRIPBinding" id="GazeBinding"]
+action = SubResource("GazePose")
+binding_path = "/user/eyes_ext/input/gaze_ext/pose"
+
+[sub_resource type="OpenXRInteractionProfile" id="GazeProfile"]
+interaction_profile_path = "/interaction_profiles/ext/eye_gaze_interaction"
+bindings = [SubResource("GazeBinding")]
+
 [resource]
 action_sets = [SubResource("OpenXRActionSet_4c25s")]
-interaction_profiles = [SubResource("OpenXRInteractionProfile_odfwl"), SubResource("OpenXRInteractionProfile_bt0jg"), SubResource("OpenXRInteractionProfile_sxrto"), SubResource("OpenXRInteractionProfile_hct8d")]
+interaction_profiles = [SubResource("GazeProfile"), SubResource("OpenXRInteractionProfile_odfwl"), SubResource("OpenXRInteractionProfile_bt0jg"), SubResource("OpenXRInteractionProfile_sxrto"), SubResource("OpenXRInteractionProfile_hct8d")]

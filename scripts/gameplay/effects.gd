@@ -4,6 +4,7 @@ const Art = preload("res://scripts/world/art.gd")
 var rng := RandomNumberGenerator.new()
 var ephemeral: Array[Dictionary] = []
 var motions: Array[Dictionary] = []
+var sorcery:=preload("res://scripts/gameplay/sorcery_fx.gd").new()
 var active_fields: Array[Node3D] = []
 var gem_mesh: Mesh = Art.gem_mesh()
 var cache := {}
@@ -32,59 +33,42 @@ func flame(p: Vector3, large := false) -> void:
 	var v:=Vector3(rng.randf_range(-.3,.3),rng.randf_range(1.3,2.5),rng.randf_range(-.3,.3))
 	spark(p+Vector3.UP*.22,v,c, .38 if large else .18,.58,-.75)
 
-func lines(parent: Node3D, segments: PackedVector3Array, c: Color) -> MeshInstance3D:
-	var st:=SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in range(0,segments.size(),2):
-		var a:=segments[i]
-		var b:=segments[i+1]
-		var width:=maxf(.024,maxf(a.length(),b.length())*.008)
-		var side:=(b-a).cross(Vector3.UP).normalized()*width
-		var vertical:=(b-a).normalized().cross(side)
-		for perpendicular:Vector3 in [side,vertical]:
-			for v in [a-perpendicular,b-perpendicular,b+perpendicular,a-perpendicular,b+perpendicular,a+perpendicular]:
-				st.set_normal(Vector3.UP)
-				st.add_vertex(v)
-	var mat:=Art.material(c,.1,.45)
-	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-	return Art.model(parent,st.commit(),Vector3.ZERO,mat)
-
-func sigil(radius: float, c: Color, elaborate := true) -> Node3D:
-	var root := Node3D.new()
-	add_child(root)
-	var segs := PackedVector3Array()
-	var circle := func(r: float, n: int, start := 0.):
-		for i in n:
-			for k in [i,i+1]:
-				var a: float = start+TAU*k/n
-				segs.append(Vector3(cos(a)*r,0,sin(a)*r))
-	circle.call(radius,112)
-	circle.call(radius*.95,112)
-	circle.call(radius*.74,80)
-	if elaborate:
-		circle.call(radius*.72,6)
-		circle.call(radius*.72,6,PI/6)
-		circle.call(radius*.38,6)
-		for i in 24:
-			var a:=TAU*i/24
-			var d:=Vector3(cos(a),0,sin(a))
-			var t:=Vector3(-d.z,0,d.x)
-			var p:=d*radius*.84
-			var s:=radius*.037
-			segs.append_array(PackedVector3Array([p-d*s,p+t*s,p+t*s,p+d*s,p+d*s,p-t*s,p-t*s,p-d*s]))
-	lines(root,segs,c)
-	return root
+func sigil(radius:float,c:Color,elaborate:=true) -> Node3D:
+	const Arts=preload("res://scripts/gameplay/arts.gd")
+	var tile:=0
+	if c==Arts.tint(Arts.FROST) or c==Arts.tint(Arts.TIME): tile=1
+	elif c==Arts.tint(Arts.WIND) or c==Arts.tint(Arts.TORNADO) or c==Arts.tint(Arts.GROWTH): tile=2
+	elif c==Arts.tint(Arts.CLEAVE) or c==Arts.tint(Arts.SINGULARITY): tile=3
+	var mark:=sorcery.seal(self,radius,tile)
+	if not elaborate: mark.rotation.y=PI*.25
+	return mark
 
 func pulse(pos: Vector3, c: Color, radius: float, life := .63) -> void:
 	var n:=sigil(radius,c)
 	n.position=pos+Vector3.UP*.12
 	motions.append({"node":n,"from":n.position,"to":n.position+Vector3.UP*.14,"t":0.,"max":life,"grow":true})
 
-func bolt(start: Vector3, end: Vector3, c: Color, size: float, duration: float) -> void:
-	var n:=Art.model(self,gem_mesh,start,_mat(c))
+func bolt(start:Vector3,end:Vector3,c:Color,size:float,duration:float,art:=-1) -> void:
+	var n:Node3D
+	if art>=0:
+		n=preload("res://scripts/gameplay/spell_form.gd").new()
+		add_child(n)
+		n.build(art,sorcery)
+		n.position=start
+		size*=2.3
+	else:
+		n=Art.model(self,gem_mesh,start,_mat(c))
 	n.scale=Vector3(size,size,size*1.55)
-	motions.append({"node":n,"from":start,"to":end,"t":0.,"max":duration,"grow":false,"c":c})
+	motions.append({"node":n,"from":start,"to":end,"t":0.,"max":duration,"grow":false,"c":c,"form":art>=0})
+
+func slash_trace(center:Vector3,axis:Vector3,length_:float) -> void:
+	var form:=preload("res://scripts/gameplay/spell_form.gd").new()
+	add_child(form)
+	form.build(8,sorcery)
+	form.position=center
+	form.quaternion=Quaternion(Vector3.UP.rotated(Vector3.BACK,-.64),axis.normalized())
+	form.scale=Vector3.ONE*clampf(length_*.52,.35,5.)
+	motions.append({"node":form,"from":center,"to":center+Vector3.UP*.12,"t":0.,"max":.27,"grow":false,"c":Color("#be95e9"),"form":true})
 
 func field(kind: int, p: Vector3, color: Color) -> Node3D:
 	const Arts = preload("res://scripts/gameplay/arts.gd")
@@ -112,25 +96,27 @@ func field(kind: int, p: Vector3, color: Color) -> Node3D:
 	elif kind==Arts.TORNADO:
 		var mist:=ShaderMaterial.new()
 		mist.shader=preload("res://shaders/vortex.gdshader")
-		Art.spindle(n,Vector3.UP*3.85,3.12,.22,7.7,mist,38).cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var segs:=PackedVector3Array()
-		for strand in 9:
-			for i in 68:
-				for k in [i,i+1]:
-					var v: float=k/68.
-					var a:=v*TAU*2.5+TAU*strand/9
-					var r:=.23+v*2.8
-					segs.append(Vector3(cos(a)*r,7.7*v,sin(a)*r))
-		lines(n,segs,color)
+		var skin:=Art.spindle(n,Vector3.UP*3.85,3.12,.23,7.7,mist,40)
+		skin.name="WindSkin"
+		skin.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sorcery.seal(n,2.8,2).position.y=.09
+		sorcery.wind(n,0.,false)
 	else:
-		for k in 3:
-			var ring:=sigil(3.3+k*1.1,color,k!=1)
-			ring.reparent(n,false)
-			ring.position.y=.08+k*2.8
+		var rings:=Node3D.new()
+		rings.name="Rings"
+		n.add_child(rings)
+		for i in 3:
+			var ring:=sorcery.seal(rings,[3.4,1.75,2.7][i],0)
+			ring.position.y=[.07,2.8,5.75][i]
+			ring.rotation.x=.21 if i else 0.
+		var omen:=sorcery.meteor(n)
+		omen.name="Omen"
+		omen.visible=false
 	return n
 
 func end_field(n: Node3D) -> void:
 	if is_instance_valid(n):
+		sorcery.finish_field()
 		active_fields.erase(n)
 		n.queue_free()
 
@@ -155,13 +141,14 @@ func step(dt: float) -> void:
 		if e.grow:
 			e.node.scale=Vector3.ONE*(.18+.82*u)
 			e.node.rotation.y+=dt*.9
-		elif rng.randf()<.6:
-			spark(e.node.position,Vector3.UP*.2,e.c,.085,.28)
+		else:
+			if e.get("form",false): e.node.animate(u*4.2 if e.node.kind==2 else e.t*3.)
+			if rng.randf()<.6: spark(e.node.position,Vector3.UP*.2,e.c,.085,.28)
 		if u>=1:
 			e.node.queue_free()
 			motions.remove_at(k)
 	for n in active_fields:
-		n.rotate_y(dt*1.7)
+		if not n.has_node("Rings"): n.rotate_y(dt*1.7)
 
 func clear_transients() -> void:
 	for e in ephemeral:
@@ -174,8 +161,14 @@ func clear_transients() -> void:
 var flame_batch:=MultiMesh.new()
 var flame_material:=ShaderMaterial.new()
 var flame_time:=0.
+var firelight:=OmniLight3D.new()
 
 func _ready() -> void:
+	add_child(sorcery)
+	firelight.visible=false
+	firelight.light_color=Color("#ff843e")
+	firelight.omni_range=5.1
+	add_child(firelight)
 	var quad:=QuadMesh.new()
 	quad.size=Vector2(1.8,1.85)
 	quad.center_offset=Vector3.UP*.925
@@ -188,12 +181,19 @@ func _ready() -> void:
 	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(n)
 
-func show_fire(land) -> void:
+func show_fire(land,viewer:Vector3) -> void:
 	flame_batch.instance_count=land.fires.size()
 	var i:=0
+	var nearest:=INF
+	firelight.visible=not land.fires.is_empty()
 	for c:Vector2i in land.fires:
 		var p:=Vector3(c.x-63.5,0,c.y-63.5)
 		p.y=land.height_at(p.x,p.z)
-		var s:=minf(1.,float(land.fires[c])*.82)
+		var s:=minf(1.,float(land.fires[c])*.82)*(.60+.40*absf(sin(c.x*2.424+c.y*5.37)))
+		var distance:=viewer.distance_squared_to(p)
+		if distance<nearest:
+			nearest=distance
+			firelight.position=p+Vector3.UP*.62
+			firelight.light_energy=2.2*s
 		flame_batch.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3(.95,maxf(.05,s),1.)),p))
 		i+=1

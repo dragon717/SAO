@@ -9,9 +9,7 @@ var platform:=Adapter.new()
 var previous_virtual := "meadow"
 var gesture_age:=1.
 var gesture_cooldown:=0.
-var gesture_samples:Array[Vector3]=[]
-var gesture_times:Array[float]=[]
-var gesture_clock:=0.
+var trails:Dictionary={}
 var blocked := false
 var last_tip:=Vector3.ZERO
 var measured_tip := false
@@ -26,10 +24,16 @@ var surface:MenuSurface
 var hands:=preload("res://scripts/xr/hand_interaction.gd").new()
 var left_handed:=false
 var fan_layout:=false
+var gaze_enabled:=true
+var gaze_pixel:=Vector2(-1,-1)
 var stick_focus:=false
 var focus_ray:=Vector2(-1,-1)
 var repeat_direction:=Vector2.ZERO
 var repeat_timer:=0.
+var ui_owner:StringName
+var ui_direct:=false
+var panel_press_point:=Vector3.ZERO
+var panel_press_pixel:=Vector2.ZERO
 var stick_rearm:=false
 var prefs_path:="user://space-controls.cfg"
 var active := false
@@ -77,6 +81,7 @@ func setup(meadow, interface: XRInterface) -> bool:
 		var prefs:=ConfigFile.new()
 		if prefs.load(prefs_path)==OK:
 			fan_layout=prefs.get_value("controls","fan",false)
+			gaze_enabled=prefs.get_value("controls","gaze",true)
 			set_left_handed(prefs.get_value("controls","left_handed",false),false)
 	if interface.get_name()==&"visionOS":
 		sky_depth=MeshInstance3D.new()
@@ -102,6 +107,7 @@ func save_settings() -> void:
 	var prefs:=ConfigFile.new()
 	prefs.set_value("controls","left_handed",left_handed)
 	prefs.set_value("controls","fan",fan_layout)
+	prefs.set_value("controls","gaze",gaze_enabled)
 	prefs.save(prefs_path)
 
 func set_left_handed(enabled:bool,save:=true) -> void:
@@ -131,11 +137,19 @@ func labels(for_right_handed:String) -> String:
 		mirrored=mirrored.replace(pair[0],"◇").replace(pair[1],pair[0]).replace("◇",pair[1])
 	return mirrored.replace(" 或 ×","")
 
+func toggle_gaze() -> void:
+	gaze_enabled=not gaze_enabled
+	if gaze_enabled: platform.request_gaze_permission()
+	save_settings()
+
 func cycle_spell() -> void:
 	game.choose_spell(posmod(game.slot+1,game.Arts.LIST.size()))
 
 func update_navigation(dt:float,ray:Vector2) -> void:
 	var axis:=support_hand.get_vector2(&"primary")
+	if game.hud.stick_slider:
+		game.hud.glass.thickness=clampf(game.hud.glass.thickness+axis.x*dt*.53,0.,1.)
+		return
 	var other:=action_hand.get_vector2(&"primary")
 	if other.length_squared()>axis.length_squared(): axis=other
 	if axis.length()<.35:
@@ -159,7 +173,14 @@ func select_at(ray:Transform3D,role:XRController3D) -> void:
 	if hands.drag_id!="" and hands.drag_owner==role.tracker:
 		hands.grasped=true
 		return
-	var id:String=game.hud.hover if stick_focus else game.hud.button_at(surface.pixel_at(ray))
+	var pixel:=gaze_pixel if gaze_pixel!=Vector2(-1,-1) and role==action_hand else surface.pixel_at(ray)
+	var id:String=game.hud.hover if stick_focus else game.hud.button_at(pixel)
+	if not stick_focus and game.hud.begin_control(pixel):
+		ui_owner=role.tracker
+		ui_direct=false
+		panel_press_pixel=pixel
+		panel_press_point=role.global_position
+		return
 	if hands.contact.has(role.tracker) and hands.drag_id=="": return
 	var point:Variant=hands.hand_point(role)
 	if hands.is_draggable(id) and point!=null and not stick_focus:
@@ -197,18 +218,41 @@ func _process(dt: float) -> void:
 	if blocked and not support_hand.get_has_tracking_data(): blocked=false
 	weapon.visible = game.gear.carried("sword" if sword_mode else "staff") and (right_down or physical) and game.mode=="play" and not travel and action_hand.get_has_tracking_data()
 	_update_gesture(dt)
-	if game.mode=="pause" and surface.shown_mode=="pause" and head.global_position.distance_to(surface.global_position)>surface.distance_m+1.:
-		game.begin()
-	if physical and game.mode!="play":
-		update_navigation(dt,surface.pixel_at(right_aim_pose()) if action_hand.get_has_tracking_data() else Vector2(-1,-1))
+	if ui_owner!=&"" and game.hud.ui_capture!="":
+		var owner_hand:=action_hand if ui_owner==action_hand.tracker else support_hand
+		if ui_direct:
+			var t:Variant=hands.hand_point(owner_hand)
+			if t!=null:
+				var local:=surface.to_local(t)
+				game.hud.move_control((Vector2(local.x/surface.world_size.x,-local.y/surface.world_size.y)+Vector2(.5,.5))*Vector2(surface.PIXELS))
+		elif physical:
+			var pixel:=surface.pixel_at(owner_hand.global_transform,false)
+			if pixel!=Vector2(-1,-1): game.hud.move_control(pixel)
+		else:
+			var delta:=surface.global_basis.inverse()*(owner_hand.global_position-panel_press_point)
+			game.hud.move_control(panel_press_pixel+Vector2(delta.x/surface.world_size.x,-delta.y/surface.world_size.y)*Vector2(surface.PIXELS))
+
+	gaze_pixel=Vector2(-1,-1)
+	if gaze_enabled and game.mode!="play" and game.hud.ui_capture=="" and hands.drag_id=="":
+		var eye_ray:Variant=platform.live_gaze(global_transform)
+		if eye_ray!=null: gaze_pixel=surface.pixel_at(eye_ray)
+	if physical and game.mode!="play" and game.hud.ui_capture=="":
+		var pointer:=surface.pixel_at(right_aim_pose()) if action_hand.get_has_tracking_data() else Vector2(-1,-1)
+		update_navigation(dt,gaze_pixel if gaze_pixel!=Vector2(-1,-1) else pointer)
+	elif gaze_pixel!=Vector2(-1,-1): game.hud.hover_at(gaze_pixel)
 	elif game.mode=="play":
 		stick_focus=false
 	hands.update(dt,physical)
 	var head_tracker:=XRServer.get_tracker(&"head") as XRPositionalTracker
 	var pose:=head_tracker.get_pose(&"default") if head_tracker else null
 	surface.update_anchor(head.global_transform,game.mode,pose!=null and pose.has_tracking_data,dt)
+	platform.submit_system_hover(self,surface,game.hud.buttons,gaze_enabled and game.mode!="play" and game.hud.drawn_mode==game.mode)
 	if pinching and game.drawing:
 		game.line_end = stroke_pixel(-aim_ray().basis.z)
+
+func _exit_tree() -> void:
+	if active and platform.interface and platform.interface.has_method("set_menu_hover_regions"):
+		platform.interface.call("set_menu_hover_regions",PackedVector3Array(),PackedInt32Array(),PackedVector3Array())
 
 func stroke_pixel(ray_dir: Vector3) -> Vector2:
 	return surface.pixel_at(Transform3D(Basis.looking_at(ray_dir),stroke_origin),false)
@@ -252,7 +296,7 @@ func _begin_pinch() -> void:
 	var pose := tracker.get_pose(&"default") if tracker else null
 	gaze = global_transform * pose.get_adjusted_transform() if pose and pose.has_tracking_data else head.global_transform
 	# Input signals can precede XRNode3D's per-frame transform update.
-	if platform.controller_aim() and action_hand.get_has_tracking_data(): gaze=right_aim_pose()
+	if (platform.controller_aim() or not platform.spatial_events) and action_hand.get_has_tracking_data(): gaze=right_aim_pose()
 	first_hand_pose = hand_position()
 	pinching = true
 
@@ -292,51 +336,75 @@ func _support_press(action: StringName) -> void:
 		game.begin()
 
 func _support_release(action:StringName) -> void:
-	if action==&"trigger_click": hands.release(support_hand)
+	if action==&"trigger_click":
+		if ui_owner==support_hand.tracker:
+			game.hud.end_control()
+			ui_owner=&""
+		hands.release(support_hand)
 	if action==&"grip_click": blocked=false
 
 func _update_gesture(dt:float) -> void:
 	gesture_cooldown=maxf(0.,gesture_cooldown-dt)
-	if platform.controller_aim() or hands.drag_id!="" or not hands.contact.is_empty():
-		gesture_age=1.
+	if hands.drag_id!="" or game.hud.ui_capture!="" or not hands.contact.is_empty():
+		trails.clear()
 		return
-	var sample:Variant=hands.sample(support_hand,XRHandTracker.HAND_JOINT_WRIST)
-	if sample==null:
-		gesture_age=1.
-		return
-	track_gesture(head.to_local(sample),dt)
+	for hand:XRController3D in [support_hand,action_hand]:
+		var tracker:=XRServer.get_tracker(hand.tracker) as XRPositionalTracker
+		var grip:=tracker.get_pose(&"grip") if tracker else null
+		var hardware:Variant=null
+		if grip and grip.has_tracking_data: hardware=global_transform*grip.get_adjusted_transform().origin
+		var wrist:Variant=hands.sample(hand,XRHandTracker.HAND_JOINT_WRIST)
+		if wrist==null: wrist=hands.sample(hand,XRHandTracker.HAND_JOINT_PALM)
+		_feed_stroke(hand.tracker+"_controller",hardware,dt,true)
+		_feed_stroke(hand.tracker+"_joints",wrist,dt,false)
 
-func track_gesture(point:Vector3,dt:float) -> void:
-	gesture_clock+=dt
-	if gesture_age>=1. or gesture_cooldown>0. or point.z>-.09:
-		gesture_samples.clear()
-		gesture_times.clear()
-	gesture_age=0.
-	while not gesture_times.is_empty() and gesture_clock-gesture_times[0]>.60:
-		gesture_times.pop_front()
-		gesture_samples.pop_front()
-	gesture_samples.append(point)
-	gesture_times.append(gesture_clock)
-	if gesture_cooldown>0. or point.z>-.09: return
-	var delta:=point-gesture_samples[0]
-	var vertical:=absf(delta.y)>.135 and absf(delta.y)>absf(delta.x)*1.5
+func _feed_stroke(source:StringName,sample:Variant,dt:float,controller:bool) -> void:
+	if sample==null:
+		trails.erase(source)
+		return
+	var relative:Vector3=sample-head.global_position
+	var level:=relative.rotated(Vector3.UP,-head.global_rotation.y)
+	track_gesture(level,dt,source,sample,controller)
+
+func track_gesture(point:Vector3,dt:float,source:StringName=&"test",world:Variant=null,controller:=false) -> void:
+	if gesture_age>=1.:
+		trails.clear()
+		gesture_age=0.
+	if point.z>.16 or gesture_cooldown>0.:
+		trails.erase(source)
+		return
+	var trail:Dictionary=trails.get(source,{"clock":0.,"points":[],"times":[]})
+	trail.clock+=dt
+	while not trail.times.is_empty() and trail.clock-trail.times[0]>1.10:
+		trail.times.pop_front()
+		trail.points.pop_front()
+	if trail.points.is_empty() or point.distance_to(trail.points.back())>.003:
+		trail.points.append(point)
+		trail.times.append(trail.clock)
+	trails[source]=trail
+	if trail.points.size()<2: return
+	var delta:Vector3=point-trail.points[0]
+	var path:=0.
+	for i in range(1,trail.points.size()): path+=Vector3(trail.points[i]).distance_to(trail.points[i-1])
+	var vertical:=absf(delta.y)>.165 and absf(delta.y)>.80*path
 	var available:bool=game.mode=="play" and not game.held and not game.cleave_mode
-	var opening:bool=available and vertical and delta.y<0.
-	var palette:bool=available and vertical and delta.y>0.
-	var closing:bool=game.mode in ["pause","palette","book"] and delta.x<-.16 and absf(delta.x)>absf(delta.y)*1.5
-	if opening or closing or palette:
-		gesture_cooldown=.55
-		gesture_age=1.
-		if closing: game.begin()
-		else:
-			var physical:=platform.controller_aim()
-			if opening:
-				game.menu()
-				if not physical: game.hud.show_droplets()
-			else: game.open_spell_palette()
-			if not physical: surface.hand_anchor(head.global_transform,head.to_global(point))
+	var close:bool=game.mode in ["pause","palette","book"] and delta.x<-.18 and -delta.x>.80*path
+	if not (close or (vertical and available)): return
+	gesture_cooldown=.50
+	trails.clear()
+	if close:
+		game.begin()
+		return
+	if delta.y<0.:
+		game.menu()
+		game.hud.show_droplets()
+	else: game.open_spell_palette()
+	if not controller: surface.hand_anchor(head.global_transform,world if world!=null else head.to_global(point))
 
 func _action_press(action: StringName) -> void:
+	if action==&"trigger_click" and game.hud.stick_slider:
+		game.hud.end_control()
+		return
 	if action==&"primary_click" and game.mode=="play":
 		cycle_spell()
 		return
@@ -345,7 +413,7 @@ func _action_press(action: StringName) -> void:
 		return
 	if action==&"ax_button" and game.mode!="play" and not pinching and platform.controller_aim():
 		if stick_focus: game.hud.activate(game.hud.hover)
-		else: game.hud.click(surface.pixel_at(right_aim_pose()))
+		else: game.hud.click(gaze_pixel if gaze_pixel!=Vector2(-1,-1) else surface.pixel_at(right_aim_pose()))
 		return
 	if action==&"grip_click" and game.mode=="play":
 		if sword_mode:
@@ -385,6 +453,9 @@ func _action_press(action: StringName) -> void:
 
 func _action_release(action: StringName) -> void:
 	if action != &"trigger_click": return
+	if ui_owner==action_hand.tracker:
+		game.hud.end_control()
+		ui_owner=&""
 	if hands.release(action_hand):
 		pinching=false
 		right_down=false

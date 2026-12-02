@@ -1,6 +1,7 @@
 extends Node3D
 
 const Art = preload("res://scripts/world/art.gd")
+var bevel_meshes:Dictionary={}
 var pieces: Array[RigidBody3D] = []
 var homes: Array[Transform3D] = []
 var dimensions: Array[Vector3] = []
@@ -29,6 +30,7 @@ func _surface(color: Color, kind: int) -> ShaderMaterial:
 	mat.shader=preload("res://shaders/building.gdshader")
 	mat.set_shader_parameter("base",color)
 	mat.set_shader_parameter("surface_kind",kind)
+	mat.set_shader_parameter("atlas",preload("res://art/world/meadow-surfaces.png"))
 	return mat
 
 func build(place := "meadow") -> void:
@@ -82,6 +84,40 @@ func _arena_arcades() -> void:
 				var roll:=atan2((b-a).y,(b-a).x)
 				_block(base+yaw*((a+b)*.5),Vector3(a.distance_to(b)+.025,.42,.72),stone[(i+gate)%5],"arena",yaw*Basis(Vector3.BACK,roll))
 
+func _masonry_mesh(size:Vector3) -> ArrayMesh:
+	if bevel_meshes.has(size): return bevel_meshes[size]
+	var ext:=size*.5
+	var bevel:=minf(.032,minf(ext.x,minf(ext.y,ext.z))*.14)
+	var inner:=ext-Vector3.ONE*bevel
+	var mesh:=SurfaceTool.new()
+	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var normals: Array[Vector3]=[Vector3.RIGHT,Vector3.LEFT,Vector3.UP,Vector3.DOWN,Vector3.FORWARD,Vector3.BACK]
+	for face in normals.size():
+		var n:=normals[face]
+		var u:=n.cross(Vector3.BACK if absf(n.y)>.5 else Vector3.UP)
+		var v:=n.cross(u)
+		var width:=absf(u.dot(ext))
+		var height:=absf(v.dot(ext))
+		var xs:=[-width,-width+bevel,width-bevel,width]
+		var ys:=[-height,-height+bevel,height-bevel,height]
+		for y in 4:
+			for x in 4:
+				var p:=n*absf(n.dot(ext))+u*float(xs[x])+v*float(ys[y])
+				var center:=p.clamp(-inner,inner)
+				var normal:=(p-center).normalized()
+				var uv:=Vector2(float(xs[x])/width,float(ys[y])/height)*.5+Vector2(.5,.5)
+				mesh.set_normal(normal)
+				mesh.set_uv(uv)
+				mesh.set_uv2((Vector2(face%3,face/3)+Vector2(.02,.02)+uv*.96)/Vector2(3,2))
+				mesh.add_vertex(center+normal*bevel)
+		for y in 3:
+			for x in 3:
+				var i:=face*16+y*4+x
+				for j:int in [i,i+4,i+1,i+1,i+4,i+5]: mesh.add_index(j)
+	var result:=mesh.commit()
+	bevel_meshes[size]=result
+	return result
+
 func _block(pos: Vector3, size: Vector3, mat: Material, group: String, basis := Basis.IDENTITY) -> int:
 	var b := RigidBody3D.new()
 	b.freeze = true
@@ -94,8 +130,11 @@ func _block(pos: Vector3, size: Vector3, mat: Material, group: String, basis := 
 	var collider := CollisionShape3D.new()
 	collider.shape = shape
 	b.add_child(collider)
-	var model:=Art.box(b,Vector3.ZERO,size,mat)
-	(model.mesh as BoxMesh).add_uv2=true
+	if mat in stone or mat in [wood,trim]:
+		Art.model(b,_masonry_mesh(size),Vector3.ZERO,mat)
+	else:
+		var model:=Art.box(b,Vector3.ZERO,size,mat)
+		(model.mesh as BoxMesh).add_uv2=true
 	var i := pieces.size()
 	b.set_meta("piece_index",i)
 	add_child(b)
@@ -239,6 +278,10 @@ func vortex(center: Vector3, radius: float, dt: float, spin: bool) -> void:
 		if delta.length() > radius:
 			continue
 		if not loose.has(i):
+			if spin:
+				var heavy:=clampf(b.mass/10.,0.,1.)
+				if materials[i] in [wood,trim]: heavy*=.42
+				if delta.length()>radius*lerpf(1.,.57,heavy): continue
 			release(i,Vector3.UP)
 		var side := Vector3(-delta.z,0,delta.x).normalized()
 		var wanted := delta.normalized()*minf(delta.length()*2.8,13.)

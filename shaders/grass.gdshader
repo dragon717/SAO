@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled, unshaded;
+render_mode cull_disabled, diffuse_lambert_wrap;
 uniform sampler2D field : filter_nearest, repeat_disable;
 uniform bool petals = false;
 uniform bool bloom_only = false;
@@ -17,4 +17,5 @@ void fragment(){
 	vec3 c=tint.rgb*mix(.73,1.11,height_t)*meadow_light;
 	if(petals){c=mix(vec3(.25,.43,.16),tint.rgb,smoothstep(.64,.79,height_t));}
 	ALBEDO=mix(c,vec3(.69,.87,.94),state.g*.84);
+	ROUGHNESS=.91;SPECULAR=.13;BACKLIGHT=ALBEDO*.14;
 }
