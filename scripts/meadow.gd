@@ -14,6 +14,7 @@ var place := "meadow"
 var sleeping_places := {}
 var scene_root := Node3D.new()
 var journal: Array[String] = []
+var gear:=preload("res://scripts/gameplay/field_gear.gd").new()
 var single_sword := false
 var tutorial_return := "title"
 var last_trial_phase := "idle"
@@ -58,6 +59,10 @@ var rewind_did_step:=false
 var initial_state: Dictionary
 var status:=""
 var status_time:=0.
+var glass_return:="title"
+var glass_time:=0.
+var glass_vista:=Transform3D.IDENTITY
+var loading_detail:="正在准备空间"
 var was_started:=false
 var time_before_cut:=false
 var menu_drag := false
@@ -65,17 +70,22 @@ var menu_drag_y := 0.
 var menu_close_drag:=false
 var menu_close_distance:=0.
 
+var desktop_instance: TCPServer
+
 func _ready() -> void:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--sao-instance-port="):
+			var port:=argument.trim_prefix("--sao-instance-port=").to_int()
+			desktop_instance=TCPServer.new()
+			if port<1024 or port>65535 or desktop_instance.listen(port,"127.0.0.1")!=OK:
+				printerr("无法占用 SAO 桌面启动端口 ",port)
+				set_physics_process(false)
+				get_tree().quit(1)
+				return
+			break
 	_light()
 	add_child(scene_root)
-	scene_root.add_child(land)
-	land.generate()
-	scene_root.add_child(ruins)
-	ruins.build()
 	add_child(fx)
-	scene_root.add_child(trial)
-	trial.build(fx)
-	shrine_index=ruins.groups.rfind("waystone")
 	add_child(player)
 	player.position=spawn_point()
 	player.build()
@@ -87,7 +97,6 @@ func _ready() -> void:
 	vista.look_at(Vector3(-1.2,2.9,-9.2))
 	vista.current=true
 	add_child(sound)
-	sound.build()
 	add_child(hud)
 	hud.game=self
 	var runtime:=MeadowXR.Adapter.runtime()
@@ -99,10 +108,34 @@ func _ready() -> void:
 			player.first_hand.visible=false
 		else:
 			push_error("未能初始化头显沉浸视图")
+	var staged:=runtime!=null or "--staged-start" in OS.get_cmdline_user_args()
+	var started:=Time.get_ticks_msec()
+	if staged:
+		mode="loading"
+		loading_detail="正在载入风见原野"
+		hud.queue_redraw()
+		if DisplayServer.get_name()!="headless": await RenderingServer.frame_post_draw
+		await get_tree().process_frame
+		print("SAO UI ready at ",Time.get_ticks_msec()," ms since engine start")
+	scene_root.add_child(land)
+	land.generate()
+	if staged:
+		loading_detail="正在布置建筑与试炼"
+		hud.queue_redraw()
+		await get_tree().process_frame
+	scene_root.add_child(ruins)
+	ruins.build()
+	scene_root.add_child(trial)
+	trial.build(fx)
+	shrine_index=ruins.groups.rfind("waystone")
+	sound.build()
+	mode="title"
+	print("SAO world ready at ",Time.get_ticks_msec()," ms; world setup ",Time.get_ticks_msec()-started," ms")
 	initial_state=_snapshot()
 	history.append(initial_state)
 	_set_pause(true)
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	if "--glass-lab" in OS.get_cmdline_user_args(): open_glass_lab()
 
 func _light() -> void:
 	var env:=environment
@@ -245,12 +278,38 @@ func _exit_tree() -> void:
 	sleeping_places.clear()
 
 func equip_sword() -> void:
+	if not gear.carried("sword"):
+		note("先拾回地上的单手剑")
+		return
 	cancel_cast()
 	single_sword=true
 	if xr_active(): xr.sword_mode=true
 	player.avatar.select(Arts.tint(Arts.CLEAVE),true)
 	begin()
 	note("已装备单手剑")
+
+func open_glass_lab() -> void:
+	glass_return=mode
+	glass_time=0
+	glass_vista=vista.global_transform
+	mode="glass_lab"
+	_set_pause(true)
+	if not xr_active():
+		vista.current=true
+		move_glass_view(0.)
+
+func move_glass_view(t:float) -> void:
+	var offset:=Vector3(sin(t*.72)*1.3,0,0)
+	vista.global_position=Vector3(-.6,2.1,-3.8)+offset
+	vista.look_at(Vector3(.3,2.5,-11.3)+offset)
+
+func close_glass_lab() -> void:
+	vista.global_transform=glass_vista
+	if glass_return=="title":
+		mode="title"
+	else:
+		if not xr_active(): player.camera.current=true
+		menu()
 
 func open_tutorial() -> void:
 	tutorial_return=mode
@@ -276,6 +335,7 @@ func dismiss_reset() -> void:
 		menu()
 
 func swing_sword() -> void:
+	if not gear.carried("sword"): return
 	if time_stopped or cleave_mode or held or trial.melee_cd>0.: return
 	player.avatar.swing_sword()
 	trial.melee(player)
@@ -313,6 +373,31 @@ func menu() -> void:
 	_set_pause(true)
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 
+func use_potion() -> void:
+	if gear.carried("potion") and trial.potion_full and trial.player_hp<100. and trial.player_hp>0.:
+		trial.player_hp=minf(100.,trial.player_hp+40.)
+		trial.potion_full=false
+		begin()
+		note("血瓶恢复生命")
+	else:
+		note("血瓶已空" if not trial.potion_full else "生命已满")
+
+func open_spell_palette() -> void:
+	cancel_cast()
+	mode="palette"
+	_set_pause(true)
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	hud.hover=""
+	hud.queue_redraw()
+
+func choose_spell(index:int) -> void:
+	if not gear.carried("staff"):
+		note("先拾回地上的元素杖")
+		return
+	select_slot(index)
+	begin()
+	note("已装备 · "+str(Arts.LIST[slot][0]))
+
 func book() -> void:
 	cancel_cast()
 	mode="book"
@@ -320,6 +405,7 @@ func book() -> void:
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 
 func reset_meadow() -> void:
+	gear.recover(self,true)
 	cancel_cast()
 	fx.clear_transients()
 	ruins.trim_future(initial_state.structure.count)
@@ -338,6 +424,9 @@ func reset_meadow() -> void:
 	note({"meadow":"原野已复原","arena":"竞技场已复原","room":"现实空间试炼已复原"}[place])
 
 func select_slot(i:int) -> void:
+	if not gear.carried("staff"):
+		note("先拾回地上的元素杖")
+		return
 	cancel_cast()
 	single_sword=false
 	if xr_active(): xr.sword_mode=false
@@ -367,6 +456,7 @@ func cancel_cast() -> void:
 		if not xr_active(): Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event:InputEvent) -> void:
+	if mode=="loading": return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key:int=event.physical_keycode
 		if key==0:
@@ -378,6 +468,10 @@ func _unhandled_input(event:InputEvent) -> void:
 		if mode=="pause" and not hud.pending_item.is_empty():
 			if key==KEY_ESCAPE: hud.pending_item=""
 			elif key in [KEY_ENTER,KEY_KP_ENTER]: hud.accept_item()
+			return
+		if mode=="glass_lab":
+			if key>=KEY_1 and key<=KEY_3: hud.glass.variant=key-KEY_1
+			if key in [KEY_ESCAPE,KEY_ENTER]: close_glass_lab()
 			return
 		if mode=="tutorial":
 			if key in [KEY_ESCAPE,KEY_TAB]: close_tutorial()
@@ -412,7 +506,7 @@ func _unhandled_input(event:InputEvent) -> void:
 			KEY_V:
 				if not cleave_mode and not xr_active(): player.set_view(not player.third_person)
 			KEY_E:
-				start_trial()
+				if not gear.retrieve(self,gear.nearest(self,player.global_position,1.65)): start_trial()
 			KEY_F: swing_sword()
 			KEY_SPACE: player.jump_requested=true
 			KEY_SHIFT: player.try_dash()
@@ -470,6 +564,7 @@ func _unhandled_input(event:InputEvent) -> void:
 				release_cast()
 
 func start_cast() -> void:
+	if not gear.carried("staff"): return
 	if held: return
 	if slot==Arts.CLEAVE:
 		cleave_mode=true
@@ -608,11 +703,16 @@ func _physics_process(dt:float) -> void:
 	status_time=maxf(0.,status_time-dt)
 	hud.slash_flash=maxf(0.,hud.slash_flash-dt)
 	hud.update_damage(dt)
+	if mode=="glass_lab" and not xr_active():
+		glass_time+=dt
+		move_glass_view(glass_time)
 	if mode!="play":
 		hud.queue_redraw()
 		return
+	if not gear.drops.is_empty(): gear.recover(self,false)
 	if xr_active():
 		xr.sync_body()
+		xr.turn_with_stick()
 		xr.sample_swing(dt)
 	if place=="arena": land.keeper.animate(dt,0.)
 	if place=="arena" and player.position.y < -2.:

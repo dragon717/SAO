@@ -27,6 +27,17 @@ static func path_distance(x: float, z: float) -> float:
 	return minf(absf(x - 1.8 * sin(z * 0.14)), absf(z + 4 + 1.35 * sin(x * 0.26)))
 
 func generate() -> void:
+	image.fill(Color.BLACK)
+	texture=ImageTexture.create_from_image(image)
+	var scenery:Node3D=load("res://art/world/windward-scenery.scn").instantiate()
+	add_child(scenery)
+	rng.state=scenery.get_meta("rng_state")
+	for node in scenery.find_children("*","GeometryInstance3D",true,false):
+		var mat:=node.material_override as ShaderMaterial
+		if mat and mat.shader in [preload("res://shaders/meadow.gdshader"),preload("res://shaders/water.gdshader"),preload("res://shaders/grass.gdshader")]:
+			mat.set_shader_parameter("field",texture)
+
+func generate_source() -> void:
 	rng.seed = 717013
 	image.fill(Color.BLACK)
 	texture = ImageTexture.create_from_image(image)

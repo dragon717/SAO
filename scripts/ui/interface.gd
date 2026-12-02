@@ -6,13 +6,19 @@ const GOLD=Color("#e9c787")
 const MIST=Color("#b5d1cf")
 const INK=Color("#172b32")
 var game
-var sans:=SystemFont.new()
-var serif:=SystemFont.new()
-var small:=SystemFont.new()
+const UI_FONT=preload("res://art/fonts/NotoSansCJKsc-Regular.otf")
+var sans:Font=UI_FONT
+var serif:Font=UI_FONT
+var small:Font=UI_FONT
+const COVER=preload("res://art/ui/aincrad-title.png")
+const EMBLEMS=preload("res://art/ui/sao-emblems.png")
+const GLASS_NAMES:=["清透折射","轻磨砂","厚边透镜"]
+var glass:=preload("res://scripts/ui/glass_layer.gd").new()
+var cover:=TextureRect.new()
 var buttons:Array[Dictionary]=[]
 const PAPER := Color("#edf0edf4")
-const SILVER := Color("#c7cbca")
-const TYPE := Color("#40444a")
+const SILVER := Color("#cadcd890")
+const TYPE := Color("#f2f3eb")
 const AMBER := Color("#d89b37")
 const TABS := ["Self", "Party", "Messages", "Quest", "System"]
 const TAB_HELP := ["查看自己的武器和剑技。","查看当前队伍成员。","回看原野里发生的事。","接受讨伐，或前往回廊。","调整视角、声音和空间模式。"]
@@ -20,6 +26,8 @@ const TOUR := ["唤出菜单","选择装备","接受试炼","转移地点"]
 var tab_order: Array[int]=[1,2,0,3,4]
 var item_page := ""
 var pending_item := ""
+var rail_only:=false
+var rail_open:=1.
 var tour_step := 0
 var hit_flash:=0.
 var displayed_hp:=100.
@@ -31,7 +39,6 @@ var book_index:=0
 var hover:=""
 var slash_flash:=0.
 var last_pointer:=Vector2(-1,-1)
-var scrim:=GradientTexture2D.new()
 var drawn_mode := ""
 var fit:=1.
 var inset:=Vector2.ZERO
@@ -39,20 +46,26 @@ var inset:=Vector2.ZERO
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
-	sans.font_names=PackedStringArray(["PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Arial"])
-	serif.font_names=PackedStringArray(["Songti SC","Noto Serif CJK SC","STSong","Georgia"])
-	small.font_names=PackedStringArray(["Avenir Next","Trebuchet MS","Arial"])
-	var gradient:=Gradient.new()
-	gradient.offsets=PackedFloat32Array([0.0,.27,.54,.80,1.0])
-	gradient.colors=PackedColorArray([Color(.027,.075,.09,.96),Color(.032,.083,.10,.90),Color(.04,.09,.10,.54),Color(.045,.09,.10,.08),Color(.05,.09,.10,.015)])
-	scrim.gradient=gradient
-	scrim.fill_from=Vector2(0,.5)
-	scrim.fill_to=Vector2(1,.5)
-	scrim.width=1024
-	scrim.height=4
+	theme=Theme.new()
+	theme.default_font=UI_FONT
+	cover.texture=COVER
+	cover.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	cover.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	cover.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	cover.z_index=-3
+	add_child(cover)
+	add_child(glass)
+
+func _emblem(center:Vector2, index:int, diameter:float) -> void:
+	var cell:=EMBLEMS.get_size()/4.
+	var source:=Rect2(Vector2(index%4,index/4)*cell,cell)
+	draw_texture_rect_region(EMBLEMS,Rect2(center-Vector2.ONE*diameter*.5,Vector2.ONE*diameter),source)
 
 func _text(p:Vector2,t:String,sz:int,c:Color=IVORY,font:Font=null) -> void:
-	draw_string(font if font else sans,p,t,HORIZONTAL_ALIGNMENT_LEFT,-1,sz,c)
+	var f:Font=font if font else sans
+	if game and game.mode not in ["title","loading"]:
+		draw_string_outline(f,p+Vector2(0,1),t,HORIZONTAL_ALIGNMENT_LEFT,-1,sz,3,Color(.025,.042,.05,.84))
+	draw_string(f,p,t,HORIZONTAL_ALIGNMENT_LEFT,-1,sz,c)
 
 func _center(p:Vector2,t:String,sz:int,c:Color=IVORY,font:Font=null) -> void:
 	var f:Font=font if font else sans
@@ -71,41 +84,11 @@ func _diamond(p:Vector2,r:float,c:Color,filled:=false) -> void:
 	else:
 		draw_polyline(pts,c,1.25,true)
 
-func _seal(p:Vector2,r:float) -> void:
-	draw_arc(p,r,PI*.08,PI*.92,32,GOLD,1.4,true)
-	draw_arc(p,r,PI*1.08,PI*1.92,32,GOLD,1.4,true)
-	_diamond(p,r*.84,Color(GOLD,.55))
-	_poly([p+Vector2(0,-r*1.13),p+Vector2(r*.12,-r*.40),p+Vector2(0,r*.44),p+Vector2(-r*.12,-r*.4)],IVORY)
-	_line(p+Vector2(-r*.30,r*.14),p+Vector2(r*.30,r*.14),GOLD,2)
-	_line(p+Vector2(0,r*.42),p+Vector2(0,r*.75),GOLD,2)
-
-func _glyph(p:Vector2,id:int,s:float,color:Color) -> void:
-	# Nine hand-drawn marks stay legible at the small in-game hotbar size.
-	var shapes:Array
-	match id:
-		0: shapes=[[0,-10,2,-4,6,-6,7,1,4,7,0,9,-5,6,-7,1,-3,-4,-3,1,0,-2,0,-10]]
-		1: shapes=[[-8,5,8,-5],[-8,-5,8,5],[0,-10,0,10],[-3,-7,0,-4,3,-7],[-3,7,0,4,3,7]]
-		2: shapes=[[-9,-3,3,-3,7,-5,6,-8,3,-9,1,-7],[-7,1,7,1,9,3,8,6,5,7],[-9,5,-1,5,2,7,0,9]]
-		3: shapes=[[-7,8,5,-6],[-4,5,-7,0,-5,-5,0,-7,8,-8,6,-1,2,4,-4,5]]
-		4: shapes=[[0,-10,2,-4,7,-7,5,-2,10,0,4,2,6,7,1,4,-1,10,-3,4,-8,6,-5,0,-10,-2,-4,-3,0,-10]]
-		5: shapes=[[-8,4,-9,0,-7,-5,-2,-8,4,-7,8,-3,8,2,4,6,-1,7,-5,4,-5,0,-2,-3,2,-3,4,0,2,2,0,2]]
-		6: shapes=[[-9,-7,0,-9,8,-7,7,-4,0,-3,-6,-4],[-6,-1,1,0,7,-2],[5,2,-2,4,-4,3],[-2,6,3,5,0,9]]
-		7: shapes=[[-6,-8,6,-8,5,-5,1,0,5,5,6,8,-6,8,-5,5,-1,0,-5,-5,-6,-8]]
-		_: shapes=[[-8,8,-4,0,6,-8,9,-9,8,-5,-1,4,-8,8],[-7,0,0,7],[-7,7,-10,10]]
-	for raw: Array in shapes:
-		var path:=PackedVector2Array()
-		for i in range(0,raw.size(),2):
-			path.append(p+Vector2(raw[i],raw[i+1])*s)
-		draw_polyline(path,color,maxf(1.2,1.35*s),true)
-
 func _button(rect:Rect2,id:String,title:String,active:=false) -> void:
 	var on:=hover==id or active
-	draw_rect(rect,Color("#e7c78a") if on else Color("#253e45"))
-	draw_rect(rect,Color("#fff1c9") if on else Color("#78908c"),false,1)
-	var fg:=INK if on else IVORY
-	_diamond(rect.position+Vector2(22,rect.size.y*.5),4.1,fg,true)
-	_text(rect.position+Vector2(42,rect.size.y*.5+6),title,18,fg)
-	_text(rect.end-Vector2(30,rect.size.y*.5-5),"›",23,fg,small)
+	glass.pane(rect,15.,on,hover==id)
+	_text(rect.position+Vector2(24,rect.size.y*.5+6),title,18,IVORY)
+	_text(rect.end-Vector2(30,rect.size.y*.5-5),"›",23,IVORY,small)
 	buttons.append({"rect":rect,"id":id})
 
 func _draw() -> void:
@@ -115,18 +98,36 @@ func _draw() -> void:
 	inset=(size-Vector2(1280,720)*fit)*.5
 	draw_set_transform(inset,0,Vector2.ONE*fit)
 	buttons.clear()
+	glass.begin_layout()
+	cover.visible=game.mode in ["title","loading"]
+	if cover.visible:
+		if game.xr_active():
+			cover.position=inset+Vector2(475,105)*fit
+			cover.size=Vector2(745,471)*fit
+		else:
+			cover.position=Vector2.ZERO
+			cover.size=size
 	drawn_mode=game.mode
 	match game.mode:
 		"title": _title()
 		"pause": _menu()
 		"confirm": _confirm()
 		"book": _book()
+		"palette": _palette()
 		"tutorial": _tour()
+		"glass_lab": _glass_lab()
+		"loading": _loading()
 		_: _play()
+	var touch:=(last_pointer-inset)/fit if hover!="" else Vector2(-10000,-10000)
+	glass.present(inset,fit,touch,game.place=="room" or game.mode=="play")
+
+func _input_hint(desktop:String, hand:String, sense:String) -> String:
+	if not game.xr_active(): return desktop
+	return game.xr.labels(sense if game.xr.uses_sense_layout() else hand)
 
 func _title() -> void:
-	draw_texture_rect(scrim,Rect2(-inset/fit,size/fit),false)
-	_seal(Vector2(77,67),20)
+	if game.xr_active(): glass.pane(Rect2(32,27,412,645),24.)
+	_emblem(Vector2(76,65),8,49.)
 	_text(Vector2(114,65),"S W O R D   A R T   O N L I N E",15,IVORY,small)
 	_text(Vector2(116,82),"刀 剑 神 域",11,MIST)
 	_line(Vector2(58,114),Vector2(421,114),Color(GOLD,.39))
@@ -135,59 +136,34 @@ func _title() -> void:
 	_text(Vector2(53,307),"风见原野",73,IVORY,serif)
 	_text(Vector2(60,348),"Windward Meadow",29,Color("#d1e2d8"),serif)
 	_line(Vector2(61,383),Vector2(99,383),GOLD,2)
-	_text(Vector2(60,418),"艾恩葛朗特第一层    ·    元素与剑技沙盒",16,MIST)
+	_text(Vector2(60,418),"艾恩葛朗特第一层",17,MIST)
 	_button(Rect2(60,470,270,51),"begin","进入原野",true)
 	_button(Rect2(60,536,270,45),"book","剑技手册")
-	_button(Rect2(60,591,270,40),"tour","操作教程")
-	_text(Vector2(60,675),"看向按钮，右手捏合确认" if game.xr_active() else "ENTER  确认",12,Color(IVORY,.77),small)
+	_button(Rect2(60,591,148,40),"tour","操作教程")
+	_button(Rect2(218,591,152,40),"glass_lab","玻璃试映")
+	_text(Vector2(60,675),_input_hint("ENTER  确认","看向按钮，右手捏合确认","右手指向按钮，按 R2 或 × 确认"),12,Color(IVORY,.77),small)
 	_line(Vector2(60,691),Vector2(1220,691),Color(IVORY,.27))
-	_text(Vector2(1089,675),"A I N C R A D    /    0 1",11,IVORY,small)
+
 
 func _sheet(rect: Rect2, caption: String) -> void:
-	draw_rect(Rect2(rect.position+Vector2(3,5),rect.size), Color(0.07,0.10,0.12,0.27))
-	draw_rect(rect, PAPER)
-	draw_rect(rect.grow(-4), Color("#aeb4b5"), false, 1)
+	glass.pane(rect,21.)
 	_center(Vector2(rect.get_center().x,rect.position.y+38),caption,23,TYPE,small)
 	var y := rect.position.y+54
 	_line(Vector2(rect.position.x+15,y),Vector2(rect.end.x-15,y),SILVER)
 
 func _row(rect: Rect2, id: String, caption: String, selected := false) -> void:
 	var active := hover==id or selected
-	draw_rect(rect, AMBER if active else Color("#dce0df"))
-	draw_rect(rect, Color("#b5bbba"), false, 1)
-	_diamond(rect.position+Vector2(21,rect.size.y/2),4,Color.WHITE if active else TYPE,true)
-	_text(rect.position+Vector2(39,rect.size.y/2+6),caption,17,Color.WHITE if active else TYPE)
+	glass.pane(rect,rect.size.y*.38,active,hover==id)
+	_text(rect.position+Vector2(18,rect.size.y/2+6),caption,17,Color("#ffe296") if hover==id else TYPE)
 	buttons.append({"id":id,"rect":rect})
 
 func _round(p: Vector2, radius: float, id: String, tint: Color) -> void:
-	draw_circle(p+Vector2(1,3),radius+2,Color(0.12,0.13,0.14,0.27),true,-1,true)
-	draw_circle(p,radius+1,Color("#e6e9e8"),true,-1,true)
-	draw_circle(p,radius-3,tint.lightened(.15) if hover==id else tint,true,-1,true)
-	draw_arc(p,radius-7,0,TAU,48,Color.WHITE,1,true)
+	glass.pane(Rect2(p-Vector2.ONE*radius,Vector2.ONE*radius*2.),radius,tint==AMBER,hover==id)
 	buttons.append({"id":id,"rect":Rect2(p-Vector2.ONE*radius,Vector2.ONE*radius*2),
 		"center":p,"radius":radius})
 
-func _category_icon(p: Vector2, index: int, fg: Color) -> void:
-	match index:
-		0,1:
-			if index==1:
-				draw_circle(p+Vector2(7,-5),4,fg)
-				draw_arc(p+Vector2(7,6),5,PI,TAU,16,fg,3,true)
-			var q:=p+Vector2(-4 if index==1 else 0,0)
-			draw_circle(q+Vector2(0,-6),5,fg,true,-1,true)
-			draw_arc(q+Vector2(0,8),8,PI,TAU,24,fg,4,true)
-		2:
-			var box:=Rect2(p-Vector2(10,7),Vector2(20,14))
-			draw_rect(box,fg,false,2)
-			draw_polyline(PackedVector2Array([box.position,p+Vector2(0,2),Vector2(box.end.x,box.position.y)]),fg,2,true)
-		3:
-			draw_arc(p-Vector2(0,3),7,0,TAU,24,fg,2,true)
-			_poly([p+Vector2(-6,0),p+Vector2(6,0),p+Vector2(0,11)],fg)
-		4:
-			draw_arc(p,7,0,TAU,32,fg,3,true)
-			for j in 8:
-				var d:=Vector2.RIGHT.rotated(j*TAU/8)
-				_line(p+d*7,p+d*11,fg,3)
+func _category_icon(p:Vector2,index:int,diameter:=35.) -> void:
+	_emblem(p,9+index,diameter)
 
 func refresh_portrait() -> void:
 	if not portrait:
@@ -239,6 +215,9 @@ func _profile() -> void:
 	_center(Vector2(386,502),"HP   %d / 100"%ceili(game.trial.player_hp),14,TYPE,small)
 
 func on_menu_open() -> void:
+	rail_only=false
+	rail_open=1.
+	hover=""
 	item_page=""
 	pending_item=""
 	if menu_tween: menu_tween.kill()
@@ -246,7 +225,16 @@ func on_menu_open() -> void:
 	menu_tween=create_tween()
 	menu_tween.tween_property(self,"modulate:a",1.,.15)
 
+func show_droplets() -> void:
+	rail_only=true
+	rail_open=0.
+	if menu_tween: menu_tween.kill()
+	modulate.a=1.
+	menu_tween=create_tween()
+	menu_tween.tween_property(self,"rail_open",1.,.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
 func select_category(index: int) -> void:
+	rail_only=false
 	var other:=tab_order.find(index)
 	if other>=0:
 		tab_order[other]=category
@@ -257,18 +245,29 @@ func select_category(index: int) -> void:
 	game.sound.menu_click()
 
 func _menu() -> void:
+	if not pending_item.is_empty():
+		_dialog("装备"+str({"sword":"单手剑","staff":"元素杖","plate":"回廊钢甲","cloth":"原野轻装","potion":"血瓶"}.get(pending_item))+"？","item_yes","item_no")
+		return
+	if rail_only:
+		for i in tab_order.size():
+			var id:=tab_order[i]
+			var pt:=Vector2(640,350.+(i-2)*83.*lerpf(.18,1.,rail_open))
+			_round(pt,35.,"tab%d"%id,AMBER if hover=="tab%d"%id else SILVER)
+			_category_icon(pt,id,40.)
+		_row(Rect2(563,566,155,46),"begin","收起")
+		return
 	if category==0:
 		_profile()
 	else:
 		_sheet(Rect2(261,192,251,331),TABS[category])
-		_category_icon(Vector2(386,335),category,TYPE)
+		_category_icon(Vector2(386,335),category,69.)
 		_line(Vector2(280,389),Vector2(493,389),SILVER)
 		_center(Vector2(386,425),TAB_HELP[category],15,TYPE)
 	for i in tab_order.size():
 		var id:=tab_order[i]
 		var p:=Vector2(568,221+i*69)
 		_round(p,27,"tab%d"%id,AMBER if category==id else Color("#99a1a3"))
-		_category_icon(p,id,Color.WHITE)
+		_category_icon(p,id)
 	var x:=622.
 	match category:
 		0:
@@ -278,13 +277,19 @@ func _menu() -> void:
 			if item_page in ["items","equipment"]:
 				_sheet(Rect2(890,239,300,243),"Items" if item_page=="items" else "Equipment")
 				if item_page=="items":
-					_row(Rect2(906,311,268,45),"choose_sword","单手剑",game.single_sword)
-					_row(Rect2(906,365,268,45),"choose_staff","元素杖",not game.single_sword)
+					for i in 4:
+						var kind:String=["sword","staff","potion","map"][i]
+						var r:=Rect2(906,292+i*43,268,40)
+						var text_:String=game.gear.LABELS[kind]
+						if game.gear.carried(kind):
+							_row(r,"choose_"+kind,text_,(game.single_sword and i==0) or (not game.single_sword and i==1))
+						else:
+							_text(r.position+Vector2(16,27),text_+" · 已放置",16,TYPE)
 				else:
 					var plated:bool=game.player.avatar.rig.armor.visible
 					_row(Rect2(906,311,268,45),"choose_plate","回廊钢甲",plated)
 					_row(Rect2(906,365,268,45),"choose_cloth","原野轻装",not plated)
-				_text(Vector2(914,454),"Kirito   ·   Lv. 1",14,TYPE,small)
+				if item_page=="equipment": _text(Vector2(914,454),"Kirito   ·   Lv. 1",14,TYPE,small)
 		1:
 			_sheet(Rect2(x,276,281,144),"Party")
 			_text(Vector2(x+25,377),"Kirito     Lv. 1      1 / 1",18,TYPE,small)
@@ -312,14 +317,19 @@ func _menu() -> void:
 			if game.xr_active():
 				if game.place!="room": _row(Rect2(x,273,275,40),"travel","转移到视线落点")
 				if game.xr.supports_mixed(): _row(Rect2(x,423,275,40),"mixed","返回虚拟世界" if game.place=="room" else "进入现实空间")
+				_row(Rect2(x,473,275,40),"distance","菜单距离    %.1f 米"%game.xr.surface.distance_m)
 			else:
 				_row(Rect2(x,273,275,40),"view","视角    "+("肩后" if game.player.third_person else "第一人称"))
 			_row(Rect2(x,323,275,40),"reset","复原当前区域")
 			_row(Rect2(x,373,275,40),"tour","操作教程")
 	_row(Rect2(623,548,238,42),"begin","继续探索")
-	if not pending_item.is_empty():
-		buttons.clear()
-		_dialog("装备"+str({"sword":"单手剑","staff":"元素杖","plate":"回廊钢甲","cloth":"原野轻装"}.get(pending_item))+"？","item_yes","item_no")
+	if category==4:
+		_row(Rect2(888,548,198,42),"glass_lab","玻璃试映")
+		if game.xr_active():
+			_row(Rect2(914,273,294,40),"hands","操作手    "+("左手" if game.xr.left_handed else "右手"))
+			_row(Rect2(914,323,294,40),"layout","法术栏    "+("扇形" if game.xr.fan_layout else "竖列"))
+	if game.xr_active() and category==0 and item_page=="items":
+		_center(Vector2(1036,506),"捏住物品，拉出后松手放置",15,IVORY)
 
 func accept_item() -> void:
 	match pending_item:
@@ -347,7 +357,9 @@ func advance_tour(direction:int) -> void:
 
 func _tour() -> void:
 	var hints:=["右键下划或 Esc 唤出菜单。","在 Self 的 Items 中选武器，按绿勾装备。","靠近青色水晶，打开 Quest 接受讨伐。","Quest 的地区转移可往返原野和浮空竞技场。"]
-	if game.xr_active(): hints[0]="左手快捷键或向下划唤出菜单，向左划收起。"
+	if game.xr_active():
+		hints[0]=_input_hint("","左手下划开菜单，上划拉出法术栏。","L2 开菜单，摇杆选项，R2 确认。")
+		hints[1]=_input_hint("","捏住法术拖到右手，松开装备。","R3 切换下一法术，L3 打开法术栏。")
 	_sheet(Rect2(349,188,582,339),"Operation Guide")
 	_text(Vector2(390,297),"%02d / %02d"%[tour_step+1,TOUR.size()],14,TYPE,small)
 	_text(Vector2(390,350),TOUR[tour_step],25,TYPE)
@@ -355,6 +367,37 @@ func _tour() -> void:
 	if tour_step>0: _row(Rect2(385,445,146,41),"previous","上一步")
 	_row(Rect2(540,445,138,41),"end_tour","关闭")
 	_row(Rect2(690,445,194,41),"next","完成" if tour_step==3 else "下一步")
+
+func _palette() -> void:
+	var fan:bool=game.xr_active() and game.xr.fan_layout
+	for i in Arts.LIST.size():
+		var p:=Vector2(640,96+i*64)
+		if fan:
+			var angle:=lerpf(-PI*.93,-PI*.07,i/8.)
+			p=Vector2(640,476)+Vector2(cos(angle),sin(angle))*338.
+		var id:="spell%d"%i
+		var r:=Rect2(p-Vector2(92,27),Vector2(184,54)) if not fan else Rect2(p-Vector2(34,34),Vector2(68,68))
+		glass.pane(r,30.,game.slot==i or hover==id,hover==id)
+		_emblem(p if fan else p-Vector2(52,0),i,42.)
+		if not fan: _text(p+Vector2(-12,7),Arts.LIST[i][0],20,IVORY)
+		buttons.append({"id":id,"rect":r})
+	if fan: _center(Vector2(640,454),Arts.LIST[game.slot][0],24,IVORY)
+	_row(Rect2(791,596,145,45),"begin","收起")
+
+func _loading() -> void:
+	glass.pane(Rect2(415,295,450,134),21.)
+	_center(Vector2(640,352),"风见原野",32,IVORY)
+	_center(Vector2(640,392),game.loading_detail,18,IVORY)
+
+func _glass_lab() -> void:
+	var r:=Rect2(335,166,610,296)
+	glass.pane(r,42.)
+	_text(Vector2(375,223),"A I N C R A D",14,IVORY,small)
+	_text(Vector2(372,293),GLASS_NAMES[glass.variant],35,IVORY)
+	_text(Vector2(375,424),"观看石柱穿过边缘时的弯折",16,IVORY)
+	for i in GLASS_NAMES.size():
+		_row(Rect2(324+i*215,505,202,52),"glass%d"%i,GLASS_NAMES[i],glass.variant==i)
+	_row(Rect2(552,603,176,43),"glass_back","返回")
 
 func _confirm() -> void:
 	_dialog("将当前区域和试炼恢复到开局？","yes","no")
@@ -366,11 +409,7 @@ func _dialog(message:String,accept_id:String,cancel_id:String) -> void:
 	for i in 2:
 		var p:=Vector2(575+i*130,411)
 		_round(p,26,accept_id if i==0 else cancel_id,Color("#419359") if i==0 else Color("#bd5359"))
-		if i==0:
-			draw_polyline(PackedVector2Array([p+Vector2(-9,0),p+Vector2(-2,7),p+Vector2(10,-8)]),Color.WHITE,3,true)
-		else:
-			_line(p-Vector2(7,7),p+Vector2(7,7),Color.WHITE,3)
-			_line(p+Vector2(-7,7),p+Vector2(7,-7),Color.WHITE,3)
+		_emblem(p,14+i,33.)
 
 func _book() -> void:
 	draw_rect(Rect2(-inset/fit,size/fit),Color(.07,.09,.10,.26))
@@ -404,6 +443,13 @@ func _hp() -> void:
 	_text(Vector2(276,78),"%d / 100    Lv. 1"%ceili(game.trial.player_hp),13,Color.WHITE,small)
 
 func _play() -> void:
+	if game.xr_active():
+		# Keep the world unobstructed: quiet play submits no HUD pixels or panel depth.
+		if game.trial.active():
+			_text(Vector2(45,83),"HP  %d / 100"%ceili(game.trial.player_hp),18,IVORY)
+		if game.status_time>0: _center(Vector2(640,539),game.status,17,IVORY)
+		if game.cleave_mode: _center(Vector2(640,126),"划线斩击",20,GOLD)
+		return
 	if hit_flash>0.:
 		draw_rect(Rect2(-inset/fit,size/fit),Color(.72,.12,.09,hit_flash*.44))
 	_hp()
@@ -422,12 +468,12 @@ func _play() -> void:
 	_diamond(Vector2(640,38),3.3,GOLD,true)
 	var view_text:="第三人称" if game.player.third_person else "第一人称"
 	_poly([Vector2(1080,28),Vector2(1250,28),Vector2(1241,57),Vector2(1071,57)],Color(.045,.10,.13,.68))
-	_text(Vector2(1088,47),"左手捏合   主菜单" if game.xr_active() else "V  "+view_text+"    TAB  手册",12,IVORY)
+	_text(Vector2(1088,47),_input_hint("V  "+view_text+"    TAB  手册","左手捏合   主菜单","L2 / Options   主菜单"),12,IVORY)
 	if game.cleave_mode or game.time_stopped or (game.slot==Arts.TIME and game.held and game.charge>.32):
 		draw_rect(Rect2(-inset/fit,size/fit),Color(.19,.14,.43,.18))
 		_center(Vector2(640,103),"时 停   /   拖 划 斩 线" if game.cleave_mode else "时 间 结 界",19,GOLD,serif)
 		if game.cleave_mode:
-			_center(Vector2(640,130),"再次捏合，横划松开出斩" if game.xr_active() else "按住左键划线，松开斩击  ·  右键取消",13,IVORY)
+			_center(Vector2(640,130),_input_hint("按住左键划线，松开斩击  ·  右键取消","再次捏合，横划松开出斩","按住 R2 横划，松开出斩"),13,IVORY)
 	if game.trial.active():
 		draw_rect(Rect2(35,90,225,50),Color(.042,.088,.11,.78))
 		_text(Vector2(44,110),"狂暴山猪",12,IVORY)
@@ -463,43 +509,91 @@ func _play() -> void:
 	var art:int=game.slot
 	var label:=str(Arts.LIST[art][0])+"   /   "+str(Arts.LIST[art][1])
 	if game.single_sword: label="单手剑    /    SWORD"
-	if game.xr_active() and game.xr.travel: label="看向地面 · 右手捏合转移"
-	draw_rect(Rect2(514,592,252,31),Color(.045,.10,.13,.71))
+	if game.xr_active() and game.xr.travel: label=_input_hint("","看向地面 · 右手捏合转移","右手指向地面 · R2 转移")
+	glass.pane(Rect2(514,592,252,31),12.)
 	_center(Vector2(640,613),label,16,IVORY)
 	for i in (0 if game.single_sword else 9):
 		var x:=640.+(i-4)*50.
 		var pt:=Vector2(x,653)
 		var on:=art==i
-		_poly([pt+Vector2(-20,-20),pt+Vector2(15,-20),pt+Vector2(21,-14),pt+Vector2(21,17),pt+Vector2(16,22),pt+Vector2(-20,22)],Color("#354a4e") if on else Color(.055,.11,.14,.78))
-		if on:
-			draw_rect(Rect2(pt-Vector2(22,22),Vector2(45,46)),Arts.tint(art),false,1.6)
-			_diamond(pt+Vector2(0,-27),3.5,Arts.tint(art),true)
-		_glyph(pt-Vector2(0,2),i,1.10,Arts.tint(i))
+		glass.pane(Rect2(pt-Vector2(22,22),Vector2(44,47)),10.,on)
+		_emblem(pt-Vector2(0,4),i,31.)
 		_center(pt+Vector2(0,19),str(i+1),9,IVORY,small)
 	if game.status_time>0:
-		draw_rect(Rect2(480,542,320,29),Color(.055,.10,.12,.68))
+		glass.pane(Rect2(480,542,320,29),12.)
 		_center(Vector2(640,562),game.status,14,IVORY)
-	_text_shadow(Vector2(31,681),"左手捏合  菜单" if game.xr_active() else "WASD  移动     ⇧  冲刺     空格  跳跃")
-	_text_shadow(Vector2(1032,681),"右手捏合  施法" if game.xr_active() else "左键  施法     ESC  菜单")
+	_text_shadow(Vector2(31,681),_input_hint("WASD  移动     ⇧  冲刺     空格  跳跃","左手捏合  菜单","左摇杆  移动    右摇杆  转向    L1  格挡"))
+	_text_shadow(Vector2(1032,681),_input_hint("左键  施法     ESC  菜单","右手捏合  施法","R1  切换武器    R2  施法"))
 
 func _text_shadow(p:Vector2,t:String) -> void:
 	draw_string_outline(sans,p,t,HORIZONTAL_ALIGNMENT_LEFT,-1,13,3,Color(INK,.72))
 	_text(p,t,13,IVORY)
 
-func hover_at(view_pos:Vector2) -> void:
-	last_pointer=view_pos
+func button_at(view_pos:Vector2) -> String:
+	if drawn_mode!=game.mode: return ""
 	var pos:=(view_pos-inset)/fit
-	hover=""
-	if drawn_mode!=game.mode: return
 	for b in buttons:
 		if b.rect.has_point(pos) and (not b.has("radius") or pos.distance_to(b.center)<=b.radius):
-			hover=b.id
-			if hover.begins_with("skill"):
-				book_index=hover.substr(5).to_int()
+			return b.id
+	return ""
+
+func set_focus(id:String) -> void:
+	hover=id
+	if hover.begins_with("skill"): book_index=hover.substr(5).to_int()
 	queue_redraw()
+
+func hover_at(view_pos:Vector2) -> void:
+	last_pointer=view_pos
+	set_focus(button_at(view_pos))
+
+func focus_button(id:String) -> void:
+	for b in buttons:
+		if b.id==id:
+			last_pointer=inset+Vector2(b.rect.get_center())*fit
+			set_focus(id)
+			return
+
+func navigate(direction:Vector2) -> void:
+	if buttons.is_empty() or drawn_mode!=game.mode: return
+	var origin:=Vector2.ZERO
+	var index:=-1
+	for i in buttons.size():
+		if buttons[i].id==hover: index=i
+	if index<0:
+		var initial:String=buttons[0].id
+		for candidate in ["tab%d"%category,"spell%d"%game.slot,"skill%d"%book_index,"begin"]:
+			if buttons.any(func(b):return b.id==candidate):
+				initial=candidate
+				break
+		focus_button(initial)
+		for button in buttons:
+			if button.id==initial:
+				origin=button.rect.get_center()
+				break
+	else: origin=buttons[index].rect.get_center()
+	var best:=INF
+	var next:=hover
+	for button in buttons:
+		var delta:Vector2=button.rect.get_center()-origin
+		var along:=delta.dot(direction)
+		if along<2.: continue
+		var side:=absf(delta.cross(direction))
+		var score:=along+side*2.8+side*side/along
+		if score<best:
+			best=score
+			next=button.id
+	focus_button(next)
 
 func click(view_pos:Vector2) -> void:
 	hover_at(view_pos)
+	activate(hover)
+
+func activate(id:String) -> void:
+	if id=="" or drawn_mode!=game.mode or not buttons.any(func(b):return b.id==id): return
+	set_focus(id)
+	if id.begins_with("spell"):
+		game.choose_spell(id.substr(5).to_int())
+		return
 	match hover:
 		"begin":game.begin()
 		"book":
@@ -512,7 +606,14 @@ func click(view_pos:Vector2) -> void:
 			item_page=hover
 			game.sound.menu_click()
 		"world":game.travel_to("meadow" if game.place=="arena" else "arena")
+		"distance":game.xr.surface.next_distance(game.xr.head.global_transform)
 		"mixed":game.travel_to(game.xr.previous_virtual if game.place=="room" else "room")
+		"choose_potion":game.use_potion()
+		"choose_map":
+			select_category(3)
+			item_page="places"
+		"hands":game.xr.set_left_handed(not game.xr.left_handed)
+		"layout":game.xr.set_fan_layout(not game.xr.fan_layout)
 		"choose_sword","choose_staff","choose_plate","choose_cloth":pending_item=hover.trim_prefix("choose_")
 		"item_yes":accept_item()
 		"item_no":pending_item=""
@@ -520,6 +621,9 @@ func click(view_pos:Vector2) -> void:
 		"next":advance_tour(1)
 		"previous":advance_tour(-1)
 		"end_tour":game.close_tutorial()
+		"glass_lab":game.open_glass_lab()
+		"glass_back":game.close_glass_lab()
+		"glass0","glass1","glass2":glass.variant=hover.right(1).to_int()
 		"reset":game.ask_reset()
 		"yes":game.reset_meadow()
 		"no":game.dismiss_reset()

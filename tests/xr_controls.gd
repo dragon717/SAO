@@ -6,11 +6,13 @@ class OfflineInterface extends XRInterfaceExtension:
 	func set_immersion_style(value:int) -> void: immersion_style=value
 	func _get_name() -> StringName: return &"Meadow input test"
 	func _is_initialized() -> bool: return true
+	func _get_render_target_size() -> Vector2: return Vector2(1280,720)
+	func _get_view_count() -> int: return 1
 	func _get_camera_offsets(_tracker: StringName) -> Array[Transform3D]:
-		return [Transform3D(Basis.IDENTITY,Vector3(-.032,0,0)),Transform3D(Basis.IDENTITY,Vector3(.032,0,0))]
+		return [Transform3D.IDENTITY]
 	func _get_camera_projections(_tracker: StringName, aspect: float, near_: float, far_: float) -> Array[Projection]:
 		var eye:=Projection.create_perspective(76.,aspect,near_,far_,false)
-		return [eye,eye]
+		return [eye]
 
 const XR = preload("res://scripts/xr/meadow_xr.gd")
 var game
@@ -48,14 +50,36 @@ func look_at_point(world: Vector3) -> void:
 	pose(eyes,at)
 
 func point_to_ui(pixel: Vector2) -> void:
-	var uv := pixel/Vector2(rig.PIXELS)-Vector2(.5,.5)
-	look_at_point(rig.panel.to_global(Vector3(uv.x*rig.PANEL_SIZE.x,-uv.y*rig.PANEL_SIZE.y,0)))
+	look_at_point(rig.surface.world_at_pixel(pixel))
 
 func select_ui(pixel: Vector2) -> void:
+	var action:=left if rig.left_handed else right
 	point_to_ui(pixel)
-	pinch(right,true)
-	pinch(right,false)
+	if rig.platform.controller_aim():
+		var aimed:=action.get_pose(&"aim").transform
+		pose(action,aimed.looking_at(rig.to_local(rig.surface.world_at_pixel(pixel))),&"aim")
+		await wait_frames(2)
+	pinch(action,true)
+	pinch(action,false)
 	await wait_frames()
+
+func button_pixel(id:String) -> Vector2:
+	for b in game.hud.buttons:
+		if b.id==id: return b.rect.get_center()
+	check(false,"Missing interactive button "+id)
+	return Vector2(-100,-100)
+
+func joint(tracker:XRHandTracker,id:int,world:Vector3) -> void:
+	tracker.set_hand_joint_flags(id,XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED|XRHandTracker.HAND_JOINT_FLAG_POSITION_VALID)
+	tracker.set_hand_joint_transform(id,Transform3D(Basis.IDENTITY,XRServer.get_reference_frame().affine_inverse()*rig.to_local(world)))
+
+func touch(hand:XRHandTracker,id:String) -> void:
+	var p:Vector3=rig.surface.world_at_pixel(button_pixel(id))
+	joint(hand,XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP,p)
+	joint(hand,XRHandTracker.HAND_JOINT_THUMB_TIP,p+Vector3.UP*.07)
+	await wait_frames(3)
+	joint(hand,XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP,p+rig.surface.global_basis.z*.10)
+	await wait_frames(3)
 
 func run() -> void:
 	change_scene_to_file("res://scenes/Meadow.tscn")
@@ -82,8 +106,15 @@ func run() -> void:
 	game.player.xr=rig
 	# Stereo output requires a compositor. Poses, panel projection and inputs run in headless CI.
 	root.use_xr=false
+	root.vrs_mode=Viewport.VRS_DISABLED
 	await wait_frames(8)
-	check(game.hud.get_parent()==rig.canvas and rig.panel.mesh!=null,"HUD lives on the spatial panel")
+	check(game.hud.get_parent()==rig.surface.canvas and rig.surface.mesh!=null,"HUD lives on the spatial panel")
+	var original_title:Vector3=rig.surface.global_position
+	pose(head,Transform3D(Basis(Vector3.UP,.42),Vector3(0,1.65,0)))
+	await wait_frames(24)
+	check(rig.surface.global_position.distance_to(original_title)>.45,"Title follows a turned head before entering")
+	pose(head,at)
+	await wait_frames(26)
 	await select_ui(Vector2(155,493))
 	check(game.mode=="play","Gaze and right pinch enter the meadow")
 	pinch(left,true)
@@ -97,7 +128,7 @@ func run() -> void:
 	look_at_point(Vector3(game.land.stream_x(3),-.25,3))
 	pinch(right,true)
 	await wait_frames(20)
-	check(rig.weapon.is_visible_in_tree() and rig.weapon.get_parent()==rig.right,"Held weapon follows the tracked pinching hand")
+	check(rig.weapon.is_visible_in_tree() and rig.weapon.get_parent()==rig.action_hand,"Held weapon follows the tracked pinching hand")
 	pinch(right,false)
 	check(not game.land.ice_tiles.is_empty() and not game.held,"A spatial pinch aims frost at the actual river")
 	pinch(left,true)
@@ -123,7 +154,7 @@ func run() -> void:
 	await wait_frames()
 	await select_ui(Vector2(568,497))
 	await select_ui(Vector2(750,304))
-	await select_ui(Vector2(1024,335))
+	await select_ui(Vector2(1024,311))
 	check(not rig.sword_mode and game.hud.pending_item=="sword","Item preview waits for confirmation")
 	await select_ui(Vector2(575,411))
 	pinch(right,true)
@@ -148,7 +179,7 @@ func run() -> void:
 	var before: Vector3=game.player.position
 	for i in 5: await physics_frame
 	check(game.player.position.x>before.x+.35 and absf(rig.head.global_position.x-game.player.position.x)<.04,"Room-scale side step moves the capsule once")
-	check(is_equal_approx(rig.head.global_position.distance_to(rig.panel.global_position),1.7),"Spatial menu sits 1.7 m ahead")
+	check(is_equal_approx(rig.head.global_position.distance_to(rig.surface.global_position),1.7),"Spatial menu sits 1.7 m ahead")
 	rig.track_gesture(Vector3(-.24,.1,-.45),.05)
 	rig.track_gesture(Vector3(-.23,-.09,-.45),.10)
 	check(game.mode=="pause","Downward gesture opens the system menu")
@@ -176,14 +207,14 @@ func run() -> void:
 	pinch(left,true)
 	pinch(left,false)
 	await wait_frames()
-	var uv:=Vector2(720.,569.)/Vector2(rig.PIXELS)-Vector2(.5,.5)
-	var target:=rig.panel.to_global(Vector3(uv.x*rig.PANEL_SIZE.x,-uv.y*rig.PANEL_SIZE.y,0))
+	var target:=rig.surface.world_at_pixel(Vector2(720,569))
 	var origin:=Vector3(.22,1.2,-.40)
 	pose(right,Transform3D(Basis.IDENTITY,origin).looking_at(rig.to_local(target)),&"aim")
 	await wait_frames()
 	pinch(right,true)
 	pinch(right,false)
 	check(game.mode=="play","Tracked controller selects a world-space button without the eye ray")
+	game.select_slot(0)
 	game.equip_sword()
 	game.trial.start(Vector3.ZERO)
 	var tip:Vector3=rig.weapon.to_global(Vector3.UP*1.15)
@@ -198,6 +229,135 @@ func run() -> void:
 	left.set_input(&"grip_click",true)
 	check(game.player.guards_against(-game.player.facing()) and not game.player.guards_against(game.player.facing()),"Grip blocks attacks only from the front")
 	left.set_input(&"grip_click",false)
+	var start_yaw:float=game.player.rotation.y
+	var pivot:Vector3=rig.head.global_position
+	right.set_input(&"primary",Vector2(.95,0))
+	await wait_frames(4)
+	check(is_equal_approx(game.player.rotation.y,start_yaw-PI/6.) and rig.head.global_position.distance_to(pivot)<.04,"Right stick turns 30 degrees once around the tracked head")
+	right.set_input(&"primary",Vector2.ZERO)
+	await wait_frames(2)
+	right.set_input(&"primary",Vector2(-.92,0))
+	await wait_frames(2)
+	check(is_equal_approx(game.player.rotation.y,start_yaw),"Recentering the stick enables the next snap turn")
+	right.set_input(&"primary",Vector2.ZERO)
+	right.set_input(&"menu_button",true)
+	right.set_input(&"menu_button",false)
+	await wait_frames(4)
+	check(game.mode=="pause","Right Options opens the system menu")
+	var button:=rig.surface.world_at_pixel(Vector2(720,569))
+	pose(right,Transform3D(Basis.IDENTITY,origin).looking_at(rig.to_local(button)),&"aim")
+	right.set_input(&"ax_button",true)
+	right.set_input(&"ax_button",false)
+	check(game.mode=="play","Cross selects the button using the latest controller pose")
+	right.set_input(&"grip_click",true)
+	right.set_input(&"grip_click",false)
+	pinch(right,true)
+	check(game.held,"Right grip selects the staff and R2 starts casting")
+	right.invalidate_pose(&"grip")
+	await wait_frames(3)
+	check(not game.held and not rig.pinching,"Losing Sense tracking cancels the held cast")
+	pinch(right,false)
+	game.reset_meadow()
+	pose(right,Transform3D(Basis.IDENTITY,Vector3(.24,1.1,-.45)),&"grip")
+	await wait_frames()
+	right.set_input(&"primary_click",true)
+	right.set_input(&"primary_click",false)
+	check(game.slot==1,"R3 cycles to the next spell")
+	left.set_input(&"primary_click",true)
+	left.set_input(&"primary_click",false)
+	await wait_frames()
+	check(game.mode=="palette","L3 opens the nine-spell palette")
+	left.set_input(&"primary",Vector2(0,-.9))
+	await wait_frames(3)
+	left.set_input(&"primary",Vector2.ZERO)
+	await wait_frames(2)
+	left.set_input(&"primary",Vector2(0,-.9))
+	await wait_frames(3)
+	left.set_input(&"primary",Vector2.ZERO)
+	var selected:String=game.hud.hover
+	pinch(right,true)
+	pinch(right,false)
+	check(selected.begins_with("spell") and game.mode=="play" and game.slot==selected.substr(5).to_int(),"Stick moves focus and R2 equips without aiming at a button")
+	pinch(left,true)
+	pinch(left,false)
+	await wait_frames()
+	await select_ui(button_pixel("tab0"))
+	left.set_input(&"primary",Vector2(.9,0))
+	await wait_frames(4)
+	left.set_input(&"primary",Vector2.ZERO)
+	await wait_frames(2)
+	check(game.hud.hover in ["items","equipment","book"],"Right deflection moves from category into its submenu")
+	left.set_input(&"primary",Vector2(-.9,0))
+	await wait_frames(4)
+	left.set_input(&"primary",Vector2.ZERO)
+	await wait_frames(2)
+	check(game.hud.hover.begins_with("tab"),"Left deflection returns to the category rail")
+	await select_ui(button_pixel("tab4"))
+	await select_ui(button_pixel("hands"))
+	check(rig.left_handed and rig.action_hand.tracker==&"left_hand","Settings swaps casting and support hands")
+	game.hud.activate("layout")
+	check(rig.fan_layout,"Fan spell layout can be selected")
+	game.begin()
+	pinch(left,false)
+	var prior_slot:int=game.slot
+	left.set_input(&"primary_click",true)
+	left.set_input(&"primary_click",false)
+	check(game.slot==(prior_slot+1)%9,"With hands reversed L3 cycles spells")
+	rig.set_left_handed(false)
+	right.invalidate_pose(&"grip")
+	var primary_hand:=XRHandTracker.new()
+	var helper_hand:=XRHandTracker.new()
+	primary_hand.name=&"/user/hand_tracker/right"
+	helper_hand.name=&"/user/hand_tracker/left"
+	for hand:XRHandTracker in [primary_hand,helper_hand]:
+		hand.has_tracking_data=true
+		XRServer.add_tracker(hand)
+	var wrist:Vector3=rig.head.to_global(Vector3(-.13,-.12,-.43))
+	rig.gesture_age=1
+	rig.gesture_cooldown=0
+	joint(helper_hand,XRHandTracker.HAND_JOINT_WRIST,wrist)
+	await wait_frames(3)
+	joint(helper_hand,XRHandTracker.HAND_JOINT_WRIST,wrist-Vector3.UP*.18)
+	await wait_frames(29)
+	check(game.mode=="pause" and game.hud.rail_only and rig.surface.hand_reach,"Real wrist samples open a reachable glass droplet rail")
+	await touch(primary_hand,"tab0")
+	await touch(primary_hand,"items")
+	var flask:=rig.surface.world_at_pixel(button_pixel("choose_potion"))
+	joint(primary_hand,XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP,flask)
+	joint(primary_hand,XRHandTracker.HAND_JOINT_THUMB_TIP,flask+Vector3.RIGHT*.012)
+	await wait_frames(4)
+	check(rig.hands.ghost!=null and not rig.hands.ghost is Sprite3D,"Selecting a potion previews its actual 3D bottle")
+	var floor_point:Vector3=game.player.position+Vector3(.22,.95,-.55)
+	joint(primary_hand,XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP,floor_point)
+	joint(primary_hand,XRHandTracker.HAND_JOINT_THUMB_TIP,floor_point+Vector3.RIGHT*.012)
+	await wait_frames(3)
+	joint(primary_hand,XRHandTracker.HAND_JOINT_THUMB_TIP,floor_point+Vector3.RIGHT*.08)
+	await wait_frames(5)
+	check(game.mode=="play" and not game.gear.carried("potion") and game.gear.drops.has("potion"),"Releasing a dragged bottle places one physical item on the ground")
+	check(game.gear.retrieve(game,"potion") and game.gear.carried("potion"),"The placed item can be picked back up")
+	var orb=game.gear.visual(game,"map")
+	check(orb.get_children().any(func(n):return n.has_meta("orb_relief")),"A large scene is represented by a moving miniature inside a clear orb")
+	orb.free()
+	rig.gesture_cooldown=0
+	rig.gesture_age=1
+	joint(helper_hand,XRHandTracker.HAND_JOINT_WRIST,wrist-Vector3.UP*.18)
+	await wait_frames(2)
+	joint(helper_hand,XRHandTracker.HAND_JOINT_WRIST,wrist)
+	await wait_frames(4)
+	check(game.mode=="palette","An upward hand swipe opens the spell list")
+	var spell:=rig.surface.world_at_pixel(button_pixel("spell6"))
+	var palm:Vector3=rig.head.to_global(Vector3(.25,-.22,-.34))
+	joint(primary_hand,XRHandTracker.HAND_JOINT_PALM,palm)
+	joint(helper_hand,XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP,spell)
+	joint(helper_hand,XRHandTracker.HAND_JOINT_THUMB_TIP,spell+Vector3.UP*.012)
+	await wait_frames(4)
+	joint(helper_hand,XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP,palm)
+	joint(helper_hand,XRHandTracker.HAND_JOINT_THUMB_TIP,palm+Vector3.UP*.012)
+	await wait_frames(3)
+	joint(helper_hand,XRHandTracker.HAND_JOINT_THUMB_TIP,palm+Vector3.UP*.08)
+	await wait_frames(3)
+	check(game.mode=="play" and game.slot==6,"Support-hand spell drops into the operating palm socket")
+	for hand:XRHandTracker in [primary_hand,helper_hand]: XRServer.remove_tracker(hand)
 	for tracker: XRPositionalTracker in [eyes,head,left,right]:
 		XRServer.remove_tracker(tracker)
 	game.queue_free()

@@ -8,6 +8,7 @@ var legs:Array[Node3D]=[]
 var phase:="idle"
 var health:=100.
 var player_hp:=100.
+var potion_full:=true
 var timer:=0.
 var frozen:=0.
 var clock:=0.
@@ -63,6 +64,7 @@ func active() -> bool:
 func start(origin:Vector3) -> void:
 	health=100.
 	player_hp=100.
+	potion_full=true
 	phase="stalk"
 	timer=.8
 	frozen=0
@@ -150,9 +152,10 @@ func step(dt:float,player) -> void:
 	model.position.y=sin(clock*12.)*.026 if move.length()>0 else 0.
 
 func capture() -> Dictionary:
-	return {"phase":phase,"hp":health,"player_hp":player_hp,"timer":timer,"frozen":frozen,"clock":clock,"heading":heading,"struck":struck,"rounds":rounds,"pose":actor.transform,"velocity":actor.velocity,"melee_cd":melee_cd}
+	return {"potion_full":potion_full,"phase":phase,"hp":health,"player_hp":player_hp,"timer":timer,"frozen":frozen,"clock":clock,"heading":heading,"struck":struck,"rounds":rounds,"pose":actor.transform,"velocity":actor.velocity,"melee_cd":melee_cd}
 
 func restore(s:Dictionary) -> void:
+	potion_full=s.get("potion_full",true)
 	phase=s.phase
 	health=s.hp
 	player_hp=s.player_hp

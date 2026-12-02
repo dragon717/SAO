@@ -1,99 +1,177 @@
 extends XROrigin3D
 
 # The player body owns the tracking origin. The device owns the camera pose.
-const PANEL_SIZE := Vector2(1.78, 1.00125)
+const MenuSurface=preload("res://scripts/ui/spatial_menu_surface.gd")
 const RoomSurfaces=preload("res://scripts/xr/room_surfaces.gd")
 var room_surfaces:RoomSurfaces
 const Adapter=preload("res://scripts/xr/platform_adapter.gd")
-const PANEL_DISTANCE := 1.7
 var platform:=Adapter.new()
 var previous_virtual := "meadow"
-var gesture_origin:=Vector3.ZERO
 var gesture_age:=1.
 var gesture_cooldown:=0.
+var gesture_samples:Array[Vector3]=[]
+var gesture_times:Array[float]=[]
+var gesture_clock:=0.
 var blocked := false
 var last_tip:=Vector3.ZERO
 var measured_tip := false
-const PIXELS := Vector2i(1280, 720)
+var stick_latched := false
+var casting_with_controller := false
 var game
 var head: XRCamera3D
-var right: XRController3D
-var left: XRController3D
-var panel: MeshInstance3D
-var canvas: SubViewport
+var action_hand: XRController3D
+var support_hand: XRController3D
+var sky_depth: MeshInstance3D
+var surface:MenuSurface
+var hands:=preload("res://scripts/xr/hand_interaction.gd").new()
+var left_handed:=false
+var fan_layout:=false
+var stick_focus:=false
+var focus_ray:=Vector2(-1,-1)
+var repeat_direction:=Vector2.ZERO
+var repeat_timer:=0.
+var stick_rearm:=false
+var prefs_path:="user://space-controls.cfg"
 var active := false
 var travel := false
 var sword_mode := false
 var right_down := false
 var weapon: Node3D
-var waiting_for_head := true
 var pinching := false
 var gaze := Transform3D.IDENTITY
 var first_hand_pose := Vector3.ZERO
 var stroke_start := Vector3.FORWARD
 var stroke_origin := Vector3.ZERO
-var panel_mode := ""
 
 func setup(meadow, interface: XRInterface) -> bool:
 	if not platform.initialize(interface):
 		return false
 	game = meadow
 	head=XRCamera3D.new()
-	left=XRController3D.new()
-	right=XRController3D.new()
-	panel=MeshInstance3D.new()
-	canvas=SubViewport.new()
+	support_hand=XRController3D.new()
+	action_hand=XRController3D.new()
 	active = true
 	current = true
 	head.near = 0.12
 	head.far = 245
 	add_child(head)
 	head.current = true
-	for hand: XRController3D in [left, right]:
-		hand.tracker = &"left_hand" if hand == left else &"right_hand"
+	for hand: XRController3D in [support_hand, action_hand]:
+		hand.tracker = &"left_hand" if hand == support_hand else &"right_hand"
 		hand.pose = &"aim"
 		add_child(hand)
 	weapon = game.player.avatar.first_weapon
-	weapon.reparent(right,false)
+	weapon.reparent(action_hand,false)
 	weapon.position = Vector3.ZERO
 	weapon.visible = false
-	left.button_pressed.connect(_left_press)
-	left.button_released.connect(_left_release)
-	right.button_pressed.connect(_right_press)
-	right.button_released.connect(_right_release)
-	canvas.size = PIXELS
-	canvas.transparent_bg = true
-	canvas.disable_3d = true
-	canvas.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	add_child(canvas)
-	game.hud.reparent(canvas, false)
-	game.hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var quad := QuadMesh.new()
-	quad.size = PANEL_SIZE
-	panel.mesh = quad
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.no_depth_test = true
-	material.render_priority = 100
-	material.albedo_texture = canvas.get_texture()
-	panel.material_override = material
-	panel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(panel)
+	support_hand.button_pressed.connect(_support_press)
+	support_hand.button_released.connect(_support_release)
+	action_hand.button_pressed.connect(_action_press)
+	action_hand.button_released.connect(_action_release)
+	surface=MenuSurface.new()
+	add_child(surface)
+	surface.attach(game.hud)
+	hands.setup(self)
+	if not OS.has_feature("visionos") and not OS.has_feature("android"): prefs_path=""
+	if not prefs_path.is_empty():
+		var prefs:=ConfigFile.new()
+		if prefs.load(prefs_path)==OK:
+			fan_layout=prefs.get_value("controls","fan",false)
+			set_left_handed(prefs.get_value("controls","left_handed",false),false)
+	if interface.get_name()==&"visionOS":
+		sky_depth=MeshInstance3D.new()
+		var screen:=QuadMesh.new()
+		screen.size=Vector2(2,2)
+		sky_depth.mesh=screen
+		sky_depth.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sky_depth.gi_mode=GeometryInstance3D.GI_MODE_DISABLED
+		var depth_material:=ShaderMaterial.new()
+		depth_material.shader=preload("res://shaders/vision_sky_depth.gdshader")
+		depth_material.render_priority=Material.RENDER_PRIORITY_MIN
+		sky_depth.material_override=depth_material
+		head.add_child(sky_depth)
+		RenderingServer.instance_set_ignore_culling(sky_depth.get_instance(),true)
 	get_viewport().use_xr = true
 	get_viewport().vrs_mode = Viewport.VRS_XR
 	get_viewport().use_hdr_2d = true
-	place_panel()
+	surface.place(head.global_transform)
 	return true
 
-func place_panel() -> void:
-	panel.global_transform = head.global_transform.translated_local(Vector3(0, 0, -PANEL_DISTANCE))
+func save_settings() -> void:
+	if prefs_path.is_empty(): return
+	var prefs:=ConfigFile.new()
+	prefs.set_value("controls","left_handed",left_handed)
+	prefs.set_value("controls","fan",fan_layout)
+	prefs.save(prefs_path)
+
+func set_left_handed(enabled:bool,save:=true) -> void:
+	hands.reset()
+	game.cancel_cast()
+	game._set_pause(game.mode!="play" or game.time_stopped)
+	pinching=false
+	right_down=false
+	blocked=false
+	casting_with_controller=false
+	measured_tip=false
+	stick_focus=false
+	left_handed=enabled
+	action_hand.tracker=&"left_hand" if enabled else &"right_hand"
+	support_hand.tracker=&"right_hand" if enabled else &"left_hand"
+	platform.action_tracker=action_hand.tracker
+	if save: save_settings()
+
+func set_fan_layout(enabled:bool) -> void:
+	fan_layout=enabled
+	save_settings()
+
+func labels(for_right_handed:String) -> String:
+	if not left_handed: return for_right_handed
+	var mirrored:=for_right_handed
+	for pair in [["L1","R1"],["L2","R2"],["L3","R3"],["左摇杆","右摇杆"],["左手","右手"]]:
+		mirrored=mirrored.replace(pair[0],"◇").replace(pair[1],pair[0]).replace("◇",pair[1])
+	return mirrored.replace(" 或 ×","")
+
+func cycle_spell() -> void:
+	game.choose_spell(posmod(game.slot+1,game.Arts.LIST.size()))
+
+func update_navigation(dt:float,ray:Vector2) -> void:
+	var axis:=support_hand.get_vector2(&"primary")
+	var other:=action_hand.get_vector2(&"primary")
+	if other.length_squared()>axis.length_squared(): axis=other
+	if axis.length()<.35:
+		repeat_direction=Vector2.ZERO
+		stick_rearm=false
+	elif not stick_rearm and axis.length()>.62:
+		var direction:=Vector2(signf(axis.x),0) if absf(axis.x)>absf(axis.y) else Vector2(0,-signf(axis.y))
+		repeat_timer-=dt
+		if direction!=repeat_direction or repeat_timer<=0.:
+			if not stick_focus: game.hud.set_focus("")
+			game.hud.navigate(direction)
+			stick_focus=true
+			focus_ray=ray
+			repeat_timer=.37 if direction!=repeat_direction else .16
+			repeat_direction=direction
+	if stick_focus and ray!=Vector2(-1,-1) and focus_ray!=Vector2(-1,-1) and ray.distance_to(focus_ray)>42. and axis.length()<.35:
+		stick_focus=false
+	if not stick_focus: game.hud.hover_at(ray)
+
+func select_at(ray:Transform3D,role:XRController3D) -> void:
+	if hands.drag_id!="" and hands.drag_owner==role.tracker:
+		hands.grasped=true
+		return
+	var id:String=game.hud.hover if stick_focus else game.hud.button_at(surface.pixel_at(ray))
+	if hands.contact.has(role.tracker) and hands.drag_id=="": return
+	var point:Variant=hands.hand_point(role)
+	if hands.is_draggable(id) and point!=null and not stick_focus:
+		hands.press(role,id,point)
+	else: game.hud.activate(id)
 
 func supports_mixed() -> bool:
 	return platform.supports_mixed()
 
 func set_mixed(enable: bool) -> bool:
 	if not platform.set_mixed(enable,get_viewport()): return false
+	if sky_depth: sky_depth.visible=not enable
 	if enable:
 		previous_virtual=game.place
 		room_surfaces=RoomSurfaces.new()
@@ -106,37 +184,63 @@ func set_mixed(enable: bool) -> bool:
 
 func _process(dt: float) -> void:
 	if not active: return
+	var show_hud:bool=game.mode!="play" or game.trial.active() or game.status_time>0. or game.cleave_mode
+	if surface.visible!=show_hud:
+		surface.visible=show_hud
+		surface.canvas.render_target_update_mode=SubViewport.UPDATE_ALWAYS if show_hud else SubViewport.UPDATE_DISABLED
 	var physical:=platform.controller_aim()
-	weapon.visible = (right_down or physical) and game.mode=="play" and not travel and right.get_has_tracking_data()
+	if casting_with_controller and (not physical or not action_hand.get_has_tracking_data()):
+		casting_with_controller=false
+		pinching=false
+		right_down=false
+		game.cancel_cast()
+	if blocked and not support_hand.get_has_tracking_data(): blocked=false
+	weapon.visible = game.gear.carried("sword" if sword_mode else "staff") and (right_down or physical) and game.mode=="play" and not travel and action_hand.get_has_tracking_data()
 	_update_gesture(dt)
-	if game.mode=="pause" and panel_mode=="pause" and head.global_position.distance_to(panel.global_position)>PANEL_DISTANCE+1.:
+	if game.mode=="pause" and surface.shown_mode=="pause" and head.global_position.distance_to(surface.global_position)>surface.distance_m+1.:
 		game.begin()
-	if physical and game.mode!="play" and right.get_has_tracking_data():
-		game.hud.hover_at(screen_point(right.global_transform))
-	if waiting_for_head or game.mode == "play" or panel_mode != game.mode:
-		place_panel()
-		panel_mode = game.mode
-		if waiting_for_head:
-			var tracker := XRServer.get_tracker(&"head") as XRPositionalTracker
-			var pose := tracker.get_pose(&"default") if tracker else null
-			waiting_for_head = not (pose and pose.has_tracking_data)
+	if physical and game.mode!="play":
+		update_navigation(dt,surface.pixel_at(right_aim_pose()) if action_hand.get_has_tracking_data() else Vector2(-1,-1))
+	elif game.mode=="play":
+		stick_focus=false
+	hands.update(dt,physical)
+	var head_tracker:=XRServer.get_tracker(&"head") as XRPositionalTracker
+	var pose:=head_tracker.get_pose(&"default") if head_tracker else null
+	surface.update_anchor(head.global_transform,game.mode,pose!=null and pose.has_tracking_data,dt)
 	if pinching and game.drawing:
 		game.line_end = stroke_pixel(-aim_ray().basis.z)
 
-func screen_point(ray: Transform3D) -> Vector2:
-	var local := panel.global_transform.affine_inverse() * ray
-	var direction := -local.basis.z
-	if direction.z >= -0.0001: return Vector2(-1,-1)
-	var distance := -local.origin.z / direction.z
-	if distance < 0.: return Vector2(-1,-1)
-	var hit := local.origin + direction * distance
-	return Vector2(hit.x/PANEL_SIZE.x+.5, .5-hit.y/PANEL_SIZE.y) * Vector2(PIXELS)
-
 func stroke_pixel(ray_dir: Vector3) -> Vector2:
-	return screen_point(Transform3D(Basis.looking_at(ray_dir), stroke_origin))
+	return surface.pixel_at(Transform3D(Basis.looking_at(ray_dir),stroke_origin),false)
+
+func right_aim_pose() -> Transform3D:
+	var tracker:=XRServer.get_tracker(action_hand.tracker) as XRPositionalTracker
+	var pose:=tracker.get_pose(&"aim") if tracker else null
+	if pose and pose.has_tracking_data:
+		return global_transform*pose.get_adjusted_transform()
+	return action_hand.global_transform
+
+func uses_sense_layout() -> bool:
+	return platform.spatial_events and platform.controller_aim() and action_hand.get_has_tracking_data()
+
+func turn_with_stick() -> void:
+	if not platform.controller_aim() or not action_hand.get_has_tracking_data():
+		stick_latched=false
+		return
+	var axis:=action_hand.get_vector2(&"primary").x
+	if absf(axis)<.35:
+		stick_latched=false
+	elif absf(axis)>.75 and not stick_latched:
+		stick_latched=true
+		if game.mode!="play" or game.place=="room" or game.held or game.cleave_mode: return
+		var pivot:=head.global_position
+		game.player.rotate_y(-signf(axis)*PI/6.)
+		var offset:=pivot-head.global_position
+		game.player.global_position+=Vector3(offset.x,0,offset.z)
+		measured_tip=false
 
 func aim_ray() -> Transform3D:
-	if platform.controller_aim() and right.get_has_tracking_data(): return right.global_transform
+	if platform.controller_aim() and action_hand.get_has_tracking_data(): return right_aim_pose()
 	if not pinching:
 		return head.global_transform
 	var offset := hand_position() - first_hand_pose
@@ -148,16 +252,27 @@ func _begin_pinch() -> void:
 	var pose := tracker.get_pose(&"default") if tracker else null
 	gaze = global_transform * pose.get_adjusted_transform() if pose and pose.has_tracking_data else head.global_transform
 	# Input signals can precede XRNode3D's per-frame transform update.
-	if platform.controller_aim() and right.get_has_tracking_data(): gaze=right.global_transform
+	if platform.controller_aim() and action_hand.get_has_tracking_data(): gaze=right_aim_pose()
 	first_hand_pose = hand_position()
 	pinching = true
 
 func hand_position() -> Vector3:
-	var hand := XRServer.get_tracker(right.tracker) as XRPositionalTracker
+	var hand := XRServer.get_tracker(action_hand.tracker) as XRPositionalTracker
 	var aim := hand.get_pose(&"aim") if hand else null
-	return to_global(aim.get_adjusted_transform().origin) if aim and aim.has_tracking_data else right.global_position
+	return to_global(aim.get_adjusted_transform().origin) if aim and aim.has_tracking_data else action_hand.global_position
 
-func _left_press(action: StringName) -> void:
+func _support_press(action: StringName) -> void:
+	if action==&"primary_click" and game.mode=="play":
+		game.open_spell_palette()
+		return
+	if action==&"trigger_click" and not platform.controller_aim() and game.mode in ["pause","palette","book"]:
+		if hands.drag_id!="": return
+		var eyes:=XRServer.get_tracker(&"/user/eyes_ext") as XRPositionalTracker
+		var pose:=eyes.get_pose(&"default") if eyes else null
+		var ray:Transform3D=global_transform*pose.get_adjusted_transform() if pose and pose.has_tracking_data else head.global_transform
+		if game.hud.button_at(surface.pixel_at(ray))!="" or hands.contact.has(support_hand.tracker):
+			select_at(ray,support_hand)
+			return
 	if action==&"grip_click":
 		blocked=game.mode=="play"
 		return
@@ -166,45 +281,72 @@ func _left_press(action: StringName) -> void:
 	travel = false
 	if game.mode == "confirm":
 		game.dismiss_reset()
+	elif game.mode=="glass_lab":
+		game.close_glass_lab()
 	elif game.mode=="tutorial":
 		game.close_tutorial()
 	elif game.mode == "play":
+		stick_rearm=true
 		game.menu()
 	elif game.was_started:
 		game.begin()
 
-func _left_release(action:StringName) -> void:
+func _support_release(action:StringName) -> void:
+	if action==&"trigger_click": hands.release(support_hand)
 	if action==&"grip_click": blocked=false
 
 func _update_gesture(dt:float) -> void:
 	gesture_cooldown=maxf(0.,gesture_cooldown-dt)
-	var sample: Vector3
-	var hand:=XRServer.get_tracker(&"/user/hand_tracker/left") as XRHandTracker
-	if hand and hand.has_tracking_data and (hand.get_hand_joint_flags(XRHandTracker.HAND_JOINT_WRIST)&XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED):
-		sample=to_global(hand.get_hand_joint_transform(XRHandTracker.HAND_JOINT_WRIST).origin)
-	elif platform.controller_aim() and left.get_has_tracking_data():
-		sample=left.global_position
-	else:
+	if platform.controller_aim() or hands.drag_id!="" or not hands.contact.is_empty():
+		gesture_age=1.
+		return
+	var sample:Variant=hands.sample(support_hand,XRHandTracker.HAND_JOINT_WRIST)
+	if sample==null:
 		gesture_age=1.
 		return
 	track_gesture(head.to_local(sample),dt)
 
 func track_gesture(point:Vector3,dt:float) -> void:
-	gesture_age+=dt
-	if gesture_age>.48 or gesture_cooldown>0. or point.z>-.1:
-		gesture_origin=point
-		gesture_age=0.
-		return
-	var delta:=point-gesture_origin
-	var opening:bool=game.mode=="play" and delta.y<-.15 and absf(delta.x)<.09 and not game.held and not game.cleave_mode
-	var closing:bool=game.mode=="pause" and delta.x<-.18 and absf(delta.y)<.11
-	if opening or closing:
+	gesture_clock+=dt
+	if gesture_age>=1. or gesture_cooldown>0. or point.z>-.09:
+		gesture_samples.clear()
+		gesture_times.clear()
+	gesture_age=0.
+	while not gesture_times.is_empty() and gesture_clock-gesture_times[0]>.60:
+		gesture_times.pop_front()
+		gesture_samples.pop_front()
+	gesture_samples.append(point)
+	gesture_times.append(gesture_clock)
+	if gesture_cooldown>0. or point.z>-.09: return
+	var delta:=point-gesture_samples[0]
+	var vertical:=absf(delta.y)>.135 and absf(delta.y)>absf(delta.x)*1.5
+	var available:bool=game.mode=="play" and not game.held and not game.cleave_mode
+	var opening:bool=available and vertical and delta.y<0.
+	var palette:bool=available and vertical and delta.y>0.
+	var closing:bool=game.mode in ["pause","palette","book"] and delta.x<-.16 and absf(delta.x)>absf(delta.y)*1.5
+	if opening or closing or palette:
 		gesture_cooldown=.55
-		gesture_origin=point
-		if opening: game.menu()
-		else: game.begin()
+		gesture_age=1.
+		if closing: game.begin()
+		else:
+			var physical:=platform.controller_aim()
+			if opening:
+				game.menu()
+				if not physical: game.hud.show_droplets()
+			else: game.open_spell_palette()
+			if not physical: surface.hand_anchor(head.global_transform,head.to_global(point))
 
-func _right_press(action: StringName) -> void:
+func _action_press(action: StringName) -> void:
+	if action==&"primary_click" and game.mode=="play":
+		cycle_spell()
+		return
+	if action==&"menu_button":
+		_support_press(action)
+		return
+	if action==&"ax_button" and game.mode!="play" and not pinching and platform.controller_aim():
+		if stick_focus: game.hud.activate(game.hud.hover)
+		else: game.hud.click(surface.pixel_at(right_aim_pose()))
+		return
 	if action==&"grip_click" and game.mode=="play":
 		if sword_mode:
 			game.select_slot(game.slot)
@@ -216,10 +358,13 @@ func _right_press(action: StringName) -> void:
 		return
 	if action != &"trigger_click" or pinching: return
 	right_down = game.mode=="play"
+	casting_with_controller=right_down and platform.controller_aim()
 	_begin_pinch()
 	if game.mode != "play":
-		game.hud.click(screen_point(gaze))
+		select_at(gaze,action_hand)
 		pinching = false
+	elif game.gear.retrieve(game,game.gear.nearest(game,hand_position(),.28,gaze)):
+		pinching=false
 	elif travel:
 		if teleport(gaze):
 			travel = false
@@ -238,8 +383,14 @@ func _right_press(action: StringName) -> void:
 	else:
 		game.start_cast()
 
-func _right_release(action: StringName) -> void:
+func _action_release(action: StringName) -> void:
 	if action != &"trigger_click": return
+	if hands.release(action_hand):
+		pinching=false
+		right_down=false
+		casting_with_controller=false
+		return
+	casting_with_controller=false
 	right_down = false
 	if not pinching: return
 	if game.mode == "play":
@@ -258,10 +409,10 @@ func _right_release(action: StringName) -> void:
 func arm_travel() -> void:
 	game.begin()
 	travel = true
-	game.note("看向地面并捏合转移 · 左手取消")
+	game.note("指向地面，按 R2 转移 · L2 取消" if uses_sense_layout() else "看向地面并捏合转移 · 左手取消")
 
 func sample_swing(dt: float) -> void:
-	if not (sword_mode and right.get_has_tracking_data() and platform.controller_aim()) or dt<=0:
+	if not (sword_mode and action_hand.get_has_tracking_data() and platform.controller_aim()) or dt<=0:
 		measured_tip=false
 		return
 	var tip:=weapon.to_global(Vector3.UP*1.15)
@@ -271,7 +422,7 @@ func sample_swing(dt: float) -> void:
 		if closest.distance_to(target)<.76:
 			game.trial.strike(target,1.4,27.)
 			game.trial.melee_cd=.37
-			right.trigger_haptic_pulse("haptic",0,.45,.06,0)
+			action_hand.trigger_haptic_pulse("haptic",0,.45,.06,0)
 	last_tip=tip
 	measured_tip=true
 

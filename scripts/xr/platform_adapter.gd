@@ -1,6 +1,7 @@
 extends RefCounted
 
 var interface: XRInterface
+var action_tracker: StringName=&"right_hand"
 var mixed := false
 var spatial_events := false
 
@@ -38,6 +39,6 @@ func set_mixed(enable: bool, viewport: Viewport) -> bool:
 
 func controller_aim() -> bool:
 	if not spatial_events: return true
-	var hand:=XRServer.get_tracker(&"right_hand") as XRPositionalTracker
+	var hand:=XRServer.get_tracker(action_tracker) as XRPositionalTracker
 	var grip:=hand.get_pose(&"grip") if hand else null
 	return grip!=null and grip.has_tracking_data

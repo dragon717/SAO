@@ -100,7 +100,7 @@ func run(dt:float,charge:float,allow_move:bool) -> void:
 		input=Vector2(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W))).normalized()
 	var dir:=transform.basis*Vector3(input.x,0,input.y)
 	if xr and allow_move and xr.platform.controller_aim():
-		var stick:Vector2=xr.left.get_vector2(&"primary")
+		var stick:Vector2=xr.support_hand.get_vector2(&"primary")
 		if stick.length()>.17:
 			var ahead:=facing()
 			dir=(ahead*stick.y+ahead.cross(Vector3.UP)*stick.x).limit_length(1.)

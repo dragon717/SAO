@@ -2,11 +2,15 @@
 
 一个可以直接游玩的 Godot 4.8 RC1 单人原型。场景设在艾恩葛朗特第一层。木屋、石拱廊、瞭望塔和木桥共用一套构件破坏系统。两种视角操作同一个角色，切换镜头后会保留地表、碎块、技能选择和试炼进度。
 
-## 运行
+## 一键启动
 
-本机双击 [启动游戏.command](启动游戏.command)，进入标题画面后点击「进入原野」或按 Enter。运行 `./启动游戏.command --editor` 可打开项目专用编辑器。游戏运行时无需联网。
+- **Mac 桌面**。双击 [启动游戏.command](启动游戏.command)。
+- **Windows 桌面**。把整个工程解压到本地目录，双击 [启动游戏-Windows.cmd](启动游戏-Windows.cmd)。脚本使用 Windows PowerShell，按系统架构选择引擎。
+- **Vision Pro 全沉浸 VR**。先完成下面的头显配对和首次签名配置，再在 Mac 双击 [启动VisionPro-VR.command](启动VisionPro-VR.command)。它会识别可用的真机、编译签名、安装，然后重新打开头显上的 SAO。
 
-本项目使用独立的 Apple Silicon 版 Godot 4.8 RC1。换一台 Mac 时，将官方编辑器解压到 `~/Library/Application Support/SAO/Godot/4.8-rc1/Godot.app`，在它旁边放一个名为 `_sc_` 的空文件，即可将编辑器设置和模板都存放在该目录。也可以用环境变量 `SAO_GODOT_DIR` 指定同样结构的目录。[官方编辑器与模板下载](https://github.com/godotengine/godot-builds/releases/tag/4.8-rc1)
+两个桌面入口首次运行时会下载并校验项目专用的 Godot 4.8 RC1，再导入资源。Mac 默认安装在 `~/Library/Application Support/SAO/Godot/4.8-rc1`，Windows 在 `%LOCALAPPDATA%\SAO\Godot\4.8-rc1`，可用 `SAO_GODOT_DIR` 指定已有的专用目录。游戏运行时可离线。[官方引擎下载](https://github.com/godotengine/godot-builds/releases/tag/4.8-rc1)
+
+桌面启动器默认使用 **127.0.0.1 的 TCP 46172** 标记运行中的游戏。双击时如果端口被占用，脚本会关闭当前用户有权终止的监听进程，等端口释放后启动新实例，当前游戏进度会重开。可用环境变量 `SAO_LAUNCH_PORT` 改端口。传入 `--editor`、`--headless` 等 Godot 参数的 Mac 开发命令仍沿用原来的运行方式。
 
 WASD 移动，鼠标转向，空格跳跃。轻按 Shift 冲刺，长按疾跑。V 在第一人称和肩后第三人称间切换。数字 1–9 或滚轮选择技能，Tab 打开剑技手册。Esc 或按住右键向下划打开浮空菜单，M 切换声音，G 按住正面格挡，R 打开当前区域的复原确认窗。绿色勾或 Enter 确认，红色叉或 Esc 取消。
 
@@ -18,7 +22,35 @@ WASD 移动，鼠标转向，空格跳跃。轻按 Shift 冲刺，长按疾跑�
 
 ## Vision Pro
 
-目标为 visionOS 26 及以上。空间菜单在眼前 1.7 米展开。左手捏合或用已追踪的左手腕向下划可打开菜单，向左划可收起。看向按钮并右手捏合确认。使用手柄时，右手射线指向菜单，扳机确认。
+### 将头显连接到 Mac 和 Xcode
+
+1. Mac 与 Vision Pro 连到同一个允许设备相互发现、启用 IPv6 的 Wi-Fi。戴上并解锁头显，打开 **设置 → 通用 → 远程设备**，停在该页面。
+2. 如果 Xcode 顶部显示 **Any visionOS Device (arm64)**，点击它，选 **Manage Devices…**。也可从 **Xcode → Open Developer Tool → Device Hub** 打开设备管理器。在 Device Hub 点 **＋ → Pair Nearby Device…**，选择 Vision Pro，并在 Mac 输入头显上显示的配对码。按提示在头显确认信任。[Apple 设备配对说明](https://developer.apple.com/documentation/xcode/managing-your-simulated-and-physical-devices-in-device-hub)
+3. 在头显打开 **设置 → 隐私与安全性 → 开发者模式**，按提示重启，再确认启用。这个开关可能要等发起配对后才出现。回到 Xcode 的运行目标列表，选择头显自己的名称。[Apple 开发者模式说明](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)
+4. 在 Mac 的 **Xcode → Settings → Apple Accounts** 登录开发账号。手动运行当前打开的工程时，点左侧蓝色 **SAOMeadow → TARGETS → SAOMeadow → Signing & Capabilities**，启用自动签名、选择 Team，必要时为该团队设置唯一的 Bundle Identifier，再按 **⌘R**。
+5. 日常直接双击 **启动VisionPro-VR.command**。脚本优先读取 `SAO_TEAM_ID`，其次使用上次成功部署的团队或本机唯一可用的开发签名团队，首次无法确定时会在终端询问十位 Team ID。可用 `SAO_BUNDLE_ID` 沿用手动安装版本的应用标识；连接多台头显时用 `SAO_VISION_DEVICE` 指定名称或 UDID。启动器把签名工程生成到 `build/visionOS-device/`，成功部署后保存非敏感配置到 `~/Library/Application Support/SAO/vision-launch.json`。
+
+本项目的真机目标为 visionOS 26 或更新版本，Mac 需要有 visionOS SDK 的 Xcode。首次导出需要同版本的 Godot visionOS 模板，缺失时会从官方模板包中提取。重复启动会重开同一 Bundle Identifier 的应用，以 **Full Immersion** 进入 VR。
+
+### 配对 PS VR2 Sense 手柄
+
+在 **Vision Pro** 上分别配对左右两只手柄。左手柄按住 **PS + Create（创建）**，右手柄按住 **PS + Options（选项）**，直到底部指示灯闪烁。然后在头显 **设置 → 蓝牙** 中逐个选择并连接。打开 SAO 时允许空间配件追踪。头显 **设置 → 通用 → 空间配件** 可查看电量和系统配件选项。[Apple 空间配件指南](https://support.apple.com/zh-cn/guide/apple-vision-pro/tan7a3f2c9d3/visionos)
+
+默认右手负责操作，左手负责移动和取法术。在 **System → 操作手** 可以互换，**System → 法术栏** 可选竖列或扇形，两项设置会在头显上保存。
+
+- **人物菜单**。L2 或 Options 开关。菜单内任一摇杆可上下左右选项，R2 或右手 × 确认。移动手柄射线可重新指向其他按钮。
+- **换法术**。在游戏中短按 **R3** 切下一个法术。短按 **L3** 展开全部九个法术，摇杆选中后按 R2 装备。左手主操时，快捷切换改为 L3，列表改为 R3。
+- **移动与战斗**。左摇杆移动，右摇杆横拨分段转向 30°。右手 ○ 进入地面转移，R2 确认。R1 切剑与杖，L1 格挡，持杖用 R2 施法，持剑直接挥动手柄。
+
+### 裸手空间交互
+
+开始界面随视线移动。进入原野后，空闲时隐藏 HUD。默认左腕向下划，玻璃圆钮在手前展开。用食指点圆钮打开分类，点「收起」或向左划关闭。左腕向上划打开法术栏，可轻点法术，或捏住法术图标，拖到右掌的术式槽松开。互换操作手后，上述两手职责也会交换。
+
+从 **Self → Items** 捏住血瓶、剑或杖，手中会出现对应的 3D 物体。拉出后在平坦地面上方松手可放置，再对准地上物品捏合可收回。回廊记忆球内展示本项目的微缩竞技场。体积较大的场景通过球中模型呈现；这条路径使用本地 Godot 资源。每件物品在背包和地面之间移动，不会复制。
+
+**本地玻璃试映**可从标题页进入，或双击 [预览液态玻璃.command](预览液态玻璃.command)。三款小样共用原野拱廊与镜头运动，按 1、2、3 切换清透折射、轻磨砂和厚边透镜。桌面及全沉浸 VR 读取游戏画面；MR 通过透明度显露真实环境，不采集相机图像。[Godot 屏幕采样说明](https://docs.godotengine.org/en/stable/tutorials/shaders/screen-reading_shaders.html)
+
+**Xcode 分批构建**使用本机 `build/visionOS-batches/current.json` 指定的 PCK。按 ⌘R 时构建阶段会校验 SHA-256 并将该批资源复制进最终应用。美术实验留在本地。需要发布已验收的新批次时使用 `./导出VisionPro.command --stage-current`。构建日志中可搜索 `SAO bundled game SHA-256` 核对当前批次。
 
 - **施法与挥剑**。装备元素杖可捏合蓄力、拖动或施法。装备单手剑后，裸手捏合可近战攻击。接入持续追踪的手柄时按剑尖移动速度与扫过的路径判定命中，左握把格挡正面攻击，右握把切换持剑与持杖。
 - **转移与透视**。在虚拟场景可用左摇杆或 System 中的「转移到视线落点」。System → 进入现实空间会请求系统透视，保留试炼水晶与敌人。允许世界感知后，ARKit 的水平和垂直平面网格参与碰撞和接影。拒绝授权或设备暂时没有识别到地面时，使用水平参考地面。
