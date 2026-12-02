@@ -1,0 +1,125 @@
+extends CharacterBody3D
+
+const Avatar = preload("res://scripts/gameplay/avatar.gd")
+var xr: XROrigin3D
+var camera:=Camera3D.new()
+var eye:=Node3D.new()
+var first_hand:=Node3D.new()
+var avatar:=Avatar.new()
+var pitch:=-.075
+var third_person:=false
+var dash:=0.
+var dash_lock:=0.
+var jump_requested:=false
+var shake:=0.
+
+func build() -> void:
+	collision_layer=4
+	collision_mask=3
+	floor_snap_length=.30
+	var capsule:=CapsuleShape3D.new()
+	capsule.radius=.30
+	capsule.height=1.8
+	var col:=CollisionShape3D.new()
+	col.shape=capsule
+	col.position.y=.91
+	add_child(col)
+	add_child(eye)
+	eye.position.y=1.65
+	eye.add_child(camera)
+	camera.current=true
+	camera.near=.055
+	camera.far=245
+	camera.fov=72
+	camera.add_child(first_hand)
+	add_child(avatar)
+	avatar.build(first_hand)
+	set_view(false)
+
+func set_view(third: bool) -> void:
+	third_person=third
+	first_hand.visible=not third
+	avatar.visible=third
+	update_camera(0)
+
+func turn(delta: Vector2) -> void:
+	rotation.y-=delta.x*.00225
+	pitch=clampf(pitch-delta.y*.0021,-1.24,1.19)
+
+func update_camera(dt: float) -> void:
+	eye.rotation.x=pitch
+	var local_offset:=Vector3.ZERO
+	if third_person:
+		local_offset=Vector3(.65,.61,3.50)
+		var from:=eye.global_position
+		var to:=eye.to_global(local_offset)
+		var hit:=trace(from,to)
+		if not hit.is_empty():
+			local_offset *= maxf(.04,(from.distance_to(hit.position)-.20)/from.distance_to(to))
+	camera.position=local_offset
+	camera.rotation=Vector3.ZERO
+	if third_person:
+		var forward:=-eye.global_basis.z
+		var focus:=eye.global_position+forward*42.
+		var target_hit:=trace(eye.global_position,focus,11)
+		if not target_hit.is_empty():
+			focus=target_hit.position
+		camera.look_at(focus,Vector3.UP)
+	shake=move_toward(shake,0,dt*1.7)
+	camera.h_offset=sin(Time.get_ticks_msec()*.062)*.025*shake
+	camera.v_offset=cos(Time.get_ticks_msec()*.071)*.022*shake
+
+func trace(from: Vector3,to: Vector3,mask:=3) -> Dictionary:
+	var q:=PhysicsRayQueryParameters3D.create(from,to,mask,[get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(q)
+
+func cast_origin() -> Vector3:
+	if xr:
+		return xr.aim_ray().translated_local(Vector3(.12,-.12,-.22)).origin
+	return eye.global_position-transform.basis.z*.63+transform.basis.x*.28
+
+func target() -> Vector3:
+	var start: Vector3
+	var dir: Vector3
+	if xr:
+		var ray: Transform3D=xr.aim_ray()
+		start=ray.origin
+		dir=-ray.basis.z
+	else:
+		var center:=get_viewport().get_visible_rect().size*.5
+		start=camera.project_ray_origin(center)
+		dir=camera.project_ray_normal(center)
+	var hit:=trace(start,start+dir*42.,11)
+	if not hit.is_empty():
+		return hit.position
+	return position+Vector3(dir.x,0,dir.z).normalized()*23.+Vector3.UP*.15
+
+func run(dt:float,charge:float,allow_move:bool) -> void:
+	var input:=Vector2.ZERO
+	if allow_move:
+		input=Vector2(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W))).normalized()
+	var dir:=transform.basis*Vector3(input.x,0,input.y)
+	var running:=Input.is_physical_key_pressed(KEY_SHIFT)
+	var speed:=7.4 if running else 4.55
+	dash=maxf(0,dash-dt)
+	dash_lock=maxf(0,dash_lock-dt)
+	if dash>0 and allow_move:
+		dir=dir if dir.length_squared()>.01 else -transform.basis.z
+		speed=14.5
+	velocity.x=move_toward(velocity.x,dir.x*speed,dt*49.)
+	velocity.z=move_toward(velocity.z,dir.z*speed,dt*49.)
+	if not is_on_floor():
+		velocity.y-=dt*17.6
+	elif jump_requested and allow_move:
+		velocity.y=6.2
+	jump_requested=false
+	move_and_slide()
+	position.x=clampf(position.x,-52.,52.)
+	position.z=clampf(position.z,-52.,52.)
+	avatar.animate(dt,Vector2(velocity.x,velocity.z).length(),charge)
+	update_camera(dt)
+
+func try_dash() -> void:
+	if dash_lock<=0:
+		dash=.16
+		dash_lock=.71
