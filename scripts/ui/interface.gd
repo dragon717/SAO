@@ -12,6 +12,7 @@ var serif:Font=UI_FONT
 var small:Font=UI_FONT
 const COVER=preload("res://art/ui/aincrad-title.png")
 const SYSTEM_MARKS=preload("res://art/ui/system-emblems.png")
+const MEDALLIONS=preload("res://art/effects/small_magic/medallions.png")
 const MENU_MARKS=preload("res://art/ui/menu-marks.png")
 var window_offsets:Dictionary={}
 var window_frames:Dictionary={}
@@ -56,7 +57,6 @@ var mannequin: Node3D
 var category := 0
 var book_index:=0
 var hover:=""
-var slash_flash:=0.
 var last_pointer:=Vector2(-1,-1)
 var drawn_mode := ""
 var fit:=1.
@@ -79,13 +79,13 @@ func _ready() -> void:
 		glass.thickness=clampf(prefs.get_value("lens","thickness",.78),0.,1.)
 		desktop_fan=prefs.get_value("lens","fan",false)
 
-func build_previews(sorcery) -> void:
+func build_previews() -> void:
 	add_child(previews)
-	previews.build(sorcery)
+	previews.build()
 
 func _process(dt:float) -> void:
 	if game and previews.is_inside_tree():
-		previews.step(dt,game.mode in ["book","palette"] or (game.mode=="play" and not game.xr_active() and not game.single_sword))
+		previews.step(dt,game.mode=="book")
 	if detail_progress!=detail_goal:
 		detail_progress=move_toward(detail_progress,detail_goal,dt/(.46 if detail_goal==1. else .30))
 		if detail_progress==0. and detail_goal==0.:
@@ -161,10 +161,14 @@ func end_control() -> void:
 	stick_slider=false
 
 func _emblem(center:Vector2, index:int, diameter:float) -> void:
-	if index<9 and game.mode in ["play","book","palette"] and previews.is_inside_tree():
+	if index<9 and game.mode=="book" and previews.is_inside_tree():
 		var unit:=Vector2.ONE*previews.CELL
 		var source:=Rect2(Vector2(index%3,index/3)*unit,unit)
 		draw_texture_rect_region(previews.get_texture(),Rect2(center-Vector2.ONE*diameter*.5,Vector2.ONE*diameter),source)
+		return
+	if index<9 and game.mode in ["play","palette"]:
+		var unit:=Vector2.ONE*256.
+		draw_texture_rect_region(MEDALLIONS,Rect2(center-Vector2.ONE*diameter*.5,Vector2.ONE*diameter),Rect2(Vector2(index%3,index/3)*unit,unit))
 		return
 	var tile:=1 if index==14 else (2 if index==15 else 0)
 	var cell:=Vector2.ONE*SYSTEM_MARKS.get_height()
@@ -688,15 +692,10 @@ func _play() -> void:
 		var a:Vector2=(game.line_start-inset)/fit
 		var b:Vector2=(game.line_end-inset)/fit
 		if a.distance_to(b)>1:
-			_line(a,b,Color("#ad8ad9"),6.)
+			_line(a,b,Color("#efbd71"),6.)
 			_line(a,b,IVORY,1.6)
 			_diamond(a,4.5,GOLD)
 			_diamond(b,4.5,GOLD)
-	if slash_flash>0:
-		var a:Vector2=(game.line_start-inset)/fit
-		var b:Vector2=(game.line_end-inset)/fit
-		_line(a,b,Color(1,.90,.99,slash_flash/.38),3.+slash_flash*20.)
-		draw_rect(Rect2(Vector2.ZERO,Vector2(1280,720)),Color(.91,.83,.99,slash_flash*.45))
 	var art:int=game.slot
 	var label:=str(Arts.LIST[art][0])+"   /   "+str(Arts.LIST[art][1])
 	if game.single_sword: label="单手剑    /    SWORD"

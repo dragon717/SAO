@@ -1,6 +1,7 @@
 shader_type sky;
 uniform bool linear_output=false;
 uniform float eclipse=0.;
+uniform vec3 spell_filter=vec3(.49,.43,.69);
 float hash(vec2 p){p=fract(p*vec2(.1031,.11369));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
 float noise2(vec2 p){
 	vec2 i=floor(p),u=fract(p);u=u*u*(3.0-2.0*u);
@@ -21,5 +22,5 @@ void sky(){
 	vec3 lit=mix(vec3(.71,.79,.84),vec3(.98,.96,.88),clamp(.42+(n-nd)*3.6+(n-.55)*2.1,0.,1.));
 	vec3 clear=mix(sky_color,lit,mask*.93);
 	if(linear_output){ clear=pow(max(clear,vec3(0.)),vec3(2.2)); }
-	COLOR=mix(clear,clear*vec3(.49,.43,.69)+vec3(.025,.006,.065),eclipse);
+	COLOR=mix(clear,clear*spell_filter+spell_filter*.035,eclipse);
 }

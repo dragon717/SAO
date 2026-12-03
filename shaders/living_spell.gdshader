@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
-uniform int element=0; // fire core, corona, frost, air, leaf, lightning
+uniform int element=0; // fire core, corona, frost, air, leaf
 instance uniform float clock_s=0.;
 varying vec3 local;
 float filaments(vec3 p,float t){
@@ -31,9 +31,7 @@ void fragment(){
 		float w=sin(local.y*23.+clock_s*3.5+atan(local.x,local.z)*3.);
 		ALBEDO=vec3(.43,.8,.78); EMISSION=vec3(.14,.55,.56)*(rim+max(0.,w)*.4);
 		ALPHA=.05+rim*.58+smoothstep(.67,1.,w)*.16;
-	}else if(element==4){
-		ALBEDO=mix(vec3(.08,.34,.09),vec3(.65,1.,.32),rim); EMISSION=vec3(.12,.28,.04); ROUGHNESS=.65;
 	}else{
-		ALBEDO=vec3(.70,.43,1.); EMISSION=vec3(1.25,.63,2.1); ALPHA=.82+.18*sin(clock_s*8.);
+		ALBEDO=mix(vec3(.08,.34,.09),vec3(.65,1.,.32),rim); EMISSION=vec3(.12,.28,.04); ROUGHNESS=.65;
 	}
 }

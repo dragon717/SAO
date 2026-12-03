@@ -37,6 +37,8 @@ var sun:=DirectionalLight3D.new()
 var sky_material:=ShaderMaterial.new()
 var environment:=Environment.new()
 var spell_shadow:=0.
+var time_motes:MultiMeshInstance3D
+var time_hands:=.9
 var time_glyph:Node3D
 var mode:="title"
 var slot:=Arts.FIRE
@@ -106,7 +108,7 @@ func _ready() -> void:
 	add_child(sound)
 	add_child(hud)
 	hud.game=self
-	hud.build_previews(fx.sorcery)
+	hud.build_previews()
 	var runtime:=MeadowXR.Adapter.runtime()
 	if runtime:
 		xr=MeadowXR.new()
@@ -229,6 +231,7 @@ func travel_to(destination: String) -> bool:
 		scene_root.add_child(trial)
 		trial.build(fx)
 		pending.clear()
+		fx.sorcery.particles.restore({})
 		fx.sorcery.restore([],pending)
 		time_stopped=false
 		initial_state=_snapshot()
@@ -464,6 +467,8 @@ func cancel_cast() -> void:
 	menu_drag=false
 	if is_instance_valid(field):
 		fx.end_field(field)
+	else:
+		fx.sorcery.finish_field()
 	field=null
 	if cleave_mode:
 		time_stopped=time_before_cut
@@ -618,7 +623,7 @@ func start_cast() -> void:
 		wind_direction=-sight.basis.z
 		wind_goal=field_anchor
 	if slot in [Arts.EXPLOSION,Arts.SINGULARITY,Arts.TORNADO]:
-		field=fx.field(slot,_ground_point(field_anchor) if slot in [Arts.EXPLOSION,Arts.TORNADO] else field_anchor,Arts.tint(slot))
+		field=fx.field(slot,_ground_point(field_anchor) if slot in [Arts.EXPLOSION,Arts.TORNADO] else field_anchor)
 		if slot!=Arts.EXPLOSION:
 			sound.play(slot)
 
@@ -630,8 +635,8 @@ func release_cast() -> void:
 		Arts.FIRE,Arts.WIND:
 			var from:=player.cast_origin()
 			var delay:=clampf(from.distance_to(p)/34.,.065,.78)
-			fx.bolt(from,p,Arts.tint(slot),.14+.22*power,delay,slot)
-			pending.append({"at":p,"remaining":delay,"slot":slot,"power":power,"dir":(p-from).normalized()})
+			fx.sorcery.particles.launch(slot,from,from.direction_to(p))
+			pending.append({"at":p,"remaining":delay,"duration":delay,"source":from,"slot":slot,"power":power,"dir":(p-from).normalized()})
 		Arts.FROST,Arts.GROWTH:
 			_brush(p)
 		Arts.EXPLOSION:
@@ -644,11 +649,10 @@ func release_cast() -> void:
 				fx.sorcery.present(pending)
 			else:
 				_impact(slot,field_anchor,power,Vector3.ZERO)
-				fx.sorcery.impact(field_anchor,.7+.4*power,meteor_id,false)
+				fx.sorcery.impact(field_anchor,.7+.4*power,meteor_id)
 			meteor_plan.clear()
 		Arts.SINGULARITY:
 			ruins.blast(field_anchor+Vector3.UP*6.3,10.,7.+5.*power)
-			fx.burst(field_anchor+Vector3.UP*6.3,Arts.tint(slot),1.55)
 		Arts.TIME:
 			if charge<.32:
 				time_stopped=not time_stopped
@@ -660,7 +664,9 @@ func release_cast() -> void:
 	sound.play(slot)
 	player.avatar.strike=1.
 	if is_instance_valid(field):
-		fx.end_field(field)
+		fx.end_field(field,charge)
+	else:
+		fx.sorcery.finish_field()
 	field=null
 	held=false
 	charge=0
@@ -675,24 +681,21 @@ func _plan_stars(aim:Vector3) -> void:
 		meteor_id+=1
 		var floor_:=_ground_point(aim+across*float([0.,-2.95,3.05][i]))
 		var end:=floor_-Vector3.UP*.22
-		var source:=floor_+Vector3.UP*(maxf(aim.y-floor_.y,0.)+12.+i)-across*(4.8-i*1.3)
+		var source:=floor_+Vector3.UP*(maxf(aim.y-floor_.y,0.)+27.*fx.sorcery.Emission.FIELD_SCALE+i)
+		if i>0: source-=across*(4.8-i*1.3)
 		var ray:=player.trace(source,end,11)
 		var duration:=.60+.14*i
 		meteor_plan.append({"meteor_id":meteor_id,"slot":Arts.EXPLOSION,"source":source,"end":end,
-			"at":ray.get("position",floor_),"floor":floor_,"duration":duration,"remaining":duration+.22*i,"power":1. if i==0 else .83})
+			"at":ray.get("position",floor_),"floor":floor_,"duration":duration,"remaining":duration+.22*i,"secondary":i>0,"power":1. if i==0 else .83})
 
 func _star_hit(event:Dictionary,hit:Dictionary) -> void:
 	var point:Vector3=hit.get("position",event.floor)
 	var power:float=event.power
 	fx.sorcery.melt(_ground_point(point),3.6)
-	var timber:=false
-	if hit.has("collider") and hit.collider.has_meta("piece_index"):
-		var index:int=hit.collider.get_meta("piece_index")
-		timber=ruins.materials[index] in [ruins.wood,ruins.trim]
 	land.paint(point,1.9+power,Landscape.ASH,true)
 	ruins.blast(point,2.5+power*.88,7.+power*5.)
 	trial.strike(point,2.85,22.+power*10.)
-	fx.sorcery.impact(point,power,event.meteor_id,timber)
+	fx.sorcery.impact(point,power,event.meteor_id,event.get("secondary",false))
 	fx.pulse(_ground_point(point),Arts.tint(Arts.EXPLOSION),2.5+power,.51)
 	player.shake=maxf(player.shake,.42*power)
 
@@ -724,12 +727,6 @@ func _brush(p:Vector3) -> void:
 	if ice and fresh: ruins.blast(p,1.48,2.8,Vector3.UP)
 	if ice: trial.strike(p,2.3,2.,true)
 	land.paint(p,2.4,Landscape.FROST if ice else Landscape.BLOOM)
-	var from:=player.cast_origin()
-	fx.bolt(from,p,Arts.tint(slot),.085,.15,slot)
-	for i in 8:
-		var a:=fx.rng.randf()*TAU
-		var off:=Vector3(cos(a),0,sin(a))*fx.rng.randf_range(.1,2.0)
-		fx.spark(p+off,Vector3.UP*fx.rng.randf_range(.65,2.),Arts.tint(slot),.07,.46,1.)
 
 func _impact(art:int,p:Vector3,power:float,dir:Vector3) -> void:
 	if art in [Arts.FIRE,Arts.EXPLOSION]: fx.sorcery.melt(_ground_point(p),1.5+power*2.1)
@@ -744,8 +741,9 @@ func _impact(art:int,p:Vector3,power:float,dir:Vector3) -> void:
 			ruins.blast(p,4.8+5.2*power,7.4+6.5*power)
 			player.shake=.8
 	trial.strike(p,3.3+power*2.7,14.+power*18. if art!=Arts.EXPLOSION else 36.+power*30.)
-	fx.burst(p+Vector3.UP*.3,Arts.tint(art),1.+power)
-	fx.pulse(p,Arts.tint(art),2.+power*3.)
+	if art==Arts.FIRE:
+		var water:=place=="meadow" and land.height_at(p.x,p.z)<Landscape.WATER_Y and p.y<Landscape.WATER_Y+.4
+		fx.sorcery.particles.fire_burst(p,power,water)
 
 func finish_cleave() -> void:
 	if line_start.distance_to(line_end)<18:
@@ -781,7 +779,7 @@ func cut_rays(origin:Vector3,ray_a:Vector3,ray_b:Vector3) -> void:
 			pos=cut_hit.position
 			if absf(pos.y-Landscape.height_at(pos.x,pos.z))<.8:
 				land.paint(pos,.85,Landscape.ASH)
-		fx.spark(pos,Vector3.UP*1.7,Arts.tint(slot),.17,.50,3.)
+		fx.sorcery.particles.grain(fx.sorcery.particles.STAR,pos,Vector3.ZERO,.5,Vector2(.22,.06),Color(1,.85,.5))
 	if trial.active():
 		var boar:Vector3=trial.actor.position+Vector3.UP*.67
 		var delta := boar-origin
@@ -791,11 +789,9 @@ func cut_rays(origin:Vector3,ray_a:Vector3,ray_b:Vector3) -> void:
 			trial.strike(boar,1.5,66.)
 	var edge:Vector3=(ray_b-ray_a)*origin.distance_to(aim)
 	if edge.length_squared()>.001: fx.slash_trace(aim,edge,edge.length())
-	fx.burst(aim,Arts.tint(slot),1.65)
 	player.shake=1.
 	player.avatar.strike=1.
 	sound.play(slot)
-	hud.slash_flash=.38
 	var was_stopped:=time_before_cut
 	time_before_cut=false
 	cancel_cast()
@@ -805,7 +801,6 @@ func cut_rays(origin:Vector3,ray_a:Vector3,ray_b:Vector3) -> void:
 
 func _physics_process(dt:float) -> void:
 	status_time=maxf(0.,status_time-dt)
-	hud.slash_flash=maxf(0.,hud.slash_flash-dt)
 	hud.update_damage(dt)
 	if mode=="glass_lab" and not xr_active():
 		glass_time+=dt
@@ -829,9 +824,12 @@ func _physics_process(dt:float) -> void:
 	_update_atmosphere(dt)
 	if held:
 		charge+=dt
-		if slot in [Arts.EXPLOSION,Arts.TORNADO]:
-			var tip:Node3D=player.avatar.crystals[0 if player.third_person and not xr_active() else 1]
-			fx.sorcery.channel(tip.global_position,Arts.tint(slot),charge,0 if slot==Arts.EXPLOSION else 2)
+		if slot!=Arts.TIME:
+			var target:=player.target()
+			if slot==Arts.EXPLOSION: target=field.position
+			elif slot==Arts.SINGULARITY: target=field.position+Vector3.UP*6.3
+			elif slot==Arts.TORNADO: target=field.position+Vector3.UP*2.4
+			fx.sorcery.channel(player.cast_origin(),target,charge,slot,dt)
 		tick-=dt
 		if slot==Arts.TIME and charge>=.32:
 			_set_pause(true)
@@ -847,6 +845,7 @@ func _physics_process(dt:float) -> void:
 			hud.queue_redraw()
 			return
 		if slot==Arts.EXPLOSION:
+			fx.sorcery.particles.blast_charge(field.position,minf(1.,charge/1.65),dt)
 			fx.sorcery.charge(field,charge,meteor_plan[0].at,meteor_plan[0].source)
 			if charge>=1.65: release_cast()
 		elif slot in [Arts.SINGULARITY,Arts.TORNADO]:
@@ -860,6 +859,9 @@ func _physics_process(dt:float) -> void:
 				field.position=_ground_point(field_anchor)
 				if tick<=0: wind_burning=_wind_on_fire(field.position)
 				fx.sorcery.wind(field,charge,wind_burning)
+			else:
+				fx.sorcery.Forms.hole_step(field.get_node("Accretion"),charge,fx.sorcery.Emission.FIELD_SCALE)
+			fx.sorcery.particles.draw_field(slot,field.position+Vector3.UP*(6.3 if slot==Arts.SINGULARITY else 0.),charge,fx.sorcery.heat,dt)
 			var center:Vector3=field.position+Vector3.UP*(6.3 if slot==Arts.SINGULARITY else 3.5)
 			var radius:=lerpf(4.9,10.6,smoothstep(0,.85,charge)) if slot==Arts.TORNADO else 10.6
 			ruins.vortex(center,radius,dt,slot==Arts.TORNADO)
@@ -876,9 +878,19 @@ func _physics_process(dt:float) -> void:
 			e.remaining-=dt
 			if e.has("meteor_id"):
 				if _advance_star(e,previous): pending.remove_at(i)
-			elif e.remaining<=0:
-				_impact(e.slot,e.at,e.power,e.dir)
-				pending.remove_at(i)
+			else:
+				var duration:float=e.get("duration",.5)
+				var age:=clampf(duration-float(e.remaining),0.,duration)
+				var from:Vector3=e.get("source",e.at-e.dir*34.*duration)
+				var at:=from.lerp(e.at,age/duration)
+				if e.slot==Arts.FIRE:
+					at.y+=1.6*age*(duration-age)
+					fx.sorcery.particles.fire_trail(at,(Vector3(e.at)-from)/duration,e.power,age,dt)
+				elif e.slot==Arts.WIND:
+					fx.sorcery.particles.gust(_ground_point(at),e.dir,e.power,age,dt)
+				if e.remaining<=0:
+					_impact(e.slot,e.at,e.power,e.dir)
+					pending.remove_at(i)
 		fire_tick+=dt
 		if fire_tick>=.20:
 			for p: Vector3 in land.tick_fire(fire_tick):
@@ -903,7 +915,7 @@ func _physics_process(dt:float) -> void:
 	hud.queue_redraw()
 
 func _snapshot() -> Dictionary:
-	return {"sprouts":fx.sorcery.sprouts.duplicate(true),"impacts":fx.sorcery.impacts.duplicate(true),"trial":trial.capture(),"structure":ruins.capture(),"pixels":land.image.get_data(),"fires":land.fires.duplicate(),"pending":pending.duplicate(true)}
+	return {"particles":fx.sorcery.particles.capture(),"sprouts":fx.sorcery.sprouts.duplicate(true),"impacts":fx.sorcery.impacts.duplicate(true),"trial":trial.capture(),"structure":ruins.capture(),"pixels":land.image.get_data(),"fires":land.fires.duplicate(),"pending":pending.duplicate(true)}
 
 func _restore(frame:Dictionary) -> void:
 	trial.restore(frame.trial)
@@ -911,6 +923,7 @@ func _restore(frame:Dictionary) -> void:
 	land.restore_snapshot(frame.pixels,frame.fires)
 	fx.show_fire(land,player.global_position)
 	pending.assign(frame.pending.duplicate(true))
+	fx.sorcery.particles.restore(frame.get("particles",{}))
 	fx.sorcery.restore(frame.get("impacts",[]),pending,frame.get("sprouts",{}))
 
 func _notification(what:int) -> void:
@@ -929,17 +942,36 @@ func _update_atmosphere(dt:float) -> void:
 	if show_clock and not is_instance_valid(time_glyph):
 		time_glyph=preload("res://scripts/gameplay/spell_form.gd").new()
 		fx.add_child(time_glyph)
-		time_glyph.build(Arts.TIME,fx.sorcery)
-		time_glyph.scale=Vector3.ONE*8.2
-		time_glyph.position=player.position-player.transform.basis.z*8.+Vector3.UP*6.8
-		time_glyph.rotation.x=.25
+		time_glyph.build(Arts.TIME)
+		time_glyph.scale=Vector3.ONE*144.
+		time_glyph.position=player.position+Vector3.UP*48.
+		time_glyph.marker.rotation=Vector3.ZERO
+		time_motes=fx.sorcery.Forms.time_motes(time_glyph,player.position,_ground_point)
+		time_hands=.9
 	elif not show_clock and is_instance_valid(time_glyph):
 		time_glyph.queue_free()
 		time_glyph=null
 	if is_instance_valid(time_glyph):
-		time_glyph.animate(time_glyph.age+dt)
-	if is_equal_approx(spell_shadow,goal): return
+		time_glyph.age+=dt
+		var backwards:=held and slot==Arts.TIME and charge>=.32
+		if backwards and history.size()>1: time_hands-=dt*4.6
+		fx.sorcery.Forms.clock_step(time_glyph.marker,time_glyph.age,backwards)
+		time_glyph.marker.set_instance_shader_parameter("uHands",time_hands)
+		time_glyph.marker.set_instance_shader_parameter("uSpin",(.9-time_hands)*.087)
+		time_motes.material_override.set_shader_parameter("uReal",time_glyph.age)
+		time_motes.material_override.set_shader_parameter("uOn",minf(1.,time_glyph.age*9.))
+	if is_equal_approx(spell_shadow,goal) and goal==0.: return
 	spell_shadow=move_toward(spell_shadow,goal,dt*1.8)
 	sun.light_energy=(1.12 if place=="arena" else .72)*(1.-.5*spell_shadow)
-	environment.fog_light_color=Color("#b7d5e1").lerp(Color("#797ba1"),spell_shadow)
+	var tint:=Vector3(.49,.43,.69)
+	var haze:=Color("#797ba1")
+	match slot:
+		Arts.EXPLOSION:
+			tint=Vector3(.76,.32,.18)
+			haze=Color("#ac735b")
+		Arts.TORNADO:
+			tint=Vector3(.37,.45,.54)
+			haze=Color("#717c89")
+	sky_material.set_shader_parameter("spell_filter",tint)
+	environment.fog_light_color=Color("#b7d5e1").lerp(haze,spell_shadow)
 	sky_material.set_shader_parameter("eclipse",spell_shadow)

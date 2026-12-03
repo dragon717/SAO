@@ -53,7 +53,9 @@ func run() -> void:
 	key(KEY_5)
 	button(true)
 	await frames(25)
-	check(game.field.has_node("Rings") and game.fx.sorcery.focus_light.visible,"Casting draws seals and illuminates nearby geometry")
+	var rings:=game.field.get_node("Rings") as Node3D
+	check(rings.get_child_count()==6 and game.fx.sorcery.focus_light.visible,"Six original seals gather above the illuminated target")
+	check(rings.get_child(0).get_instance_shader_parameter("written")>0 and not rings.get_child(5).visible,"The lowest seal is written before the highest one")
 	button(false)
 	await frames(3)
 	check(game.pending.is_empty() and not game.ruins.loose.is_empty() and game.fx.sorcery.impacts.size()==1,"Early release remains a single local blast")
@@ -76,11 +78,15 @@ func run() -> void:
 	var shot_ids:Array=game.pending.map(func(s):return s.meteor_id)
 	var remaining:float=game.pending[0].remaining
 	var flash_age:float=game.fx.sorcery.impacts[0].age
+	var cloud=game.fx.sorcery.blast_models.values()[0]
+	check(cloud.get_node("Billows").multimesh.instance_count==84,"The primary blast contains its cap, stem and ground skirt")
+	var pool=game.fx.sorcery.particles
+	var frozen:=pool.positions.duplicate() as PackedVector3Array
 	key(KEY_8)
 	button(true)
 	button(false)
 	await frames(25)
-	check(is_equal_approx(game.pending[0].remaining,remaining) and is_equal_approx(game.fx.sorcery.impacts[0].age,flash_age),"Time stop freezes both the flights and the impact envelope")
+	check(is_equal_approx(game.pending[0].remaining,remaining) and is_equal_approx(game.fx.sorcery.impacts[0].age,flash_age) and pool.positions==frozen,"Time stop freezes the flights, expanding cloud and individual particles")
 	button(true)
 	button(false)
 	var centers:Dictionary={}
@@ -113,7 +119,10 @@ func run() -> void:
 	await frames(45)
 	check(game.fx.sorcery.heat>.7 and game.fx.sorcery.focus_light.light_color.r>.8,"Tornado entrains an actual fire cell and warms its light")
 	check(game.field_anchor.distance_to(locked_anchor)<.08 and not game.ruins.loose.is_empty(),"Wind holds its ground target while the roof it tore away moves")
-	check(game.fx.sorcery.sprites.visible_instance_count>0 and game.fx.sorcery.sprites.visible_instance_count<=320,"Wind grit and embers share a bounded MultiMesh")
+	check(game.field.get_node("Circle2").visible,"Three seals appear while the wind gathers")
+	await frames(47)
+	var dust=game.fx.sorcery.particles
+	check(dust.batches[0].visible_instance_count>0 and dust.batches[1].visible_instance_count>0 and dust.grains.size()<=dust.LIMIT,"The burning vortex carries both opaque debris and luminous particles")
 	aim(Vector3(5,0,4))
 	await frames(36)
 	check(game.field_anchor.distance_to(locked_anchor)>3.,"Moving the aim steers the active wind column")
@@ -144,6 +153,13 @@ func run() -> void:
 	button(false)
 	var actual=game.fx.sorcery.sprout_models.values()[0]
 	check(actual.get_script()==ice.get_script() and actual.accents[0].material_override==ice.accents[0].material_override,"Ice on the ground and ice in the menu use the same model and material")
+	var saved:Dictionary=pool.capture()
+	var samples:PackedVector3Array=saved.positions.duplicate()
+	pool.step(.16)
+	pool.restore(saved)
+	check(pool.positions==samples and pool.grains.size()==samples.size() and pool.velocities.size()==samples.size(),"Restoring a particle snapshot reproduces every live position with its velocity")
+	game.cancel_cast()
+	check(not game.fx.sorcery.stream.visible and not game.fx.sorcery.hand_light.visible,"Canceling a poured spell removes its beam and hand light")
 	print("%d sorcery checks, %d failed"%[checks,failures])
 	game.queue_free()
 	await process_frame

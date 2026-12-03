@@ -16,10 +16,10 @@ var missing_time:=0.
 func setup(owner) -> void:
 	rig=owner
 	socket_hint=Sprite3D.new()
-	socket_hint.texture=rig.game.hud.previews.get_texture()
+	socket_hint.texture=rig.game.hud.MEDALLIONS
 	socket_hint.hframes=3
 	socket_hint.vframes=3
-	socket_hint.pixel_size=.00062
+	socket_hint.pixel_size=.00031
 	socket_hint.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	socket_hint.visible=false
 	rig.add_child(socket_hint)
@@ -67,7 +67,7 @@ func press(role:XRController3D,id:String,point:Vector3,grab:=true) -> bool:
 		icon.hframes=3
 		icon.vframes=3
 		icon.frame=id.substr(5).to_int()
-		icon.pixel_size=.00075
+		icon.pixel_size=.000375
 		icon.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 		ghost=icon
 	else:

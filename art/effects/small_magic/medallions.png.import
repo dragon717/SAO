@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://iu1xqqic5hs8"
-path="res://.godot/imported/sorcery-seals.png-0e268f2830ae7ae732361dfbd6bef28d.ctex"
+uid="uid://pkfug8tgrcak"
+path="res://.godot/imported/medallions.png-6c13680fbcf85b512cde662974d4af2d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/effects/sorcery-seals.png"
-dest_files=["res://.godot/imported/sorcery-seals.png-0e268f2830ae7ae732361dfbd6bef28d.ctex"]
+source_file="res://art/effects/small_magic/medallions.png"
+dest_files=["res://.godot/imported/medallions.png-6c13680fbcf85b512cde662974d4af2d.ctex"]
 
 [params]
 

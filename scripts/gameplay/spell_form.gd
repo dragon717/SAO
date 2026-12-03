@@ -1,5 +1,6 @@
 extends Node3D
 
+const Forms=preload("res://scripts/gameplay/small_magic_forms.gd")
 const Arts=preload("res://scripts/gameplay/arts.gd")
 const Art=preload("res://scripts/world/art.gd")
 const SURFACE=preload("res://shaders/living_spell.gdshader")
@@ -21,7 +22,7 @@ static func _resources() -> void:
 	globe.radial_segments=22
 	globe.rings=10
 	crystal=Art.gem_mesh(6)
-	for i in 6:
+	for i in 5:
 		var m:=ShaderMaterial.new()
 		m.shader=SURFACE
 		m.set_shader_parameter("element",i)
@@ -61,7 +62,7 @@ func part(mesh:Mesh,mat:Material,pos:Vector3,dimensions:Vector3) -> MeshInstance
 	piece.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return piece
 
-func build(id:int,sorcery) -> void:
+func build(id:int) -> void:
 	_resources()
 	kind=id
 	match kind:
@@ -78,7 +79,7 @@ func build(id:int,sorcery) -> void:
 				var shard:=part(crystal,materials[2],p,Vector3.ONE)
 				shard.rotation=Vector3(.28*sin(a),a,.32*cos(a)) if i else Vector3.ZERO
 				accents.append(shard)
-		Arts.WIND,Arts.TORNADO:
+		Arts.WIND:
 			var funnel:=CylinderMesh.new()
 			funnel.height=1.40
 			funnel.top_radius=.54
@@ -98,27 +99,31 @@ func build(id:int,sorcery) -> void:
 				leaf.rotation.y=i*TAU/7.
 				accents.append(leaf)
 		Arts.EXPLOSION:
-			core=sorcery.meteor(self,.39)
-			core.scale=Vector3.ONE*.38
-			marker=sorcery.seal(self,.54,0)
-			marker.rotation.x=1.05
+			core=Node3D.new()
+			add_child(core)
+			core.position.y=-.68
+			for i in Forms.Emission.HEIGHTS.size():
+				var seal:=Forms.seal(core,Forms.Emission.RADII[i]*.051,Arts.EXPLOSION)
+				seal.position.y=Forms.Emission.HEIGHTS[i]*.051
+				seal.set_instance_shader_parameter("sides",float(Forms.Emission.SIDES[i]))
+				accents.append(seal)
+		Arts.TORNADO:
+			core=Node3D.new()
+			add_child(core)
+			Forms.tornado(core)
+			core.position.y=-.66
+			core.scale=Vector3.ONE*.08
+			core.get_node("Cloud").scale=Vector3.ONE*.15
 		Arts.SINGULARITY:
-			core=part(globe,Art.material(Color("#100b1c")),Vector3.ZERO,Vector3.ONE*.78)
-			marker=sorcery.seal(self,.68,3)
-			marker.rotation.x=.56
-			orbit=sorcery.seal(self,.56,3)
-			orbit.rotation.x=-.8
+			core=Forms.black_hole(self,0.)
+			core.rotation.x=.22
 		Arts.TIME:
-			marker=sorcery.seal(self,.67,1)
+			marker=Forms.clock_face(self,.69)
 			marker.rotation.x=PI*.46
-			orbit=sorcery.seal(self,.45,0)
-			orbit.rotation.x=PI*.46
-			orbit.position.z=.02
 		Arts.CLEAVE:
-			for i in 3:
-				var slash:=part(crystal,materials[5],Vector3((i-1)*.17,0,0),Vector3(.05,.65,.035))
-				slash.rotation.z=-.64
-				accents.append(slash)
+			marker=Forms.blade(self)
+			marker.rotation.z=.64
+			marker.scale=Vector3(1.55,.3,1.)
 	animate(0.)
 
 func animate(t:float) -> void:
@@ -138,10 +143,10 @@ func animate(t:float) -> void:
 				var height:=(.68 if i==0 else .38+.1*sin(i))*growth
 				accents[i].position.y=height*.72-.44
 				accents[i].scale=Vector3(.15*sqrt(growth),height,.13*sqrt(growth))
-		Arts.WIND,Arts.TORNADO:
+		Arts.WIND:
 			var phase:=fposmod(t/4.2,1.)
-			var sphere:=smoothstep(.43,.65,phase)*(1.-smoothstep(.78,1.,phase)) if kind==Arts.WIND else .0
-			var breeze:=smoothstep(.18,.34,phase)*(1.-smoothstep(.43,.62,phase)) if kind==Arts.WIND else .13
+			var sphere:=smoothstep(.43,.65,phase)*(1.-smoothstep(.78,1.,phase))
+			var breeze:=smoothstep(.18,.34,phase)*(1.-smoothstep(.43,.62,phase))
 			core.scale=Vector3(1.+breeze*.2,maxf(.035,1.-breeze*.78-sphere*.97),1.)
 			core.material_override.set_shader_parameter("phase",t)
 			orbit.visible=sphere>.02
@@ -159,19 +164,19 @@ func animate(t:float) -> void:
 				accents[i].scale=Vector3(.76,.64,.82)
 				accents[i].position=Vector3(sin(a)*.06,-.29,cos(a)*.06)
 		Arts.EXPLOSION:
-			var u:=fposmod(t*.6,1.)
-			core.position=Vector3(.26-u*.54,.13-u*u*.47,.1)
-			core.rotation.z=-.37
-			marker.position.y=-.39
-			marker.rotation.y=t*.6
-		Arts.SINGULARITY:
-			marker.rotation.y=t*.82
-			orbit.rotation.y=-t
-		Arts.TIME:
-			marker.rotation.z=sin(t*.68)*1.2
-			orbit.rotation.z=-sin(t*.68)*1.8
-		Arts.CLEAVE:
+			var charge:=minf(1.,fposmod(t,3.1)/2.8)
 			for i in accents.size():
-				var u:=fposmod(t*.86+i*.11,1.)
-				accents[i].scale=Vector3(.052,.12+.57*sin(PI*u),.032)
-				accents[i].position.y=u*.26-.13
+				var written:=clampf((charge*6.7-i)/1.4,0,1)
+				accents[i].visible=written>.001
+				accents[i].set_instance_shader_parameter("written",written)
+				accents[i].set_instance_shader_parameter("turn",t*(.4+.1*i)*(-1. if i%2 else 1.))
+		Arts.TORNADO:
+			Forms.tornado_step(core,fposmod(t,5.),0.)
+		Arts.SINGULARITY:
+			Forms.hole_step(core,t+.55,.049)
+		Arts.TIME:
+			Forms.clock_step(marker,t,true)
+		Arts.CLEAVE:
+			marker.set_instance_shader_parameter("uT",t)
+			marker.set_instance_shader_parameter("uSurge",fposmod(t,1.))
+			marker.set_instance_shader_parameter("uFlare",fposmod(t,1.))

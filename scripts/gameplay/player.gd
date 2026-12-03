@@ -75,8 +75,9 @@ func trace(from: Vector3,to: Vector3,mask:=3) -> Dictionary:
 
 func cast_origin() -> Vector3:
 	if xr:
+		if xr.weapon.visible: return avatar.crystals[1].global_position
 		return xr.aim_ray().translated_local(Vector3(.12,-.12,-.22)).origin
-	return eye.global_position-transform.basis.z*.63+transform.basis.x*.28
+	return avatar.crystals[0 if third_person else 1].global_position
 
 func target() -> Vector3:
 	var start: Vector3

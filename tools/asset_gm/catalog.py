@@ -17,17 +17,17 @@ HERO = "art/characters/field_swordsman.glb"
 NAMES = {
     "field_swordsman": "原野剑士", "face_shadow": "脸部阴影贴图", "humanoid_map": "人形骨骼映射",
     "windward-scenery": "风见原野 · 静态布景", "meadow-surfaces": "原野地表与石材",
-    "meadow-layout": "原野建筑布局", "sorcery-seals": "法术阵纹图集", "aincrad-title": "艾恩葛朗特标题画",
+    "meadow-layout": "原野建筑布局", "aincrad-title": "艾恩葛朗特标题画",
     "menu-marks": "浮空菜单图标", "system-emblems": "系统徽记", "field": "应用图标 · 原野",
     "blade": "应用图标 · 剑", "ring": "应用图标 · 环", "NotoSansCJKsc-Regular": "思源黑体 · 简体中文",
 }
 SHADERS = {
     "arena_stone": "竞技场石材", "building": "建筑表面", "canopy": "树冠", "cloud_sea": "云海",
-    "comet_tail": "陨星尾迹", "contact_shadow": "接触阴影", "face": "角色面部", "flame": "火焰",
+    "contact_shadow": "接触阴影", "face": "角色面部", "flame": "火焰",
     "grass": "草叶", "liquid_canvas": "屏幕玻璃", "liquid_field": "玻璃共用函数",
     "liquid_passthrough": "透视玻璃", "liquid_spatial": "空间玻璃", "living_spell": "动态法术",
-    "meadow": "原野地面", "meteor_rock": "陨石", "plate": "金属护甲", "sky": "天空",
-    "sorcery_dust": "法术扬尘", "sorcery_seal": "法阵", "spatial_ui_ink": "空间菜单文字",
+    "meadow": "原野地面", "plate": "金属护甲", "sky": "天空",
+    "sorcery_dust": "陨星尾尘", "spatial_ui_ink": "空间菜单文字",
     "vision_sky_depth": "头显天空深度", "vortex": "旋风", "water": "水面",
 }
 CLIPS = {"Idle": "待机", "Walk": "行走", "Invoke": "咏唱", "Sword": "挥剑"}
@@ -151,6 +151,12 @@ def discover():
                 extra.update(source="tools/art/bake_meadow.gd", reference="docs/风见原野实机.png")
             elif file.suffix.lower() in {".otf", ".ttf"} and (file.parent / "OFL.txt").exists():
                 extra.update(source=file.stem, license="SIL Open Font License 1.1 · art/fonts/OFL.txt")
+            if key.startswith(("art/effects/small_magic/", "shaders/small_magic/")) or key == "shaders/flame.gdshader":
+                group = "shader" if folder == "shaders" else "ui" if file.stem == "medallions" else "art"
+                extra.update(source="Small Magic v2.2.1 · Patch",
+                             license="Patch MIT · art/effects/small_magic/LICENSE.txt")
+                if file.stem in {"runes", "medallions", "staff"}:
+                    extra["name"] = {"runes": "原版符文", "medallions": "九法术徽章", "staff": "元素杖"}[file.stem]
             add_file(file, key, group, "实机参考" if folder == "docs" else "项目资源", **extra)
     audio_path = "scripts/gameplay/audio.gd"
     arts_path = "scripts/gameplay/arts.gd"
@@ -176,6 +182,6 @@ def discover():
                      path=".asset-gm/candidates/" + meta.parent.name + "/" + file.name,
                      source=data["source"], license=data["license"], target=data["target"], name=file.stem)
     featured = ["art/ui/aincrad-title.png", HERO, "equipment/sword", "art/ui/menu-marks.png", "docs/浮空菜单实机.png",
-                "art/effects/sorcery-seals.png", "art/world/meadow-surfaces.png"]
+                "art/effects/small_magic/runes.png", "art/world/meadow-surfaces.png"]
     return dict(sorted(rows.items(), key=lambda item: (
         featured.index(item[0]) if item[0] in featured else len(featured), item[1]["group"], item[0])))

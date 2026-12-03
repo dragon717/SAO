@@ -5,7 +5,7 @@ const CELL:=128
 var models:Array[Node3D]=[]
 var elapsed:=0.
 
-func build(sorcery) -> void:
+func build() -> void:
 	size=Vector2i.ONE*CELL*3
 	transparent_bg=true
 	world_3d=World3D.new()
@@ -29,7 +29,7 @@ func build(sorcery) -> void:
 	for i in 9:
 		var model:=Form.new()
 		add_child(model)
-		model.build(i,sorcery)
+		model.build(i)
 		model.position=Vector3((i%3-1)*1.8,(1-i/3)*1.8,0.)
 		model.rotation.x=.14
 		models.append(model)
