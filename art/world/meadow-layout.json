@@ -1,0 +1,6 @@
+{
+  "cottage": {"name": "河畔木屋", "kind": "house", "position": [-6.6, 0, -4.4]},
+  "farm": {"name": "农舍", "kind": "house", "position": [-12, 0, -19]},
+  "arcade": {"name": "石拱廊", "kind": "stone", "position": [1.1, 0, -11]},
+  "tower": {"name": "瞭望塔", "kind": "stone", "position": [8, 0, -15]}
+}

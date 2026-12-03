@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101e2b"><title>素材库 · 刀剑神域</title>
+<link rel="icon" href="/api/media?id=art%2Fvisionos%2Fblade.svg"><link rel="stylesheet" href="/style.css"></head><body>
+<header class="mast"><div class="brand"><img src="/api/media?id=art%2Fvisionos%2Fblade.svg" alt=""><strong>刀剑神域</strong><i></i><span>资产 GM</span></div>
+<nav><button id="workNav" class="active">素材库</button><button id="wallNav">素材墙</button><a href="/scene.html">场景编辑</a><button id="historyNav">协作历史</button></nav><button id="settingsButton" type="button" aria-label="网页设置" title="网页设置"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-.5 2-2 .9-1.9-.6-2 3.5 1.5 1.4-.1 2.4-1.4 1.3 2 3.5 2-.5 2 .9.4 2h4l.5-2 2-.9 1.9.5 2-3.5-1.5-1.3v-2.4l1.5-1.4-2-3.5-2 .6-2-.9-.4-2z"/><circle cx="12" cy="11.5" r="3"/></svg><span>设置</span></button><span class="online"><i></i>风见原野 · 本地工作区</span></header>
+<div class="tools"><div id="filters" class="filters" aria-label="资产分类"></div><div class="topActions"><button class="iconBtn" id="refresh" aria-label="刷新索引" title="重新扫描项目资产"><i data-icon="refresh"></i></button><button class="button gold mini" id="import"><i data-icon="plus"></i> 导入候选稿</button></div></div>
+<main><h1 id="pageTitle" class="sr">素材库</h1><section id="work" class="workspace">
+<aside class="library"><div class="panelbar"><h2>素材目录</h2><small id="listCount"></small></div>
+<label class="search"><i data-icon="search"></i><input id="query" type="search" placeholder="搜索素材" aria-label="搜索资产"></label><div id="list" class="assetlist"></div><div id="pages" class="pages"></div></aside>
+<section class="preview"><div id="stage" class="stage"><div id="surface"></div>
+<div class="stageTools"><span class="viewName" id="viewName">预览</span><button id="resetView" class="overlayBtn" hidden>重置视角</button><button id="spin" class="overlayBtn" aria-pressed="false" hidden>自动转</button></div>
+<button class="overlayBtn expand" id="full" aria-label="放大预览" title="放大预览"><i data-icon="expand"></i></button>
+<div class="stageFoot"><strong id="stageTitle"></strong><small id="stageTag"></small></div></div>
+<div id="transport" hidden><button id="play" class="play" aria-label="播放"></button><input id="time" type="range" min="0" step="0.001" value="0" aria-label="预览时间轴"><output id="clock"></output></div></section>
+<aside class="inspector"><section class="identity"><div class="eyebrow" id="assetType"></div><h2 id="assetName"></h2><div class="meta" id="meta"></div></section>
+<section id="assetCard" class="panel"></section>
+<section class="panel"><div class="panelbar"><h2>给这件素材的反馈</h2><i data-icon="note"></i></div><form id="noteForm" class="inner"><label class="sr" for="note">修改意见</label><textarea id="note" maxlength="5000" placeholder="写下修改意见…" required></textarea><details id="repro"><summary>问题卡 · 复现条件</summary>
+<label>构建版本<input id="build" maxlength="160"></label>
+<label>场景 / 机位<input id="scene" maxlength="300" placeholder="如：白天，面向原野石拱廊"></label>
+<label>设备<select id="device"><option>桌面</option><option>PICO</option><option>Vision Pro</option><option>Quest</option></select></label>
+<label>操作步骤<textarea id="steps" maxlength="2000" placeholder="打开菜单 → 装剑 → 收回"></textarea></label>
+<label>观察时刻<input id="moment" maxlength="200" placeholder="如：展开后 0.3 秒"></label>
+<label>预期结果<textarea id="expected" maxlength="2000"></textarea></label>
+<label>实机截图<input type="file" id="evidence" accept="image/png,image/jpeg,image/webp"></label>
+</details><div class="anchor" id="anchor"></div><div class="feedbackActions"><label id="snapLabel"><input type="checkbox" id="attachSnap" checked> 附截图</label><button class="button gold mini" type="submit">记录反馈</button></div></form></section>
+<section class="panel trail"><div class="panelbar"><h2>资产历史</h2><small id="trailCount"></small></div><div id="trail"></div></section>
+<details class="technical"><summary>技术信息</summary><code id="assetPath"></code></details></aside></section>
+<section id="wall" hidden><div class="wallbar"><h2>素材墙</h2><label class="search"><i data-icon="search"></i><input id="wallQuery" type="search" placeholder="搜索素材墙" aria-label="搜索素材墙"></label><button id="batchPass" class="button mini" disabled>批量通过</button><button id="batchRedo" class="button mini" disabled>退修</button><small id="wallCount"></small></div><div id="wallGrid"></div><div id="wallPages" class="pages"></div></section>
+<section id="allHistory" hidden></section></main>
+<dialog id="modal"><form id="modalForm"><div class="panelbar"><h2 id="modalTitle"></h2><button id="closeModal" class="iconBtn" type="button" aria-label="关闭">×</button></div><div class="inner" id="modalBody"></div><div class="dialogFoot"><button class="button gold" id="modalSubmit">保存</button></div></form></dialog><div id="toast" role="status" hidden></div>
+<script type="module" src="/app.js"></script></body></html>

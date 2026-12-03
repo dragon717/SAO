@@ -53,13 +53,18 @@ func build(place := "meadow") -> void:
 		_crystal_marker(Vector3(3.2,0,5.8))
 		_map_supports()
 		return
-	_cottage(Vector3(-6.6,0,-4.4),"cottage",.11)
-	_cottage(Vector3(-12,0,-19),"farm",-.32)
-	_arcade(Vector3(1.1,0,-11))
-	_watchtower(Vector3(8,0,-15))
+	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/world/meadow-layout.json"))
+	_cottage(_position_from(layout, "cottage"),"cottage",.11)
+	_cottage(_position_from(layout, "farm"),"farm",-.32)
+	_arcade(_position_from(layout, "arcade"))
+	_watchtower(_position_from(layout, "tower"))
 	_bridge()
 	_crystal_marker(Vector3(3.4,0,3.4))
 	_map_supports()
+
+func _position_from(layout: Dictionary, key: String) -> Vector3:
+	var xyz: Array = layout[key]["position"]
+	return Vector3(xyz[0], xyz[1], xyz[2])
 
 func _arena_arcades() -> void:
 	for gate in 6:
