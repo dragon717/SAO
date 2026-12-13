@@ -20,6 +20,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse, unquote
 
+import studio
+import packs
+from reels import ROOM, valid_source
 from catalog import ROOT, DATA, CANDIDATES, MUSIC, discover, godot_binary, source_path, revision, current_revision
 
 HERE = Path(__file__).resolve().parent
@@ -264,14 +267,14 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-store')
         for k,v in extra: self.send_header(k,v)
         self.end_headers()
-        self.wfile.write(body)
+        if self.command!='HEAD':self.wfile.write(body)
 
     def answer(self, data, code=200):
         self.send_data(json.dumps(data, ensure_ascii=False, allow_nan=False).encode('utf-8'), code=code)
 
     def media(self, file):
         size = file.stat().st_size
-        mime = {'.js':'text/javascript', '.glb':'model/gltf-binary', '.wav':'audio/wav', '.ogg':'audio/ogg', '.gdshader':'text/plain; charset=utf-8', '.tres':'text/plain; charset=utf-8', '.tscn':'text/plain; charset=utf-8', '.gdshaderinc':'text/plain; charset=utf-8'}.get(file.suffix.lower()) or mimetypes.guess_type(str(file))[0] or 'application/octet-stream'
+        mime = {'.js':'text/javascript; charset=utf-8', '.gd':'text/plain; charset=utf-8', '.html':'text/html; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.md':'text/plain; charset=utf-8', '.glb':'model/gltf-binary', '.wav':'audio/wav', '.ogg':'audio/ogg', '.gdshader':'text/plain; charset=utf-8', '.tres':'text/plain; charset=utf-8', '.tscn':'text/plain; charset=utf-8', '.gdshaderinc':'text/plain; charset=utf-8'}.get(file.suffix.lower()) or mimetypes.guess_type(str(file))[0] or 'application/octet-stream'
         first, last = 0, size-1
         request_range = self.headers.get('Range')
         if request_range:
@@ -289,8 +292,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(last-first+1))
         self.send_header('Accept-Ranges','bytes')
         self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'")
+        if file.suffix.lower() in ('.html','.js','.css'): self.send_header('Cache-Control','no-cache')
         if request_range: self.send_header('Content-Range', 'bytes %d-%d/%d'%(first,last,size))
         self.end_headers()
+        if self.command=='HEAD':return
         with file.open('rb') as f:
             f.seek(first)
             remaining = last-first+1
@@ -311,7 +316,26 @@ class Handler(BaseHTTPRequestHandler):
         q = parse_qs(url.query)
         key = q.get('id', [''])[0]
         if not post:
-            if url.path == '/api/identity': return self.answer({'project':'sao-asset-gm','root':str(ROOT),'build':build_label()})
+            if url.path == '/api/identity': return self.answer({'project':'sao-asset-gm','root':str(ROOT),'build':build_label(),'screening':True})
+            if url.path == '/api/studio/info': return self.answer(studio.info(key))
+            if url.path == '/api/studio/job': return self.answer(studio.job(key))
+            if url.path == '/api/studio/take':
+                studio.receipt(key)
+                return self.media(studio.token_dir(key)/'take.mp4')
+            if url.path == '/screening':
+                return self.send_data(b'',code=302,extra=[('Location','/screening/')])
+            if url.path.startswith('/screening/'):
+                rel=unquote(url.path[len('/screening/'):]) or 'index.html'
+                file=valid_source(ROOM,rel)
+                if not file or file.suffix.lower() not in ('.js','.css','.html','.jpg','.png','.webp','.mp4','.webm','.txt','.csv','.md'):raise KeyError('file')
+                return self.media(file)
+            if unquote(url.path).startswith('/参考/'):
+                relative=unquote(url.path)[1:]
+                if not any(a['path']==relative and a['role']=='参考原片' for a in ASSETS.values()):raise KeyError('file')
+                file=valid_source(ROOT/'参考',relative[3:])
+                if not file:raise KeyError('file')
+                return self.media(file)
+            if url.path=='/README.md':return self.media(ROOT/'README.md')
             if url.path == '/api/scene': return self.answer(scene_layout())
             if url.path == '/api/catalog':
                 with WRITE: ASSETS = catalog()
@@ -334,6 +358,19 @@ class Handler(BaseHTTPRequestHandler):
             if WEB in file.resolve().parents and file.is_file(): return self.media(file)
             return self.answer({'error':'页面不存在'},404)
         length = int(self.headers.get('Content-Length', '0'))
+        if url.path in ('/api/packs/scan','/api/packs/import'):
+            if self.headers.get_content_type()!='application/octet-stream' or not 0<length<=64*1024*1024:
+                raise ValueError('素材包需在 64 MB 以内')
+            raw=self.rfile.read(length)
+            if len(raw)!=length:raise ValueError('上传不完整')
+            models,reader=packs.scan(raw)
+            if url.path.endswith('/scan'):
+                return self.answer(dict(reader=reader,files=[k for k,b in models]))
+            with WRITE:
+                new=packs.import_models(models,q.get('select',[]),words(q.get('source',[''])[0]),
+                                        words(q.get('license',[''])[0]),persist)
+                ASSETS=catalog()
+            return self.answer(dict(assets=new))
         if url.path == '/api/import':
             if self.headers.get_content_type()!='application/octet-stream' or not 0<length<=64*1024*1024:
                 raise ValueError('请选择 64 MB 以内的资产文件')
@@ -380,6 +417,9 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError('需要有效的 JSON 请求')
         body = json.loads(self.rfile.read(length).decode('utf-8'))
         if not isinstance(body, dict): raise ValueError('无效记录')
+        if url.path == '/api/studio/render':return self.answer(studio.render(body),202)
+        if url.path == '/api/studio/apply':return self.answer(studio.apply(body))
+        if url.path == '/api/studio/play':return self.answer(studio.launch(body.get('name')))
         if url.path == '/api/scene': return self.answer(save_scene(body))
         if url.path == '/api/decision': return self.answer(decide(body))
         if url.path not in ('/api/note','/api/review','/api/result'): return self.answer({'error':'操作不存在'},404)
@@ -396,8 +436,17 @@ class Handler(BaseHTTPRequestHandler):
             view=body.get('view')
             if view is not None:
                 if not isinstance(view,dict): raise ValueError('无效的预览视角')
-                view={'eye':coords(view.get('eye')), 'target':coords(view.get('target'))}
-            return self.answer(record(entry(a, 'note', text=words(body.get('text')), time=t,view=view,context=context,path=a['path']),supplied_snapshot(body)))
+                surface=view.get('surface', 'material')
+                if surface not in ('material','clay','wire'):raise ValueError('无效的模型检查模式')
+                view={'eye':coords(view.get('eye')), 'target':coords(view.get('target')), 'surface':surface}
+            shot=studio.annotate(body,ASSETS) if 'shot' in body else None
+            if shot:
+                t=shot['sourceTime'] if a['id'].startswith('reel/') else None
+                context['moment']='%s · F%d · %.3f 秒'%(shot['beat'],shot['frame'],shot['sourceTime'])
+                context['scene']=shot['title']+' · '+shot['role']+' · '+shot['version']
+            note=entry(a,'note',text=words(body.get('text')),time=t,view=view,context=context,path=a['path'])
+            if shot:note['shot']=shot
+            return self.answer(record(note,supplied_snapshot(body)))
         if url.path in ('/api/result','/api/review'):
             note = parent_note(body['note'], a)
             if url.path == '/api/review': return self.answer(ai_review(a,note))
@@ -415,6 +464,7 @@ class Handler(BaseHTTPRequestHandler):
             print(repr(err), flush=True)
             self.answer({'error':'无法读取或保存，请查看启动窗口'},500)
 
+    def do_HEAD(self): self.run(False)
     def do_GET(self): self.run(False)
     def do_POST(self): self.run(True)
 
@@ -426,7 +476,7 @@ def main():
     args = parser.parse_args()
     prepare()
     with ThreadingHTTPServer(('127.0.0.1',args.port), Handler) as http:
-        url = 'http://127.0.0.1:%d/' % args.port
+        url = 'http://127.0.0.1:%d/screening/' % args.port
         print('刀剑神域 · 风见原野 · 资产 GM  '+url, flush=True)
         if args.open: webbrowser.open(url)
         http.serve_forever()

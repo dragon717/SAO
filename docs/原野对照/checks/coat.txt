@@ -1,0 +1,17 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SAO world ready at 1809 ms; world setup 311 ms
+PASS Baked stable roots loaded
+PASS Contact raises the nearest band before remote bands
+PASS Damped lift settles
+PASS Dry fur takes sparse rime
+PASS Water gathers adjacent tips
+PASS Wet roots accrete larger faceted ice
+PASS Wind dislodges ice fragments
+PASS Rewind restores the same patch map and fragment count
+PASS Thaw consumes heat and leaves damp roots
+burning cells 74 / 616
+PASS Heat is local and tips char
+PASS Water does not regenerate a singed fibre
+PASS Bloom restores damaged coat
+12 coat checks, 0 failed

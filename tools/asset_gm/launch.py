@@ -22,6 +22,7 @@ def launch():
     except (OSError, URLError, ValueError):
         identity = {}
     if identity.get("project") == "sao-asset-gm" and identity.get("root") == str(ROOT):
+        url += "screening/" if identity.get("screening") else ""
         print("SAO 资产 GM 已启动  " + url, flush=True)
         if show:
             webbrowser.open(url)

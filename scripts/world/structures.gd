@@ -2,6 +2,8 @@ extends Node3D
 
 const Art = preload("res://scripts/world/art.gd")
 var bevel_meshes:Dictionary={}
+var foundations:Dictionary={}
+var batched:Dictionary={}
 var pieces: Array[RigidBody3D] = []
 var homes: Array[Transform3D] = []
 var dimensions: Array[Vector3] = []
@@ -41,53 +43,42 @@ func build(place := "meadow") -> void:
 	trim = _surface(Color("#9a704e"),1)
 	plaster = _surface(Color("#e0caa5"),0)
 	tile = _surface(Color("#ac5145"),2)
-	glass = Art.material(Color("#406777"),.25)
+	var window:=StandardMaterial3D.new()
+	window.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	window.albedo_color=Color(.496,.731,.771,.277)
+	window.roughness=.174
+	window.metallic=.073
+	glass=window
 	gold = Art.material(Color("#d7ae63"),.5)
 	blue = Art.material(Color("#287579"))
-	if place=="room":
-		_crystal_marker(Vector3(1.05,0,-1.35))
-		_map_supports()
-		return
-	if place=="arena":
-		_arena_arcades()
-		_crystal_marker(Vector3(3.2,0,5.8))
-		_map_supports()
-		return
-	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/world/meadow-layout.json"))
-	_cottage(_position_from(layout, "cottage"),"cottage",.11)
-	_cottage(_position_from(layout, "farm"),"farm",-.32)
-	_arcade(_position_from(layout, "arcade"))
-	_watchtower(_position_from(layout, "tower"))
-	_bridge()
-	_crystal_marker(Vector3(3.4,0,3.4))
+	var palette:={"timber":wood,"beam":trim,"plaster":plaster,"tile":tile,"glass":glass,"gold":gold,
+		"blue":blue,"crystal":Art.material(Color("#65e8de"),.44,.43)}
+	for i in stone.size():palette["stone-%d"%(i+1)]=stone[i]
+	var assembly:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://art/world/assembly.json"))
+	assert(assembly.version==1 and assembly.has(place))
+	var offsets:={}
+	if place=="meadow":
+		var layout:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://art/world/meadow-layout.json"))
+		for key in layout:offsets[key]=_vector(layout[key].position,0)
+	# Blender owns each beam and opening. A GM move is a separate group
+	# translation, applied before collision, batching and the support graph.
+	for row:Array in assembly[place]:
+		var family:String=row[0]
+		var finish:String=row[1]
+		var center:=_vector(row,2)+Vector3(offsets.get(family,Vector3.ZERO))
+		var axes:=Basis(_vector(row,5),_vector(row,8),_vector(row,11))
+		if family in ["cottage","farm"] and not foundations.has(family):
+			var origin:Vector3=offsets[family]
+			foundations[family]=Vector4(origin.x,origin.z,axes.x.x,axes.x.z)
+		var i:=_block(center,_vector(row,14),palette[finish],family,axes)
+		if finish=="crystal":
+			var core:=pieces[i].get_child(1) as MeshInstance3D
+			core.mesh=Art.gem_mesh(5)
+			core.scale=_vector(row,17)
 	_map_supports()
 
-func _position_from(layout: Dictionary, key: String) -> Vector3:
-	var xyz: Array = layout[key]["position"]
-	return Vector3(xyz[0], xyz[1], xyz[2])
-
-func _arena_arcades() -> void:
-	for gate in 6:
-		var angle:=gate*TAU/6.
-		var yaw:=Basis(Vector3.UP,angle)
-		var base:=yaw*Vector3(0,0,-10.5)
-		for side in [-1,1]:
-			var post:=base+yaw*Vector3(side*2.12,0,0)
-			_block(post+Vector3.UP*.22,Vector3(1.22,.44,1.14),stone[1],"arena",yaw)
-			var layers:=3 if gate==2 and side==1 else 6
-			for layer in layers:
-				_block(post+Vector3.UP*(.73+layer*.57),Vector3(.76,.57,.82),stone[(gate+layer)%5],"arena",yaw)
-			if layers<6: continue
-			_block(post+Vector3.UP*4.04,Vector3(1.06,.37,1.03),stone[2],"arena",yaw)
-			# Each arc rises toward a pointed keystone; two bays are broken open.
-			var count:=3 if gate in [1,2] else 9
-			for i in count:
-				var t0:=i/9.
-				var t1:=(i+1.)/9.
-				var a:=Vector3(side*2.12*cos(t0*PI*.5),4.18+2.25*sin(t0*1.1)/sin(1.1),0)
-				var b:=Vector3(side*2.12*cos(t1*PI*.5),4.18+2.25*sin(t1*1.1)/sin(1.1),0)
-				var roll:=atan2((b-a).y,(b-a).x)
-				_block(base+yaw*((a+b)*.5),Vector3(a.distance_to(b)+.025,.42,.72),stone[(i+gate)%5],"arena",yaw*Basis(Vector3.BACK,roll))
+static func _vector(values:Array,start:int) -> Vector3:
+	return Vector3(values[start],values[start+1],values[start+2])
 
 func _masonry_mesh(size:Vector3) -> ArrayMesh:
 	if bevel_meshes.has(size): return bevel_meshes[size]
@@ -150,108 +141,12 @@ func _block(pos: Vector3, size: Vector3, mat: Material, group: String, basis := 
 	groups.append(group)
 	return i
 
-func _cottage(origin: Vector3, group: String, yaw: float) -> void:
-	var yrot := Basis(Vector3.UP,yaw)
-	var put := func(p: Vector3, s: Vector3, m: Material, roll := 0.0):
-		return _block(origin+yrot*p,s,m,group,yrot*Basis(Vector3.BACK,roll))
-	# Narrow panels leave an actual doorway in the front and two glazed windows.
-	for z in [-1.8,1.8]:
-		for j in 3:
-			for i in 5:
-				var x := (i-2)*.81
-				if z>0 and i==2 and j<2:
-					continue
-				var is_window: bool = z>0 and (i==0 or i==4) and j==1
-				put.call(Vector3(x,.45+j*.84,z),Vector3(.8,.83,.19),glass if is_window else plaster)
-		for x in [-2.03,-1.18,-.44,.44,1.18,2.03]:
-			put.call(Vector3(x,1.33,z+signf(z)*.105),Vector3(.13,2.62,.17),wood)
-		for h in [.2,1.76,2.59]:
-			put.call(Vector3(0,h,z+signf(z)*.12),Vector3(4.18,.14,.16),wood)
-		for side in [-1,1]:
-			put.call(Vector3(side,.96,z+signf(z)*.14),Vector3(.10,1.55,.09),trim,side*.50)
-			put.call(Vector3(side*.71,3.06,z),Vector3(1.4,.69,.17),plaster)
-			put.call(Vector3(side*.96,3.22,z+.02),Vector3(.13,2.30,.17),wood,side*.98)
-		put.call(Vector3(0,3.38,z),Vector3(.13,1.55,.19),wood)
-	for x in [-2.04,2.04]:
-		for k in 3:
-			put.call(Vector3(x,1.32,(k-1)*1.19),Vector3(.21,2.56,1.18),plaster)
-		for k in 4:
-			put.call(Vector3(x*1.04,1.3,(k-1.5)*1.13),Vector3(.2,2.6,.14),wood)
-	for side in [-1,1]:
-		for row in 4:
-			for col in 4:
-				var along := (row+.5)/4.0
-				put.call(Vector3(side*(2.48*(1.-along)),2.66+along*1.68,(col-1.5)*1.09),Vector3(.83,.17,1.10),tile,-side*.596)
-	for k in 4:
-		put.call(Vector3(0,4.36,(k-1.5)*1.10),Vector3(.29,.22,1.13),trim)
-	for i in 7:
-		put.call(Vector3(1.24,2.59+i*.34,-.70),Vector3(.59,.34,.61),stone[i%stone.size()])
-	put.call(Vector3(1.24,4.85,-.70),Vector3(.75,.15,.76),wood)
-
-func _arcade(origin: Vector3) -> void:
-	for p in 4:
-		var x := p*2.90-4.35
-		_block(origin+Vector3(x,.19,0),Vector3(.91,.38,1.12),stone[3],"arcade")
-		for k in 5:
-			_block(origin+Vector3(x,.63+.51*k,0),Vector3(.65,.50,.88),stone[(p+k)%5],"arcade")
-		_block(origin+Vector3(x,2.99,0),Vector3(.94,.27,1.11),stone[2],"arcade")
-	for p in 3:
-		var center := origin+Vector3((p-1)*2.90,2.94,0)
-		for k in 11:
-			var angle := (k+.5)*PI/11
-			var keystone := k==5
-			var pos := center+Vector3(cos(angle)*1.45,sin(angle)*1.45,0)
-			_block(pos,Vector3(.43,.43 if not keystone else .59,.84 if not keystone else 1.04),stone[(p+k)%5],"arcade",Basis(Vector3.BACK,angle-PI/2))
-		for k in 3:
-			_block(center+Vector3((k-1)*.94,1.86,0),Vector3(.94,.31,.91),stone[(p+2*k)%5],"arcade")
-
-func _watchtower(origin: Vector3) -> void:
-	for k in 12:
-		for i in 8:
-			if (i==0 or i==4) and (k in [5,6,7]):
-				continue
-			var a := i*TAU/8
-			var s := 1.54 if k==0 or k==9 else 1.42
-			_block(origin+Vector3(sin(a)*s,.26+k*.52,cos(a)*s),Vector3(1.33 if k==0 or k==9 else 1.21,.515,.42),stone[(i+k)%5],"tower",Basis(Vector3.UP,a))
-	for i in 8:
-		var a := i*TAU/8
-		_block(origin+Vector3(sin(a)*1.48,6.45,cos(a)*1.48),Vector3(.69,.51,.53),stone[1],"tower",Basis(Vector3.UP,a))
-	_block(origin+Vector3(.3,6.9,0),Vector3(.09,2.7,.09),wood,"tower")
-	_block(origin+Vector3(.93,7.77,0),Vector3(1.25,.61,.055),blue,"tower")
-
-func _bridge() -> void:
-	var z := -4.8
-	var x := 13.+2.8*sin(z*.13)
-	for i in 13:
-		var p := Vector3(x+(i-6)*.58,.1,z)
-		if i==0 or i==12:
-			var angle:=.35 if i==0 else -.35
-			_block(p-Vector3.UP*.105,Vector3(.62,.21,2.22),trim,"bridge",Basis(Vector3.BACK,angle))
-		else:
-			_block(p,Vector3(.57,.21,2.22),trim,"bridge")
-		if i%3==0:
-			for side in [-1,1]:
-				_block(p+Vector3(0,.48,side*1.07),Vector3(.16,1.12,.16),wood,"bridge")
-	for side in [-1,1]:
-		for i in 3:
-			_block(Vector3(x+(i-1)*2.35,.98,z+side*1.07),Vector3(2.36,.1,.12),trim,"bridge")
-
-func _crystal_marker(p: Vector3) -> void:
-	for k in 3:
-		var w := 1.18-.19*k
-		_block(p+Vector3.UP*(.11+.21*k),Vector3(w,.21,w),stone[k],"waystone",Basis(Vector3.UP,PI/4))
-	_block(p+Vector3.UP*.8,Vector3(.40,.38,.40),gold,"waystone",Basis(Vector3.UP,PI/4))
-	var crystal := Art.material(Color("#65e8de"),.44,.43)
-	var core := _block(p+Vector3.UP*1.48,Vector3(.32,1.02,.32),crystal,"waystone",Basis(Vector3.UP,PI/4))
-	var cube := pieces[core].get_child(1) as MeshInstance3D
-	cube.mesh = Art.gem_mesh(5)
-	cube.scale = Vector3(.33,.71,.33)
-
 func release(i: int, impulse: Vector3) -> void:
 	if hidden.has(i):
 		return
 	var b := pieces[i]
 	if not loose.has(i):
+		_set_individual(i,true)
 		support_dirty=true
 	loose[i] = true
 	b.freeze = frozen_world
@@ -435,6 +330,7 @@ func _shard(parent_index: int, polygons: Array, away: Vector3) -> void:
 	release(i,away*2.2+Vector3.UP*1.35)
 
 func _hide(i: int) -> void:
+	_set_individual(i,true)
 	var b := pieces[i]
 	support_dirty=true
 	hidden[i]=true
@@ -458,27 +354,36 @@ func capture() -> Dictionary:
 
 func restore(frame: Dictionary) -> void:
 	for i in pieces.size():
-		var b := pieces[i]
 		if i>=frame.count or frame.hidden.has(i):
-			_hide(i)
+			if not hidden.has(i): _hide(i)
 			continue
+		var moving:bool=frame.moving.has(i)
+		# Stationary, visible members are already at their authored poses.
+		# Don't resubmit hundreds of unmoved colliders on each rewind tick.
+		if not moving and not loose.has(i) and not hidden.has(i): continue
+		var b := pieces[i]
 		b.freeze=true
 		b.visible=true
 		b.collision_layer=2
 		b.collision_mask=3
 		hidden.erase(i)
-		if frame.moving.has(i):
+		_set_individual(i,moving)
+		if moving:
 			var state: Array=frame.moving[i]
 			loose[i]=true
 			b.transform=state[0]
 			b.linear_velocity=state[1]
 			b.angular_velocity=state[2]
-			b.freeze=frozen_world
 		else:
 			loose.erase(i)
 			b.transform=homes[i]
 			b.linear_velocity=Vector3.ZERO
 			b.angular_velocity=Vector3.ZERO
+		# Reset can arrive between drawing and the next physics tick. Flush
+		# the teleport before a pending body sync restores the old pose.
+		b.force_update_transform()
+		if moving:
+			b.freeze=frozen_world
 
 func trim_future(count: int) -> void:
 	while pieces.size()>count:
@@ -492,7 +397,54 @@ func trim_future(count: int) -> void:
 		loose.erase(i)
 		fragments.erase(i)
 
+# Identical stationary pieces share a draw. Their original rigid bodies keep
+# collision and support indices. A broken piece leaves the batch before moving.
+func _batch_masonry() -> void:
+	var sets:={}
+	for i in pieces.size():
+		if materials[i] not in stone and materials[i] not in [wood,trim]: continue
+		var model:=pieces[i].get_child(1) as MeshInstance3D
+		var key:=[groups[i],model.mesh,materials[i]]
+		if not sets.has(key): sets[key]=[]
+		sets[key].append(i)
+	for key:Array in sets:
+		var ids:Array=sets[key]
+		if ids.size()<3: continue
+		var node:=MultiMeshInstance3D.new()
+		node.material_override=key[2]
+		var multi:=MultiMesh.new()
+		multi.mesh=key[1]
+		multi.transform_format=MultiMesh.TRANSFORM_3D
+		multi.instance_count=ids.size()
+		multi.visible_instance_count=ids.size()
+		node.multimesh=multi
+		add_child(node)
+		for slot in ids.size():
+			var i:int=ids[slot]
+			multi.set_instance_transform(slot,homes[i])
+			pieces[i].get_child(1).visible=false
+			batched[i]={"multi":multi,"ids":ids,"slot":slot}
+
+func _set_individual(i:int,individual:bool) -> void:
+	if not batched.has(i): return
+	var entry:Dictionary=batched[i]
+	var multi:MultiMesh=entry.multi
+	var n:=multi.visible_instance_count
+	var old:int=entry.slot
+	if individual==(old>=n): return
+	var new_slot:=n-1 if individual else n
+	var other:int=entry.ids[new_slot]
+	entry.ids[old]=other
+	entry.ids[new_slot]=i
+	batched[other].slot=old
+	entry.slot=new_slot
+	multi.set_instance_transform(old,homes[other])
+	multi.set_instance_transform(new_slot,homes[i])
+	multi.visible_instance_count=n-1 if individual else n+1
+	pieces[i].get_child(1).visible=individual
+
 func _map_supports() -> void:
+	_batch_masonry()
 	var bounds: Array[AABB]=[]
 	for i in pieces.size():
 		var world_box:AABB=homes[i]*AABB(-dimensions[i]*.5,dimensions[i])

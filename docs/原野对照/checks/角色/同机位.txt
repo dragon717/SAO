@@ -1,0 +1,99 @@
+official-clay 原野剑士 clay
+official-direct 原野剑士 · 程序曲面 clay
+official-wire 原野剑士 wire
+official-front 原野剑士 material
+official-profile 原野剑士 material
+mobile width excess 0
+official-phone 原野剑士 wire
+errors []
+
+仅在隔离库写反馈并恢复显示模式
+qa-clay 原野剑士 clay
+qa-direct 原野剑士 · 程序曲面 clay
+qa-wire 原野剑士 wire
+  eye: [ 0.9, 1.6049999999999998, 5.5109105961630896e-17 ],
+  target: [ 0, 1.6049999999999998, 0 ],
+  surface: 'clay'
+qa-restore 原野剑士 clay
+qa-front 原野剑士 material
+qa-profile 原野剑士 material
+mobile width excess 0
+qa-phone 原野剑士 wire
+errors []
+
+候选导入和分镜关联
+原野剑士/field_swordsman.glb
+7 网格  ·  53 骨骼  ·  4 动作
+待机  /  咏唱  /  挥剑  /  行走
+motion [ '待机', '咏唱', '挥剑', '行走' ]
+bindings 12
+width [ 390, 390 ]
+errors []
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+PASS  load requested construction
+triangles 135380
+PASS  skeleton and facial channels
+PASS  two cut panels and their pinned waistlines
+PASS  animation Idle
+PASS  animation Walk
+PASS  animation Sword
+PASS  animation Invoke
+PASS  stationary and moving waist views
+frames 18  8 portrait checks, 0 failed
+
+Blender 腰间检查
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+PASS  load requested construction
+triangles 103588
+PASS  skeleton and facial channels
+PASS  two cut panels and their pinned waistlines
+PASS  animation Idle
+PASS  animation Walk
+PASS  animation Sword
+PASS  animation Invoke
+PASS  stationary and moving waist views
+frames 18  8 portrait checks, 0 failed
+
+曲面版腰间检查
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+PASS  load requested construction
+triangles 135380
+PASS  skeleton and facial channels
+PASS  two cut panels and their pinned waistlines
+PASS  animation Idle
+PASS  animation Walk
+PASS  animation Sword
+PASS  animation Invoke
+PASS  both light sweeps have the identical fixed pose and lens
+frames 480  8 portrait checks, 0 failed
+
+同机位转光
+
+WebKit 实机放映室抽查
+片段，当前时刻，文件时长，宽度，高度，播放器错误码，警告隐藏，镜头节点，页面宽，窗口宽
+["evening", 2.63, 7.5, 1280, 720, 0, true, "招手掌心侧脸松手水面抬眼", 1440, 1440]
+["morning", 1.6, 7.5, 1280, 720, 0, true, "呼唤落在手上停留离手落水回望", 1440, 1440]
+["turntable", 9.01, 16, 1920, 1080, 0, true, "正面侧面背面另一侧脸部鼻梁后枕鬓发", 1440, 1440]
+["tailoring", 5.68, 8, 1920, 1080, 0, true, "起步转身抬肩抬手转回阵风风停回落", 1440, 1440]
+["lightSweep", 3, 8, 1920, 1080, 0, true, "暖逆光正面侧面转向回光", 1440, 1440]
+["ritual", 10.98, 21.8, 1280, 720, 0, true, "聚露乘风穿云云顶落笔清云成龙落雨", 1440, 1440]
+["power100", 2.43, 6.8, 1280, 720, 0, true, "蓄势落笔抽声清云水珠成龙", 1440, 1440]
+["sword2", 1.21, 4, 1280, 720, 0, true, "起势出招收势", 1440, 1440]
+["orbit4", 25.02, 30, 1280, 1440, 0, true, "0°60°120°180°240°300°", 1440, 1440]
+["orbit9", 24.75, 42, 1280, 720, 0, true, "0°60°120°180°240°300°", 1440, 1440]
+["doorway", 3.48, 4.634, 1712, 720, 0, true, "木屋迈进门农舍进门", 1440, 1440]
+
+Chromium 离线目录和窄屏检查
+掌心 · 夕光 · 风见原野 [ 113, '掌心 · 夕光', 71, '' ]
+missing []
+sword references 7
+errors []

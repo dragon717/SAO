@@ -1,0 +1,32 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SAO world ready at 2427 ms; world setup 375 ms
+PASS  XR setup
+PASS  Headset title opens directly on real growing ground
+PASS  Looping music plays on arrival
+PASS  Optional arrival shows only shoots and bird over passthrough
+PASS  Arrival never instantiates an invisible room trial
+PASS  The right palm catches a bird
+PASS  The feet settle onto the measured palm
+PASS  Gentle contact closes the eyes and prompts a spatial reply
+PASS  Losing tracking releases the bird without confirmation
+PASS  A deliberate lift sends the seed and closes the title
+PASS  Lift restores virtual geometry and opaque compositing
+PASS  Takeoff does not steer the headset
+PASS  After takeoff the HUD retires
+PASS  Stream ambience plays on a loop
+PASS  Mute immediately stops the score and both spatial sources
+PASS  Menu uses the spatial lens
+PASS  Aim meets water before reaching the submerged bed
+PASS  Support hand summons the bird without opening a menu
+PASS  Sending to water changes the meadow without stealing a spell
+PASS  Both banks receive real bloom state
+PASS  Rewind undoes the seed and sunset
+PASS  Sunset reaches the restored river
+PASS  A failed trial stays a defeat
+PASS  The bird returns to a defeated player without erasing what grew
+PASS  No river physics in MR
+PASS  System transparency uses no captured real-world image
+PASS  Returning restores the meadow and the gift
+PASS  Explicit reset clears the gift
+28 spring checks, 0 failed

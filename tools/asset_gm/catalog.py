@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import struct
+from reels import bind_catalog
 from functools import lru_cache
 from pathlib import Path
 
@@ -14,14 +15,37 @@ CANDIDATES = DATA / "candidates"
 MUSIC = {".wav", ".ogg", ".mp3"}
 IMAGE = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
 HERO = "art/characters/field_swordsman.glb"
+DIRECT = "制作/角色/原野剑士·曲面.glb"
 NAMES = {
+    "forest_guest":"龙猫","masked_guest":"无脸男","turnip_guest":"稻草人","broom_guest":"琪琪",
+    "ember_guest":"卡西法","grove_guest":"树精","dust_guest":"煤灰精灵",
+    "forest-coat":"森林来客 · 毛束","boar-coat":"山猪 · 毛束","water-sigil":"凝水徽章",
+    "archipelago":"云下群岛","wind-fir":"风口针叶","elm":"榆树树冠","schist":"山岩","updraft":"积云晴空",
+    "ford":"渡口短歌","brook":"河流底声","seed":"种子交付","call":"掌心呼唤","answer":"伙伴回应",
+    "ash":"燃起","upwind":"迎风","sweep":"掠风","edge":"金属回响","fault":"裂土","collapse":"轰鸣",
+    "lift":"上升气流","ink":"落笔","glass":"风铃","wheels":"车轮","joint":"接缝","surf":"拍岸",
+    "rapids":"激流","hearth":"燃烧噼啪","plunge":"落水","cloudbreak":"天开","rime":"冰粒",
+    "undertow":"水下潜流","pearls":"水珠","rain":"降雨","cue":"操作提示","cues":"实机演出参数",
+    "sky_rite":"云海归一 · 流程","cloud_stage":"清云 · 表演空间","tide_dragon":"水龙",
+    "blade_dance":"剑招编排","avatar":"角色姿态","humanoid":"骨骼与肌群","landscape":"河谷生成",
+    "river":"河流模拟","visitors":"来客动作","coast":"海上列车 · 交互","route":"环海铁轨",
+    "local_train":"列车车厢","understory":"海底光照","ribbon_bed":"海草动力","fur_climate":"毛束与元素",
+    "glass_layer":"玻璃交互","meadow":"原野总场景","structures":"建筑结构","spell_emission":"施法粒子",
+    "field_coat":"长衣裁片与接触","step_contact":"落脚与重心","lantern_flight":"掌心与送春",
+    "cloth_neural":"裁片松弛","cloth_update":"布料修正权重",
     "field_swordsman": "原野剑士", "face_shadow": "脸部阴影贴图", "humanoid_map": "人形骨骼映射",
     "windward-scenery": "风见原野 · 静态布景", "meadow-surfaces": "原野地表与石材",
-    "meadow-layout": "原野建筑布局", "aincrad-title": "艾恩葛朗特标题画",
+    "meadow-layout": "原野建筑布局", "assembly": "四区建筑构件", "aincrad-title": "艾恩葛朗特标题画",
     "menu-marks": "浮空菜单图标", "system-emblems": "系统徽记", "field": "应用图标 · 原野",
     "blade": "应用图标 · 剑", "ring": "应用图标 · 环", "NotoSansCJKsc-Regular": "思源黑体 · 简体中文",
 }
 SHADERS = {
+    "coat_fall":"长衣下摆","complexion":"颈部与手部","cornea":"眼部湿润与视线","iris_chart":"虹膜与高光",
+    "forelock_weights":"发束遮光权重","ember_weights":"火苗体积权重","palm_ember":"掌心火苗",
+    "globe":"清云波前","mantle":"披风","mist":"穿云雾层","current":"水龙流光","brush":"剑招笔触","imbue":"覆冰亮边","rift":"裂痕",
+    "combustion":"火焰色温","fur_fire":"毛尖火","pelage":"毛束","fibre_weights":"毛发神经着色权重","wardrobe":"衣着",
+    "guests":"来客材质","sea":"海面","linen":"车窗帘","kelp":"海草","canopy_water":"水下天光","water_orb":"凝水水球",
+    "stream_light":"河底焦散","element_splats":"元素表面细节","pebble":"浅滩卵石",
     "arena_stone": "竞技场石材", "building": "建筑表面", "canopy": "树冠", "cloud_sea": "云海",
     "contact_shadow": "接触阴影", "face": "角色面部", "flame": "火焰",
     "grass": "草叶", "liquid_canvas": "屏幕玻璃", "liquid_field": "玻璃共用函数",
@@ -111,11 +135,11 @@ def discover():
             kind = "video"
         elif ext == ".glb":
             kind = "model"
-        elif ext == ".scn" and key == "art/world/windward-scenery.scn":
+        elif ext == ".scn":
             kind = "scene"
         elif ext in {".otf", ".ttf"}:
             kind = "font"
-        elif ext in {".gdshader", ".gdshaderinc", ".tres", ".json", ".tscn"}:
+        elif ext in {".gdshader", ".gdshaderinc", ".tres", ".json", ".tscn", ".gd"}:
             kind = "text"
         else:
             return
@@ -126,14 +150,14 @@ def discover():
         asset.update(details)
         asset["group"] = group
         rows[key] = asset
-        if kind == "model":
+        if kind == "model" and key != DIRECT:
             for idx, name, duration in embedded_clips(file):
                 clip_key = "%s#clip/%d" % (key, idx)
                 rows[clip_key] = dict(asset, id=clip_key, name=CLIPS.get(name, name), group="motion",
                                       kind="motion", family=asset["name"], original=name, model=key,
                                       clip=idx, duration=duration)
 
-    folders = {"characters": "art", "ui": "ui", "world": "world", "visionos": "ui", "effects": "art", "fonts": "ui"}
+    folders = {"music":"music","sound":"sound","direction":"motion","characters": "art", "ui": "ui", "world": "world", "visionos": "ui", "effects": "art", "fonts": "ui"}
     for folder in ("art", "shaders", "scenes", "docs"):
         for file in sorted((ROOT / folder).rglob("*")):
             if not file.is_file() or ROOT not in file.resolve().parents or file.is_symlink():
@@ -143,10 +167,22 @@ def discover():
                 continue
             group = folders.get(file.parent.name, "shader" if folder == "shaders" else "reference" if folder == "docs" else "world")
             extra = {}
-            if group == 'shader':
+            if key.startswith("art/music/"):
+                if file.stem!="ford":group="sound"
+                extra.update(source="tools/art/compose_meadow.py",license="项目原创合成")
+            elif key.startswith("art/sound/"):
+                extra.update(source="tools/art/compose_elements.py",license="项目原创合成")
+            elif key.endswith("_guest.glb"):
+                extra.update(source="tools/art/forge_guests.py",license="本机提供素材的内部造型研究")
+            elif file.name.endswith("-coat.scn"):
+                extra.update(source="tools/art/bake_fur.gd",reference="docs/原野对照/fig/毛发对照.jpg")
+            elif group == 'shader':
                 extra.update(name=SHADERS.get(file.stem,file.stem))
             elif key == HERO:
-                extra["source"] = "tools/art/forge_swordsman.py"
+                extra.update(source="制作/角色/原野剑士.blend · tools/art/forge_swordsman.py",
+                             license="项目既有角色 · 内部建模研究", portrait=True)
+            elif key == "art/world/assembly.json":
+                extra.update(source="制作/场景/风见原野与海岸.blend · tools/art/stage.py")
             elif key.endswith("windward-scenery.scn"):
                 extra.update(source="tools/art/bake_meadow.gd", reference="docs/风见原野实机.png")
             elif file.suffix.lower() in {".otf", ".ttf"} and (file.parent / "OFL.txt").exists():
@@ -158,6 +194,13 @@ def discover():
                 if file.stem in {"runes", "medallions", "staff"}:
                     extra["name"] = {"runes": "原版符文", "medallions": "九法术徽章", "staff": "元素杖"}[file.stem]
             add_file(file, key, group, "实机参考" if folder == "docs" else "项目资源", **extra)
+    # One comparison mesh, same motion contract. Its clips already have
+    # cards on the game asset. Don't double the action list or package it.
+    direct = ROOT / DIRECT
+    if HERO in rows and direct.is_file() and not direct.is_symlink() and ROOT in direct.resolve().parents:
+        add_file(direct, DIRECT, "art", "建模对照", name="原野剑士 · 程序曲面", portrait=True,
+                 source="tools/art/cut_actor.py", license="内部建模研究 · 仅对照", alternate=HERO)
+        rows[HERO]["alternate"] = DIRECT
     audio_path = "scripts/gameplay/audio.gd"
     arts_path = "scripts/gameplay/arts.gd"
     names = re.findall(r'^\s*\["([^"]+)","[A-Z]+"', (ROOT / arts_path).read_text(encoding="utf-8"), re.M)
@@ -181,6 +224,7 @@ def discover():
             add_file(file, "candidate/" + meta.parent.name, data["group"], "候选稿",
                      path=".asset-gm/candidates/" + meta.parent.name + "/" + file.name,
                      source=data["source"], license=data["license"], target=data["target"], name=file.stem)
+    bind_catalog(add_file,rows)
     featured = ["art/ui/aincrad-title.png", HERO, "equipment/sword", "art/ui/menu-marks.png", "docs/浮空菜单实机.png",
                 "art/effects/small_magic/runes.png", "art/world/meadow-surfaces.png"]
     return dict(sorted(rows.items(), key=lambda item: (

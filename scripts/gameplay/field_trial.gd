@@ -31,28 +31,68 @@ func build(effects) -> void:
 	col.position.y=.58
 	actor.add_child(col)
 	actor.add_child(model)
-	var hide_color:=Art.material(Color("#624739"))
-	var mane:=Art.material(Color("#3a3231"))
-	var tusk:=Art.material(Color("#e1d9bc"))
-	var eye:=Art.material(Color("#fc704d"),.1,.5)
-	Art.gem(model,Vector3(0,.72,.10),Vector3(.52,.48,.82),hide_color,9)
-	Art.gem(model,Vector3(0,.70,-.58),Vector3(.37,.38,.43),hide_color,7)
-	Art.gem(model,Vector3(0,.57,-.92),Vector3(.22,.17,.18),mane)
-	for k in 6:
-		Art.gem(model,Vector3(0,1.06,-.36+k*.17),Vector3(.17,.20+.06*sin(k),.19),mane,5)
-	for side in [-1,1]:
-		Art.gem(model,Vector3(side*.25,1.02,-.48),Vector3(.10,.15,.085),mane)
-		Art.gem(model,Vector3(side*.26,.76,-.78),Vector3(.047,.058,.044),eye)
+	_coat()
+	_present(false)
+
+# The collision capsule and trial AI are unchanged. Ellipsoids support the
+# shoulders and haunches. The guard hairs follow the comb from neck to rump.
+func _coat() -> void:
+	var m:=SphereMesh.new()
+	m.radius=1.
+	m.height=2.
+	m.radial_segments=24
+	m.rings=12
+	var hide_color:=Art.material(Color("#644438"))
+	var mane:=Art.material(Color("#342a2c"))
+	var tusk:=Art.material(Color("#eee5cc"))
+	var eye:=Art.material(Color("#ff8f47"),.1,.68)
+	var body:=Art.model(model,m,Vector3(0,.703,.059),hide_color)
+	body.name="Pelt"
+	body.scale=Vector3(.47,.44,.807)
+	Art.model(model,m,Vector3(0,.79,-.26),hide_color).scale=Vector3(.486,.478,.483)
+	Art.model(model,m,Vector3(0,.72,-.586),hide_color).scale=Vector3(.365,.366,.432)
+	Art.model(model,m,Vector3(0,.618,-.864),mane).scale=Vector3(.24,.205,.259)
+	Art.model(model,m,Vector3(0,.64,-1.08),hide_color).scale=Vector3(.187,.111,.07)
+	for side:float in [-1.,1.]:
+		Art.model(model,m,Vector3(side*.073,.644,-1.141),mane).scale=Vector3(.042,.043,.018)
+		var ear:=Art.model(model,m,Vector3(side*.252,1.042,-.524),mane)
+		ear.scale=Vector3(.098,.169,.053)
+		ear.rotation.z=-side*.56
+		Art.model(model,m,Vector3(side*.226,.816,-.91),eye).scale=Vector3(.04,.021,.031)
 		Art.rod(model,Vector3(side*.17,.49,-.90),Vector3(side*.31,.53,-1.04),.075,.052,tusk)
 		Art.rod(model,Vector3(side*.31,.53,-1.04),Vector3(side*.34,.69,-1.07),.052,.006,tusk)
-		for z in [-.36,.48]:
+		for z:float in [-.36,.48]:
 			var leg:=Node3D.new()
 			model.add_child(leg)
-			leg.position=Vector3(side*.29,.49,z)
-			Art.spindle(leg,Vector3(0,-.22,0),.096,.065,.46,mane)
+			leg.position=Vector3(side*.258,.49,z)
+			Art.model(leg,m,Vector3(0,.065,0),hide_color).scale=Vector3(.163,.29,.192)
+			Art.spindle(leg,Vector3(0,-.22,0),.093,.067,.416,mane)
+			Art.model(leg,m,Vector3(0,-.424,-.008),mane).scale=Vector3(.095,.069,.121)
 			legs.append(leg)
+	var bristles:=SurfaceTool.new()
+	bristles.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var random:=RandomNumberGenerator.new()
+	random.seed=3729
+	for i in 880:
+		var u:=random.randf_range(-1.,1.)
+		var v:=random.randf_range(-1.15,1.15)
+		var normal:=Vector3(sin(v)*cos(u),cos(v)*cos(u),sin(u))
+		var center:=Vector3(0,.706,.06)
+		var root:=center+normal*Vector3(.47,.44,.81)
+		var ridge:=1.-smoothstep(.09,.66,absf(v))
+		var crest:=ridge*smoothstep(.0,.51,.66-u)
+		if u<0.: root.y+=crest*.093
+		var length:=random.randf_range(.063,.122)+crest*.109
+		var side_axis:=Vector3(cos(v),-sin(v),0)*random.randf_range(.011,.036)
+		var tip:=root+length*(normal*.69+Vector3.BACK*.8)
+		for pos in [root-side_axis-normal*.022,root+side_axis-normal*.022,tip]:
+			bristles.set_color(Color(.41,.32,.31).lerp(Color(1.,.81,.69),.48 if pos==tip else .02))
+			bristles.set_normal(normal)
+			bristles.add_vertex(pos)
+	var brush:=Art.model(model,bristles.commit(),Vector3.ZERO,hide_color)
+	brush.name="Bristles"
+	brush.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	Art.gem(model,Vector3(0,1.69,0),Vector3(.10,.17,.10),eye,4)
-	_present(false)
 
 func _present(on:bool) -> void:
 	actor.visible=on
@@ -72,6 +112,7 @@ func start(origin:Vector3) -> void:
 	actor.position=origin+Vector3(-3,0,-5)
 	actor.rotation.y=0.
 	model.position.y=0.
+	model.scale=Vector3.ONE
 	struck=false
 	actor.position.y=Land.height_at(actor.position.x,actor.position.z)+.1
 	actor.velocity=Vector3.ZERO
@@ -148,13 +189,16 @@ func step(dt:float,player) -> void:
 	actor.velocity.y-=dt*16.
 	actor.move_and_slide()
 	for i in legs.size():
-		legs[i].rotation.x=sin(clock*10.+(i%3)*PI)*minf(move.length()*.10,.55)
+		legs[i].rotation.x=sin(clock*10.+(PI if i in [1,2] else 0.))*minf(move.length()*.10,.55)
 	model.position.y=sin(clock*12.)*.026 if move.length()>0 else 0.
+	model.scale.y=1.+sin(clock*4.1)*.012-(.054 if phase=="windup" else .0)
 
 func capture() -> Dictionary:
-	return {"potion_full":potion_full,"phase":phase,"hp":health,"player_hp":player_hp,"timer":timer,"frozen":frozen,"clock":clock,"heading":heading,"struck":struck,"rounds":rounds,"pose":actor.transform,"velocity":actor.velocity,"melee_cd":melee_cd}
+	return {"model":model.transform,"legs":legs.map(func(leg):return leg.rotation.x),"potion_full":potion_full,"phase":phase,"hp":health,"player_hp":player_hp,"timer":timer,"frozen":frozen,"clock":clock,"heading":heading,"struck":struck,"rounds":rounds,"pose":actor.transform,"velocity":actor.velocity,"melee_cd":melee_cd}
 
 func restore(s:Dictionary) -> void:
+	model.transform=s.model
+	for i in legs.size(): legs[i].rotation.x=s.legs[i]
 	potion_full=s.get("potion_full",true)
 	phase=s.phase
 	health=s.hp

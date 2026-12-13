@@ -1,0 +1,13 @@
+model,renderer,order,resolution,samples,p50_ms,p95_ms,fabric_p50_ms,fabric_p95_ms,peak_draws,peak_primitives
+"direct,perf",forward_plus,first,"(1280.0, 720.0)",360,8.535,20.69,1.64,4.373,49,207180
+"direct,perf",forward_plus,second,"(1280.0, 720.0)",360,8.387,27.326,1.668,2.308,49,207180
+"studio,perf",forward_plus,first,"(1280.0, 720.0)",360,8.416,9.471,1.753,3.165,49,167666
+"studio,perf",forward_plus,second,"(1280.0, 720.0)",360,8.513,23.407,1.873,2.911,49,167666
+"direct,perf,full",mobile,first,"(1280.0, 720.0)",360,8.217,11.713,1.507,2.31,16,207180
+"direct,perf,full",mobile,second,"(1280.0, 720.0)",360,8.291,11.665,1.569,3.385,16,207180
+"studio,perf,full",mobile,first,"(1280.0, 720.0)",360,8.515,19.592,1.69,2.134,16,270764
+"studio,perf,full",mobile,second,"(1280.0, 720.0)",360,8.486,19.121,1.821,2.54,16,270764
+"direct,perf",mobile,first,"(1280.0, 720.0)",360,8.167,9.582,1.49,2.276,16,207180
+"direct,perf",mobile,second,"(1280.0, 720.0)",360,8.353,13.048,1.595,1.941,16,207180
+"studio,perf",mobile,first,"(1280.0, 720.0)",360,8.344,12.758,1.637,2.458,16,167666
+"studio,perf",mobile,second,"(1280.0, 720.0)",360,8.356,16.411,1.756,2.879,16,167666

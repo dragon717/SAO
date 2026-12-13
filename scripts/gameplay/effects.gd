@@ -7,6 +7,7 @@ var motions: Array[Dictionary] = []
 var sorcery:=preload("res://scripts/gameplay/sorcery_fx.gd").new()
 var fading_fields: Array[Dictionary] = []
 var gem_mesh: Mesh = Art.gem_mesh()
+var chips:Array[ArrayMesh]=[]
 var cache := {}
 
 func _mat(c: Color) -> Material:
@@ -22,6 +23,27 @@ func _spark(p: Vector3, v: Vector3, c: Color, size: float, life: float) -> void:
 	var s := Vector3(size,size*1.6,size)
 	n.scale=s
 	ephemeral.append({"node":n,"v":v,"t":0.0,"max":life,"s":s})
+
+func shard(p:Vector3,v:Vector3,size:float,life:float,seed_:int) -> void:
+	if chips.is_empty():
+		var r:=RandomNumberGenerator.new()
+		r.seed=3827
+		for i in 5:
+			var hull:=ConvexPolygonShape3D.new()
+			var points:=PackedVector3Array()
+			for n in 14:
+				var a:=2.39996*n
+				var point:=Vector3(cos(a),r.randf_range(-1.,1.),sin(a))
+				points.append(point*Vector3(1.,.62,.81)*r.randf_range(.63,1.07))
+			hull.points=points
+			var st:=SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for q in hull.get_debug_mesh().get_faces(): st.add_vertex(q)
+			st.generate_normals()
+			chips.append(st.commit())
+	var stone:=Art.model(self,chips[seed_%chips.size()],p,_mat(Color("#42332e")))
+	stone.scale=Vector3.ONE*size
+	ephemeral.append({"node":stone,"v":v,"t":0.,"max":life,"s":stone.scale,"spin":Vector3(3.4+cos(seed_),2.71,4.21)})
 
 func burst(p: Vector3, c: Color, scale_factor := 1.0) -> void:
 	for i in 29:
@@ -130,8 +152,9 @@ func _fade_fields(dt:float) -> void:
 
 func step(dt: float) -> void:
 	_fade_fields(dt)
-	flame_time+=dt
-	flame_material.set_shader_parameter("simulation_time",flame_time)
+	var age:=sorcery.particles.clock+dt
+	flame_material.set_shader_parameter("simulation_time",age)
+	if firelight.visible: firelight.light_energy=fire_energy*(.96+.13*sin(age*16.74)+.062*cos(age*26.43))
 	var emit:=sorcery.particles
 	var p:=emit.field_center
 	flame_material.set_shader_parameter("vortex",Vector4(p.x,p.z,0,emit.field_power if emit.field_kind==6 else 0.))
@@ -145,7 +168,11 @@ func step(dt: float) -> void:
 		else:
 			e.node.position+=e.v*dt
 			e.v.y-=5.*dt
-			e.node.scale=e.s*(1.-e.t/e.max)
+			if e.has("spin"):
+				e.node.rotation+=e.spin*dt
+				e.node.scale=e.s*(1.-smoothstep(.66,.998,e.t/e.max))
+				e.v.y-=5.2*dt
+			else: e.node.scale=e.s*(1.-e.t/e.max)
 	for k in range(motions.size()-1,-1,-1):
 		var e:=motions[k]
 		e.t+=dt
@@ -177,7 +204,7 @@ func clear_transients() -> void:
 
 var flame_batch:=MultiMesh.new()
 var flame_material:=ShaderMaterial.new()
-var flame_time:=0.
+var fire_energy:=0.
 var firelight:=OmniLight3D.new()
 
 func _ready() -> void:
@@ -187,10 +214,13 @@ func _ready() -> void:
 	firelight.omni_range=5.1
 	add_child(firelight)
 	var quad:=QuadMesh.new()
-	quad.size=Vector2(1.8,1.85)
+	quad.size=Vector2(1.26,1.85)
+	quad.subdivide_depth=3
+	quad.subdivide_width=1
 	quad.center_offset=Vector3.UP*.925
 	flame_material.shader=preload("res://shaders/flame.gdshader")
 	flame_batch.transform_format=MultiMesh.TRANSFORM_3D
+	flame_batch.use_custom_data=true
 	flame_batch.mesh=quad
 	var n:=MultiMeshInstance3D.new()
 	n.multimesh=flame_batch
@@ -199,18 +229,31 @@ func _ready() -> void:
 	add_child(n)
 
 func show_fire(land,viewer:Vector3) -> void:
-	flame_batch.instance_count=land.fires.size()
+	if land.has_method("update_embers"): land.update_embers()
+	flame_batch.instance_count=land.fires.size()*2
+	flame_material.set_shader_parameter("simulation_time",sorcery.particles.clock)
 	var i:=0
 	var nearest:=INF
 	firelight.visible=not land.fires.is_empty()
 	for c:Vector2i in land.fires:
 		var p:=Vector3(c.x-63.5,0,c.y-63.5)
-		p.y=land.height_at(p.x,p.z)
-		var s:=minf(1.,float(land.fires[c])*.82)*(.60+.40*absf(sin(c.x*2.424+c.y*5.37)))
+		p.y=land.floor_level(p) if land.has_method("floor_level") else land.height_at(p.x,p.z)
+		var fuel:=smoothstep(.0,1.56,float(land.fires[c]))
+		var crowd:=0.
+		for d:Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+			if land.fires.has(c+d): crowd+=.25
+		var damp:=clampf(float(land.moisture.get(c,0.))/7.,0.,1.)
+		var heat:=fuel*(.72+.28*crowd)
 		var distance:=viewer.distance_squared_to(p)
 		if distance<nearest:
 			nearest=distance
 			firelight.position=p+Vector3.UP*.62
-			firelight.light_energy=2.2*s
-		flame_batch.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3(.95,maxf(.05,s),1.)),p))
-		i+=1
+			fire_energy=heat*2.48
+			firelight.light_energy=fire_energy
+		for branch in 2:
+			var seed_:=fposmod(sin(c.x*12.644+c.y*1.37+branch*3.91)*1309.231,1.)
+			var q:=p+Vector3(.24 if branch else -.19,.006,.41*seed_-.21)
+			var size:=Vector3(.78+.348*seed_,.77+.19*crowd+.29*seed_,1.)
+			flame_batch.set_instance_transform(i,Transform3D(Basis.from_scale(size),q))
+			flame_batch.set_instance_custom_data(i,Color(heat,damp,crowd,seed_))
+			i+=1

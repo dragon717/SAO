@@ -1,0 +1,4 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SAO world ready at 1815 ms; world setup 357 ms
+13 kelp checks, 0 failed

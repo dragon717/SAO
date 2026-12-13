@@ -1,0 +1,33 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SAO world ready at 2293 ms; world setup 354 ms
+cloth chart tests 515040 max inside 0.0 at frame -1 node -1 point (0.0, 0.0, 0.0)
+TAKE 1 挥剑 cue ticks 0 frozen 0 moisture 0 pieces 0
+cloth chart tests 515040 max inside 0.0 at frame -1 node -1 point (0.0, 0.0, 0.0)
+TAKE 2 流金回旋 cue ticks 3 frozen 0 moisture 0 pieces 0
+cloth chart tests 515040 max inside 0.0 at frame -1 node -1 point (0.0, 0.0, 0.0)
+TAKE 3 穿星 cue ticks 1 frozen 0 moisture 0 pieces 0
+cloth chart tests 515040 max inside 0.0 at frame -1 node -1 point (0.0, 0.0, 0.0)
+TAKE 4 天幕坠光 cue ticks 1 frozen 0 moisture 0 pieces 0
+cloth chart tests 515040 max inside 0.0 at frame -1 node -1 point (0.0, 0.0, 0.0)
+TAKE 5 赤月震地 cue ticks 2 frozen 0 moisture 0 pieces 0
+cloth chart tests 515040 max inside 0.0 at frame -1 node -1 point (0.0, 0.0, 0.0)
+TAKE 6 绯弧 cue ticks 1 frozen 0 moisture 0 pieces 0
+cloth chart tests 515040 max inside 0.0 at frame -1 node -1 point (0.0, 0.0, 0.0)
+TAKE 7 月潮 cue ticks 2 frozen 0 moisture 21 pieces 0
+cloth chart tests 515040 max inside 0.0 at frame -1 node -1 point (0.0, 0.0, 0.0)
+TAKE 8 霜华 cue ticks 5 frozen 13 moisture 0 pieces 0
+cloth chart tests 515040 max inside 0.0 at frame -1 node -1 point (0.0, 0.0, 0.0)
+TAKE 9 雷闪 cue ticks 0 frozen 0 moisture 0 pieces 74
+54 sword checks, 0 failed
+
+01-挥剑.mp4   240 帧   声轨 4.000000 秒   RMS -27.4 dBFS
+02-流金回旋.mp4   240 帧   声轨 4.000000 秒   RMS -25.6 dBFS
+03-穿星.mp4   240 帧   声轨 4.000000 秒   RMS -26.9 dBFS
+04-天幕坠光.mp4   240 帧   声轨 4.000000 秒   RMS -23.9 dBFS
+05-赤月震地.mp4   240 帧   声轨 4.000000 秒   RMS -22.8 dBFS
+06-绯弧.mp4   240 帧   声轨 4.000000 秒   RMS -25.8 dBFS
+07-月潮.mp4   240 帧   声轨 4.000000 秒   RMS -21.8 dBFS
+08-霜华.mp4   240 帧   声轨 4.000000 秒   RMS -23.1 dBFS
+09-雷闪.mp4   240 帧   声轨 4.000000 秒   RMS -27.3 dBFS
+剑招九式.mp4   2160 帧   声轨 36.000000 秒   RMS -24.5 dBFS

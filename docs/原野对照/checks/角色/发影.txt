@@ -1,0 +1,17 @@
+{
+  "positions": 12574,
+  "rays": 1508880,
+  "train_positions": 11431,
+  "test_positions": 1143,
+  "test_directions": 23,
+  "test_predictions": 26289,
+  "mae": 0.031132318079471588,
+  "p95": 0.15693600475788116,
+  "p99": 0.2644471824169159,
+  "mean_only_mae": 0.1134994700551033,
+  "max_delta_1_over_512": 0.0023570656776428223,
+  "retained_variance": 0.9691424369812012,
+  "atlas_width": 136,
+  "shader_sha256": "cb9ae29b73d6ed3c1b6d5ca6ddbf2d8f48b63cf7327de6af9be66fba702d5bfe",
+  "field_sha256": "5bf880817b918cab0449ec5a816cd5659aaeb0e6adb9c309aa3647f03c032e37"
+}

@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const glyphs={stack:'M3 7l9-4 9 4-9 4z M3 12l9 4 9-4 M3 17l9 4 9-4',frame:'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5 M7 7h10v10H7z',expand:'M8 3H3v5m18 8v5h-5M3 3l6 6m12 12-6-6',sliders:'M3 6h8m4 0h6M3 12h3m5 0h10M3 18h10m5 0h3 M11 3v6M7 9v6m7 0v6',note:'M4 4h16v12l-5 5H4z M14 21v-6h6 M8 8h8m-8 4h5',history:'M3 11a9 9 0 1 1 2 7 M3 4v7h7 M12 7v5l3 2',search:'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0m-2 5 6 6',refresh:'M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6 M4 14a8 8 0 0 0 14 4l3-3m0 6v-6h-6',upload:'M12 16V3m-5 5 5-5 5 5 M4 15v5h16v-5',plus:'M12 5v14M5 12h14',image:'M3 4h18v16H3z M4 17l5-5 3 3 3-5 5 7 M7 8h.1',model:'M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5m-9 5v10',motion:'M14 3h.1 M10 7l4-1 2 4 4 1 M4 10l5-3 3 4-3 4-5 1m8-5 3 4 1 6',audio:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',music:'M8 17V6l12-3v12m-12 2a3 2 0 1 1-6 0 3 2 0 0 1 6 0m12-2a3 2 0 1 1-6 0 3 2 0 0 1 6 0',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',play:'M7 4l13 8-13 8z',pause:'M8 5v14m8-14v14',pin:'M5 4h14v16l-7-4-7 4z',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 6v6l4 2'};
 function icon(name){return '<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="'+(glyphs[name]||glyphs.image)+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
-const groups={all:['全部资产','stack'],art:['美术','image'],ui:['界面','frame'],world:['场景','model'],shader:['着色器','sliders'],reference:['实机参考','frame'],motion:['动作动画','motion'],sound:['音效','audio'],music:['音乐','music']};
+const groups={all:['全部资产','stack'],film:['实机演出','motion'],source:['原片分镜','frame'],script:['脚本','sliders'],art:['美术','image'],ui:['界面','frame'],world:['场景','model'],shader:['着色器','sliders'],reference:['实机参考','frame'],motion:['动作动画','motion'],sound:['音效','audio'],music:['音乐','music']};
 const kinds={image:'图像',text:'资源源码',scene:'场景布景',font:'字体',icon:'按键图示',hdr:'环境贴图',motion:'动作动画',model:'三维模型',audio:'音频',video:'动画片段'};
 const contextFields=['build','scene','device','steps','moment','expected'];
 const contextLabels=['构建版本','场景 / 机位','设备','操作步骤','观察时刻','预期结果'];
@@ -39,6 +39,8 @@ const tiles=new IntersectionObserver(changes=>{for(const {target,isIntersecting}
 function watchTiles(container){container.querySelectorAll('[data-thumb]').forEach(node=>tiles.observe(node))}
 function thumbnailContent(a){
   if(a.reference)return '<img loading="lazy" alt="" src="'+mediaURL(a.reference)+'">';
+  if(a.poster)return '<img loading="lazy" alt="" src="'+mediaURL(a.poster)+'">';
+  if(a.group==='source')return icon('motion');
   return ['image','icon','hdr'].includes(a.kind)?'<img loading="lazy" alt="" src="'+mediaURL(a.id)+'">':a.kind==='video'?'<video muted preload="metadata" src="'+mediaURL(a.id)+'#t=0.1"></video>':icon(typeIcon(a));
 }
 function thumbAttr(a){return ['motion','model'].includes(a.kind)?' data-thumb="'+esc(a.id)+'"':''}
@@ -86,7 +88,8 @@ async function startPlayback(automatic=false){
 $('play').onclick=safe(()=>running?stop():startPlayback());
 $('time').oninput=e=>{stop();seek(e.target.value)};
 function clearStage(){stop();readyStage=false;$('snapLabel').hidden=true;spinning=false;$('spin').setAttribute('aria-pressed','false');
-  $('resetView').hidden=true;$('spin').hidden=true;controller?.abort();model?.dispose();model=null;if(media){media.removeAttribute('src');media.load();media=null}controller=new AbortController();duration=0;t=0;$('surface').replaceChildren();$('transport').hidden=true;$('stageTag').textContent=''}
+  for (const id of ['resetView','faceView','profileView','inspectModel','spin']) $(id).hidden=true;
+  controller?.abort();model?.dispose();model=null;if(media){media.removeAttribute('src');media.load();media=null}controller=new AbortController();duration=0;t=0;$('surface').replaceChildren();$('transport').hidden=true;$('stageTag').textContent=''}
 function meta(extra=[]){const a=selected;if(!a)return;$('meta').innerHTML=[a.path.split('.').pop().toUpperCase(),...extra,groups[a.family]?.[0]||a.family].filter(Boolean).map(s=>'<span>'+esc(s)+'</span>').join('')}
 async function waveform(a,signal){
   const host=$('surface'), wrap=document.createElement('div');wrap.className='soundWave';
@@ -115,18 +118,24 @@ function assetCard(a) {
     '<dl>'+(a.id===a.path?'':field('编号',a.id))+field(a.role==='候选稿'?'候选版本':'当前版本',a.revision)+
     field('文件',a.path)+field('来源',a.source)+field('授权',a.license)+
     field('项目引用',a.uses.length?a.uses.join('、'):a.role==='候选稿'?'等待接入':'未发现直接文件引用')+'</dl>'+
+    (a.screening?'<p><a class="assetLink" href="/screening/#'+encodeURIComponent(a.screening)+'">在实机放映室逐帧审看 ↗</a></p>':'')+
+    (a.alternate && !a.model && assetsById.has(a.alternate)?'<p><button type="button" class="assetLink" data-compare>同机位换成'+(a.portrait && a.role==='建模对照'?'游戏版':'曲面版')+' ↗</button></p>':'')+
+    (a.reels?.length?'<p>查看实机 '+a.reels.map(id=>'<a class="assetLink" href="/screening/#'+encodeURIComponent(id)+'">'+esc(assetsById.get('reel/'+id)?.name||id)+'</a>').join('　')+'</p>':'')+
     (target?'<p>对应资源 '+link(target.id,target.name)+'</p>':'')+
     (choice?'<p>已选用 '+link(choice.id,choice.name)+'</p>':'')+
     (a.chosen?'<p>已选作替换稿，当前游戏仍读取对应资源。</p>':'')+
     (related.length?'<p>候选稿 '+related.map(row=>link(row.id,row.name)).join(' ')+'</p>':'')+
     '<div class="eventActions">'+actions.map(label=>'<button type="button" data-decision="'+label+'">'+label+'</button>').join('')+'<button type="button" data-locate>复制定位</button></div></div>';
 }
-function openAsset(a){
+function openAsset(a,jump){
   if(!a)return;
   switchView(false);category=a.group;$('query').value='';
-  page=Math.max(0,Math.floor(listItems().indexOf(a)/size));filters();return select(a);
+  page=Math.max(0,Math.floor(listItems().indexOf(a)/size));filters();return select(a,jump);
 }
 $('assetCard').onclick=safe(async e=>{
+  if(e.target.closest('[data-compare]')&&selected?.alternate&&model){
+    return openAsset(assetsById.get(selected.alternate),{view:model.view()});
+  }
   const piece=e.target.closest('[data-piece]');
   if(piece) return openAsset(assetsById.get(piece.dataset.piece));
   if (e.target.closest('[data-locate]') && selected) {
@@ -185,7 +194,7 @@ async function select(a, jump){
       const ready=new Promise((resolve,reject)=>{player.onloadedmetadata=resolve;player.onerror=()=>reject(Error('浏览器无法解码此媒体'));signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true})});
       if(a.kind==='video'){player.playsInline=true;$('surface').replaceChildren(player)}else void waveform(a,signal);
       player.src=mediaURL(a.id);
-      await ready;if(id!==version)return;duration=player.duration;meta([seconds(duration)]);$('transport').hidden=false;seek(jump?.time??0);
+      await ready;if(id!==version)return;duration=player.duration;meta([seconds(duration)]);$('transport').hidden=false;seek(jump?.time??a.clip_start??0);
     }else{
       $('surface').textContent='正在载入三维预览…';const {modelStage}=await import('./stage.js');if(id!==version)return;
       const loaded=await modelStage($('surface'),a,signal,assetsById);if(id!==version){loaded.dispose();return}model=loaded;
@@ -193,6 +202,17 @@ async function select(a, jump){
       if(a.kind==='motion'){duration=Math.max(.001,a.duration);$('transport').hidden=false;seek(jump?.time||0);meta([seconds(duration)])}
       else meta(['可旋转预览']);
       $('resetView').hidden=false;$('spin').hidden=false;
+      const params=new URLSearchParams(location.search);
+      const directLink=params.get('asset')===a.id;
+      if(!jump?.view&&directLink)model.inspect(params.get('surface'));
+      $('inspectModel').hidden=!model.supportsClay;
+      $('inspectModel').value=model.view().surface;
+      $('faceView').hidden=$('profileView').hidden=!a.portrait&&(a.model||a.id)!=='art/characters/field_swordsman.glb';
+      if(!$('faceView').hidden && a.kind==='model'){
+        $('stageTag').textContent='待机姿势 · 拖动看侧面';
+        const angle=params.get('view');
+        if(!jump?.view&&directLink&&['face','front','side'].includes(angle))model.portrait(angle);
+      }
     }
     readyStage=true;
     $('snapLabel').hidden=['text','font'].includes(a.kind);
@@ -211,6 +231,13 @@ $('query').oninput=safe(filtered);
 $('pages').onclick=e=>{const b=e.target.closest('[data-step]');if(b){page+=Number(b.dataset.step);renderList();$('list').scrollTop=0}};
 $('list').onclick=safe(async e=>{const row=e.target.closest('[data-id]');if(row)await select(assets.find(a=>a.id===row.dataset.id))});
 
+function fixedAngle(angle){
+  spinning=false;model?.rotate(false);$('spin').setAttribute('aria-pressed','false');
+  model?.portrait(angle);
+}
+$('faceView').onclick=()=>fixedAngle('front');
+$('profileView').onclick=()=>fixedAngle('side');
+$('inspectModel').onchange=e=>model?.inspect(e.target.value);
 $('resetView').onclick=()=>{model?.reset();spinning=false;model?.rotate(false);$('spin').setAttribute('aria-pressed','false')};
 $('spin').onclick=()=>{spinning=!spinning;model?.rotate(spinning);$('spin').setAttribute('aria-pressed',String(spinning))};
 $('full').onclick=safe(async()=>{const s=$('stage');if(s.requestFullscreen)await s.requestFullscreen();else s.classList.toggle('zoom')});
@@ -289,6 +316,7 @@ async function act(e){
   if(!a)throw Error('资产已移出目录');
   switch(btn.dataset.cmd){
     case 'jump':
+      if(row.shot){location.href='/screening/?note='+encodeURIComponent(row.id)+'#'+encodeURIComponent(row.shot.clip);return}
       switchView(false);category=a.group;$('query').value='';page=Math.floor(listItems().findIndex(v=>v.id===a.id)/size);filters();await select(a,row);$('stage').scrollIntoView({block:'nearest'});break;
     case 'copy':{
       const task=['资产修改请求',a.name,a.path,'资产 ID  '+a.id,'版本  '+row.revision,'注释 ID  '+row.id,'复现链接  '+location.origin+'/?note='+encodeURIComponent(row.id),'记录时间  '+fmt(row.at),row.time!=null?'预览时间  '+seconds(row.time):'静态素材',...contextFields.map((key,i)=>row.context?.[key]?contextLabels[i]+'  '+row.context[key]:'').filter(Boolean),row.view?'预览视角  '+JSON.stringify(row.view):'',row.snapshot?'反馈截图  '+location.origin+'/api/snapshot?id='+encodeURIComponent(row.id):'',a.target?'对应正式资源  '+a.target:'','修改意见  '+row.text,'处理后请说明实际改动和验收结果。'].join('\n');
@@ -313,6 +341,39 @@ $('import').onclick=()=>{
   const update=()=>{$('file').value='';$('file').accept=formats[pick.value];$('formatHint').textContent=formats[pick.value].replaceAll('.','').replaceAll(',',' / ').toUpperCase()+' · 单个文件最多 64 MB'};
   pick.onchange=update;update();
 };
+$('pack').onclick=()=>{
+  modal('导入素材包','<p class="helper">先在本机读取清单。勾选的 GLB 和内嵌动作只存入候选库，原件和正式模型保持不动。</p><label class="smallLabel" for="packFile">素材包 · 64 MB 以内</label><input id="packFile" required type="file" accept=".zip,.tar,.tar.gz,.tgz,.tar.xz,.7z"><p id="packTip" class="helper">Mac 可读 ZIP、TAR 和 7z。其他系统使用 ZIP。</p><div id="inventory"></div><label for="packSource" class="smallLabel">作者与来源</label><input id="packSource" maxlength="250" required><label for="packLicense" class="smallLabel">授权说明</label><input id="packLicense" maxlength="250" required placeholder="例如：本项目原创">','导入所选',async()=>{
+    const selection=Array.from($('inventory').querySelectorAll('input:checked'),x=>x.value);
+    if(!selection.length)throw Error('请勾选要保留的模型');
+    const params=new URLSearchParams({source:$('packSource').value,license:$('packLicense').value});
+    for(const hash of selection)params.append('select',hash);
+    const file=$('packFile').files[0];
+    const r=await fetch('/api/packs/import?'+params,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file}),result=await r.json();
+    if(!r.ok)throw Error(result.error);
+    assets=await api('/api/catalog');assetsById.clear();for(const entry of assets)assetsById.set(entry.id,entry);
+    await openAsset(assetsById.get(result.assets[0]));notify('已登记 '+result.assets.length+' 个候选模型及其动作');
+  });
+  const field=$('packFile'),inv=$('inventory'),tip=$('packTip'),submit=$('modalSubmit');
+  submit.disabled=true;
+  inv.onchange=()=>{submit.disabled=!inv.querySelector('input:checked')};
+  field.onchange=safe(async()=>{
+    inv.replaceChildren();submit.disabled=true;const file=field.files[0];if(!file)return;
+    if(file.size>64*1024*1024){tip.textContent='文件超过 64 MB';return}
+    tip.textContent='正在读取包内目录…';
+    const response=await fetch('/api/packs/scan',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file}),info=await response.json();
+    if(!field.isConnected||file!==field.files[0])return;
+    if(!response.ok){tip.textContent=info.error;return}
+    tip.textContent=info.reader+' · '+info.files.length+' 个独立模型';
+    for(const part of info.files){
+      const card=document.createElement('label'),box=document.createElement('input'),description=document.createElement('span');
+      box.type='checkbox';box.value=part.hash;
+      const actionNames=part.clips.map(key=>({Idle:'待机',Walk:'行走',Sword:'挥剑',Invoke:'咏唱'})[key]||key);
+      description.textContent=part.path+'\n'+part.meshes+' 网格  ·  '+part.skeleton+' 骨骼  ·  '+part.clips.length+' 动作'+(actionNames.length?'\n'+actionNames.join('  /  '):'');
+      card.append(box,description);inv.append(card);
+    }
+  });
+};
+
 async function capturePreview(){
   const host=$('surface'), bounds=host.getBoundingClientRect();
   if(!bounds.width||!bounds.height)return null;
@@ -431,6 +492,7 @@ safe(async()=>{
   if(!noteId){const requested=new URLSearchParams(location.search).get('asset');if(requested){assets=await api('/api/catalog');for(const a of assets)assetsById.set(a.id,a);if(assetsById.has(requested)){await openAsset(assetsById.get(requested));return}}await load();const tab=new URLSearchParams(location.search).get('tab');if(tab==='wall')switchView(false,true);if(tab==='history'){switchView(true);await history()}return}
   assets=await api('/api/catalog');for(const a of assets)assetsById.set(a.id,a);
   const note=await api('/api/note?id='+encodeURIComponent(noteId)).catch(()=>null),a=assetsById.get(note?.asset);
+  if(note?.shot){location.replace('/screening/?note='+encodeURIComponent(note.id)+'#'+encodeURIComponent(note.shot.clip));return}
   if(!a){await filtered();notify('此记录或素材不在当前项目中');return}
   category=a.group;page=Math.floor(listItems().indexOf(a)/size);filters();await select(a,note);
 })();

@@ -1,0 +1,75 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SAO world ready at 2854 ms; world setup 455 ms
+PASS  XR rig accepts an initialized interface
+PASS  HUD lives on the spatial panel
+PASS  Title follows a turned head before entering
+PASS  Gaze and right pinch enter the meadow
+PASS  Left pinch opens the floating menu
+PASS  Spatial equipment row opens the skill book
+PASS  Spatial selection equips frost
+PASS  Held weapon follows the tracked pinching hand
+PASS  A spatial pinch aims frost at the actual river
+PASS  System menu arms ground travel
+PASS  Travel places the capsule on clear ground
+PASS  Quest starts the trial at the crystal
+PASS  Item preview waits for confirmation
+PASS  The single-handed sword uses the normal melee action
+PASS  First pinch arms the slash
+PASS  Pinch drag cuts physical blocks in world space
+PASS  Room-scale side step moves the capsule once
+PASS  Spatial menu sits 1.7 m ahead
+PASS  Slow wrist drift does not open spells
+PASS  A diagonal wrist motion does not open a menu
+PASS  Downward gesture opens the system menu
+PASS  Leftward gesture closes the menu
+PASS  Mixed mode switches both compositor and virtual room
+PASS  Measured plane mesh collides in tracking coordinates
+PASS  Removing an anchor removes its collision
+PASS  Full immersion restores the saved virtual world
+PASS  Packaged action map includes both controller profiles
+PASS  Tracked controller selects a world-space button without the eye ray
+PASS  A stationary tracked blade does not cause damage
+PASS  A moving tracked blade damages the target on its swept path
+PASS  Grip blocks attacks only from the front
+PASS  Right stick turns 30 degrees once around the tracked head
+PASS  Recentering the stick enables the next snap turn
+PASS  Right Options opens the system menu
+PASS  Cross selects the button using the latest controller pose
+PASS  Right grip selects the staff and R2 starts casting
+PASS  Losing Sense tracking cancels the held cast
+PASS  R3 cycles to the next spell
+PASS  L3 opens the nine-spell palette
+PASS  Stick moves focus and R2 equips without aiming at a button
+PASS  Right deflection moves from category into its submenu
+PASS  Left deflection returns to the category rail
+PASS  Settings swaps casting and support hands
+PASS  Fan spell layout can be selected
+PASS  With hands reversed L3 cycles spells
+PASS  Switching from wrist to palm after tracking loss is not a swipe
+PASS  Reacquiring the wrist does not send an upstroke
+PASS  A horizontal lead-in does not open a menu
+PASS  A short downward wrist stroke opens a reachable rail without waiting for release
+PASS  A nearby unpinched fingertip pulls the category glass downward
+PASS  Reversing fingertip motion flexes only the glass, without switching or rippling
+PASS  Liquid deformation does not move category hit geometry
+PASS  Loss of hand tracking springs back without a ripple
+PASS  A real touch confirms the category and starts one ripple
+PASS  Ripple advances without being retriggered by a held gesture
+PASS  Live gaze grows only the unselected glass and does not confirm
+PASS  Selecting a potion previews its actual 3D bottle
+PASS  Releasing a dragged bottle places one physical item on the ground
+PASS  The placed item can be picked back up
+PASS  A large scene is represented by a moving miniature inside a clear orb
+PASS  A short upward wrist stroke opens spells without waiting for release
+PASS  Support-hand spell drops into the operating palm socket
+PASS  A straight controller downstroke opens the rail without a button
+PASS  Native compositor adapter receives authored interactive region IDs
+PASS  Category glyph stays in place after expanding a submenu
+PASS  Open menu follows a room-scale step
+PASS  A straight controller upstroke opens spells without a button
+PASS  Live OpenXR gaze highlights a spell without equipping it
+PASS  Unsupported gaze drops cleanly back to the controller
+PASS  A visionOS selection ray is never replayed as continuous gaze
+PASS  Gameplay clears native gaze targets
+71 XR checks, 0 failed

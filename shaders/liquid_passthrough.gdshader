@@ -1,10 +1,13 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, fog_disabled, depth_draw_always;
+render_mode unshaded,cull_disabled,fog_disabled;
 #include "res://shaders/liquid_field.gdshaderinc"
 void fragment(){
-	vec4 field=glass_field(UV*vec2(1280.0,720.0));
-	vec2 normal=glass_normal(field.x);
-	if(field.x>0.65){ discard; }
-	ALBEDO=optical_glass(vec3(.25,.28,.32),field,normal);
-	ALPHA=(.075+thickness*.035+under_letters(UV*vec2(1280.,720.))*.19+field.y*.46+field.w*.08)*(1.0-smoothstep(-.65,.65,field.x));
+	vec2 p=UV*vec2(1280.,720.);
+	vec4 f=glass_field(p);
+	Lens g=lens_at(p,f,VIEW.xy);
+	if(f.x>14.){ discard; }
+	float mask=under_letters(p);
+	float rim=length(g.shine);
+	ALBEDO=mix(g.tint*g.tint*.29,vec3(.015,.033,.052),mask)+g.shine;
+	ALPHA=mix(g.shadow,clamp(.08+g.fog*.42+mask*.43+rim*.54,.08,.95),g.alpha);
 }

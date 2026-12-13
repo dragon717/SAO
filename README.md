@@ -1,23 +1,31 @@
 # 刀剑神域 · 风见原野
 
-一个可以直接游玩的 Godot 4.8 RC1 单人原型。场景设在艾恩葛朗特第一层。木屋、石拱廊、瞭望塔和木桥共用一套构件破坏系统。两种视角操作同一个角色，切换镜头后会保留地表、碎块、技能选择和试炼进度。
+一个可以直接游玩的 Godot 4.8 单人原型。场景设在艾恩葛朗特第一层。木屋、石拱廊、瞭望塔和木桥共用一套构件破坏系统。两种视角操作同一个角色，切换镜头后会保留地表、碎块、技能选择和试炼进度。
+
+[角色与场景的制作方法](docs/角色与场景.md) · [本轮实机图、录像和检查记录](docs/原野对照/制作与验收.md) · [美术参考及来源](docs/美术来源.md)
 
 ## 一键启动
 
-- **Mac 桌面**。双击 [启动游戏.command](启动游戏.command)。
-- **Windows 桌面**。把整个工程解压到本地目录，双击 [启动游戏-Windows.cmd](启动游戏-Windows.cmd)。脚本使用 Windows PowerShell，按系统架构选择引擎。
+- **资产 GM**。双击 [启动资产GM.command](启动资产GM.command)，从「角色」看双版环拍、静止灰模和动作。
+
+- **Mac 桌面**。双击 [启动游戏（平面游戏）.command](启动游戏（平面游戏）.command)。
+- **Windows 桌面**。把整个工程解压到本地目录，双击 [tools/launch/windows/启动游戏（平面游戏）.cmd](tools/launch/windows/启动游戏（平面游戏）.cmd)。脚本使用 Windows PowerShell，按系统架构选择引擎。
 - **Vision Pro 全沉浸 VR**。先完成下面的头显配对和首次签名配置，再在 Mac 双击 [启动VisionPro-VR.command](启动VisionPro-VR.command)。它会识别可用的真机、编译签名、安装，然后重新打开头显上的 SAO。
 
-两个桌面入口首次运行时会下载并校验项目专用的 Godot 4.8 RC1，再导入资源。Mac 默认安装在 `~/Library/Application Support/SAO/Godot/4.8-rc1`，Windows 在 `%LOCALAPPDATA%\SAO\Godot\4.8-rc1`，可用 `SAO_GODOT_DIR` 指定已有的专用目录。游戏运行时可离线。[官方引擎下载](https://github.com/godotengine/godot-builds/releases/tag/4.8-rc1)
+- **Android XR**。双击 [启动AndroidXR-VR.command](启动AndroidXR-VR.command) 会检查一台已授权的 Quest 或 PICO，构建、安装并启动。只导出和只检查连接的方式见下文。
+
+桌面启动器找不到引擎时会下载并校验 Godot 4.8 RC1。本次 Mac 实测使用该目录内现有的 `4.8.stable.official.6b1d9928d`。核对导出模板时用引擎实际版本。Mac 默认安装在 `~/Library/Application Support/SAO/Godot/4.8-rc1`，Windows 在 `%LOCALAPPDATA%\SAO\Godot\4.8-rc1`，可用 `SAO_GODOT_DIR` 指定已有的专用目录。游戏运行时可离线。[官方引擎下载](https://github.com/godotengine/godot-builds/releases/tag/4.8-rc1)
 
 桌面启动器默认使用 **127.0.0.1 的 TCP 46172** 标记运行中的游戏。双击时如果端口被占用，脚本会关闭当前用户有权终止的监听进程，等端口释放后启动新实例，当前游戏进度会重开。可用环境变量 `SAO_LAUNCH_PORT` 改端口。传入 `--editor`、`--headless` 等 Godot 参数的 Mac 开发命令仍沿用原来的运行方式。
 
-WASD 移动，鼠标转向，空格跳跃。轻按 Shift 冲刺，长按疾跑。V 在第一人称和肩后第三人称间切换。数字 1–9 或滚轮选择技能，Tab 打开剑技手册。Esc 或按住右键向下划打开浮空菜单，M 切换声音，G 按住正面格挡，R 打开当前区域的复原确认窗。绿色勾或 Enter 确认，红色叉或 Esc 取消。
+WASD 移动，鼠标转向，空格跳跃。轻按 Shift 冲刺，长按疾跑。V 在第一人称和肩后第三人称间切换。数字 1–9 保留原九术，0 选凝水，滚轮可循环选择。Tab 打开法术手册。B 打开剑技页，用 1–9 选招。F 或左键起招，雷闪按画线方式释放。Esc 或按住右键向下划打开浮空菜单，M 切换声音，G 按住正面格挡，R 打开当前区域的复原确认窗。绿色勾或 Enter 确认，红色叉或 Esc 取消。
 
 ## 资产 GM
 
-双击 [启动资产GM.command](启动资产GM.command)（Mac）或 [启动资产GM.cmd](启动资产GM.cmd)（Windows），浏览器会打开[本地工作台](http://127.0.0.1:46173/)。需要 Python 3.7 或更新版本。四件随身装备和九种施法音效用项目 Godot 按需生成预览，首次使用可先启动一次桌面游戏。可用 `GODOT_BIN` 指定引擎，`SAO_GM_PORT` 更改 GM 端口。
+双击 [启动资产GM.command](启动资产GM.command)（Mac）或 [tools/launch/windows/启动资产GM.cmd](tools/launch/windows/启动资产GM.cmd)（Windows），浏览器会打开[本地工作台](http://127.0.0.1:46173/)。需要 Python 3.7 或更新版本。四件随身装备和十种施法音效用项目 Godot 按需生成预览，首次使用可先启动一次桌面游戏。可用 `GODOT_BIN` 指定引擎，`SAO_GM_PORT` 更改 GM 端口。
 
+- **看模型。** [正侧面灰模](http://127.0.0.1:46173/?asset=art%2Fcharacters%2Ffield_swordsman.glb&view=side&surface=clay)可切换材质、灰模和游戏三角线框。拖动旋转，滚轮缩放。资产卡里的「同机位换成曲面版」保留相机和材质设置。对照版只在本地制作目录里。
+- **看演出。** [实机放映室](http://127.0.0.1:46173/screening/#evening)用逗号、句号逐帧前后移。影片和对应资产相互跳转。原片分镜按时间定位，文件留在本机。试拍先选镜头、修改草稿、查看 Godot 生成的帧，决定采用时才写入 [演出参数](art/direction/cues.json)。双击 [离线页](docs/原野对照/index.html) 可看已存影片，写批注、试拍和试玩使用本地服务。
 - **看资产。** 在素材库搜索「单手剑」能旋转游戏使用的剑，搜索「挥剑」能播放剑士 GLB 中的动作并拖到指定帧。资产卡列出源文件、内容版本、来源、授权说明与直接引用。着色器显示源代码，原野布景附实机参考图。
 - **选稿。** 从「导入候选稿」选择对应项目资源，填写来源与授权。候选稿和正式文件可以互相跳转。「选用」把该稿登记为下一次替换的目标。正式资源卡会同时给出工作区文件版本和已选候选稿，游戏在人工接入后使用新文件。素材墙支持勾选多项批量通过或退修。
 - **交接问题。** 例如桌面打开浮空菜单，选 Self → Items → 单手剑，点绿勾装备，再收起菜单。打开「浮空菜单图标」的「问题卡」，记录机位、操作、观察时刻和预期效果，可附桌面或头显的实机截图。对动作、音视频也可以直接拖预览时间轴记录反馈。「复制给 AI」会带上版本、时间点、视角、截图及本机复现链接。处理后可回填结果；「AI 评审」可按需交由本机已登录的 Codex CLI 给建议。
@@ -32,6 +40,13 @@ WASD 移动，鼠标转向，空格跳跃。轻按 Shift 冲刺，长按疾跑�
 选择 **Quest → 地区转移 → 回廊竞技场** 即可到达直径 25 米的浮空圆台。走近水晶接受山猪讨伐。原野和竞技场分别保留试炼、地表、碎块、时停和回溯历史。标题或 System 中的「操作教程」支持逐页查看。[竞技场实机截图](docs/回廊竞技场实机.png)
 
 ## Vision Pro
+
+### 从 Xcode 打包或安装到真机
+
+1. 在仓库根目录运行 `./tools/launch/export_vision.zsh --xcode-package`。脚本将当前工作区导出为独立的 Xcode 工程，终端会打印工程和 ZIP 的路径。更新游戏内容后重新运行；每次导出都会生成新目录，不会覆盖旧工程里的签名设置。
+2. 打开 `SAOMeadow.xcodeproj`。如果从 ZIP 打开，请先完整解压，工程、Godot 引擎库和 `SAOMeadow.pck` 要留在同一个目录。编译不需要安装 Godot，也不依赖原仓库。目标是 **visionOS 26 或更新版本的 Vision Pro 真机**，不支持模拟器。
+3. 在 **SAOMeadow → TARGETS → SAOMeadow → Signing & Capabilities** 勾选 **Automatically manage signing** 并选择自己的 **Team**。如果默认 Bundle Identifier 不可用，改成该 Team 可用的唯一标识；如果是更新已安装的版本，则沿用原标识和 Team。
+4. **真机安装**：按下节配对后，在 Xcode 顶部选已配对的 Vision Pro，按 **⌘R** 安装并运行。**制作归档**：目标选 **Any visionOS Device (arm64)**，点击 **Product → Archive**。归档后可在 Organizer 中按账号支持的方式分发，分发仍需要相应的签名权限。
 
 ### 将头显连接到 Mac 和 Xcode
 
@@ -50,7 +65,7 @@ WASD 移动，鼠标转向，空格跳跃。轻按 Shift 冲刺，长按疾跑�
 默认右手负责操作，左手负责移动和取法术。在 **System → 操作手** 可以互换，**System → 法术栏** 可选竖列或扇形，两项设置会在头显上保存。
 
 - **人物菜单**。L2 或 Options 开关。菜单内任一摇杆可上下左右选项，R2 或右手 × 确认。移动手柄射线可重新指向其他按钮。
-- **换法术**。在游戏中短按 **R3** 切下一个法术。短按 **L3** 展开全部九个法术，摇杆选中后按 R2 装备。左手主操时，快捷切换改为 L3，列表改为 R3。
+- **换法术**。在游戏中短按 **R3** 切下一个法术。短按 **L3** 展开全部十个法术，摇杆选中后按 R2 装备。左手主操时，快捷切换改为 L3，列表改为 R3。
 - **移动与战斗**。左摇杆移动，右摇杆横拨分段转向 30°。右手 ○ 进入地面转移，R2 确认。R1 切剑与杖，L1 格挡，持杖用 R2 施法，持剑直接挥动手柄。
 
 ### 裸手空间交互
@@ -59,25 +74,27 @@ WASD 移动，鼠标转向，空格跳跃。轻按 Shift 冲刺，长按疾跑�
 
 从 **Self → Items** 捏住血瓶、剑或杖，手中会出现对应的 3D 物体。拉出后在平坦地面上方松手可放置，再对准地上物品捏合可收回。回廊记忆球内展示本项目的微缩竞技场。体积较大的场景通过球中模型呈现；这条路径使用本地 Godot 资源。每件物品在背包和地面之间移动，不会复制。
 
-**厚底透镜**。桌面与头显共用连续的厚度参数，System 中可拖动滑条。清晰的游戏画面从按钮透出，加宽的边缘产生折射，只有文字后面的局部遮罩采用高斯模糊。MR 用透明度显示系统合成的真实环境。复原等危险操作使用淡红色，仍要主动确认。[Mac 透镜预览](预览液态玻璃.command)
+**厚底透镜**。桌面与头显共用连续的厚度参数，System 中可拖动滑条。清晰的游戏画面从按钮透出，加宽的边缘产生折射，只有文字后面的局部遮罩采用高斯模糊。MR 用透明度显示系统合成的真实环境。复原等危险操作使用淡红色，仍要主动确认。[放映室的玻璃实机片段](docs/原野对照/index.html#meadow)
 
 菜单的分类图标保持原位，展开时玻璃连接处先变细再分开；二级列表从选中行展开，再点同一行会收回。拖住窗头，窗口和命中区域一起移动，中间分类栏保留原位。打开的窗口随玩家平移。裸手或手柄均可沿直线下划呼出人物菜单、上划呼出法术栏；Mac 上按住右键做同样的上下划动。[参考录像](https://www.bilibili.com/video/BV1t4TrzhELC/) · [本地展开过程](docs/液态玻璃实机对照.jpg)
 
 设备支持且已授权时，OpenXR 实时注视可放大焦点并轻微偏移高光，确认仍由手指或扳机完成。visionOS 的系统注视后端已单独编译验证，部署该后端需使用相应引擎模板；标准 RC1 模板继续提供捏合时的选择射线。[visionOS 注视适配与验证范围](native/visionos/hover/README.md)
 
-**Xcode 分批构建**使用本机 `build/visionOS-batches/current.json` 指定的 PCK。按 ⌘R 时构建阶段会校验 SHA-256 并将该批资源复制进最终应用。美术实验留在本地。需要发布已验收的新批次时使用 `./导出VisionPro.command --stage-current`。构建日志中可搜索 `SAO bundled game SHA-256` 核对当前批次。
+**Xcode 分批构建**使用本机 `build/visionOS-batches/current.json` 指定的 PCK。按 ⌘R 时构建阶段会校验 SHA-256 并将该批资源复制进最终应用。美术实验留在本地。需要发布已验收的新批次时使用 `./tools/launch/export_vision.zsh --stage-current`。构建日志中可搜索 `SAO bundled game SHA-256` 核对当前批次。
 
 - **施法与挥剑**。装备元素杖可捏合蓄力、拖动或施法。装备单手剑后，裸手捏合可近战攻击。接入持续追踪的手柄时按剑尖移动速度与扫过的路径判定命中，左握把格挡正面攻击，右握把切换持剑与持杖。
 - **转移与透视**。在虚拟场景可用左摇杆或 System 中的「转移到视线落点」。System → 进入现实空间会请求系统透视，保留试炼水晶与敌人。允许世界感知后，ARKit 的水平和垂直平面网格参与碰撞和接影。拒绝授权或设备暂时没有识别到地面时，使用水平参考地面。
-- **真机工程**。将配套 `visionos.zip` 放入专用编辑器的 `editor_data/export_templates/4.8.rc1/` 后，双击导出脚本。它把 ARKit 桥接编入 Xcode 工程并构建未签名 arm64 应用。用自己的 Team 和 Bundle Identifier 签名后可部署至已配对的设备。[导出 Vision Pro](导出VisionPro.command) · [Godot 官方说明](https://godotengine.org/article/godot-apple-vision-pro/)
+- **真机工程**。将配套 `visionos.zip` 放入编辑器对应版本的模板目录，执行 `./tools/launch/export_vision.zsh`。它把 ARKit 桥接编入 Xcode 工程并构建未签名 arm64 应用。用自己的 Team 和 Bundle Identifier 签名后可部署至已配对的设备。[导出 Vision Pro](tools/launch/export_vision.zsh) · [Godot 官方说明](https://godotengine.org/article/godot-apple-vision-pro/)
 
 ## Quest 和 Pico
 
 两个 Android 目标使用 Godot Mobile、OpenXR 和 OpenXR Vendors 5.2.0。共享的动作映射覆盖 Touch、Pico 4 及受运行时支持的手部交互。具备 Alpha Blend 的运行时可以从 System 进入现实空间。设备提供空间实体时，平面跟踪器的网格和姿态用于碰撞和接影。支持 90 Hz 的运行时会收到 90 Hz 刷新率请求。[Godot Android XR 部署说明](https://docs.godotengine.org/en/latest/tutorials/xr/deploying_to_android.html)
 
-双击导出脚本可分别生成 `build/Android/meta/SAOMeadow.apk` 和 `build/Android/pico/SAOMeadow.apk`。两者使用相同的应用 ID，以本地开发密钥签名。本机工具链已配置。换机需要 JDK 17、Android SDK Platform 36、Build Tools 36.1.0、platform-tools、cmdline-tools、Godot 配套的 `android_source.zip` 及调试密钥。专用编辑器的 Android 导出设置应指向这些工具。脚本在独立的构建目录加载厂商插件并校验下载摘要。[导出 Android XR](导出AndroidXR.command)
+执行 `./启动AndroidXR-VR.command --check` 只检查设备，`./启动AndroidXR-VR.command --build-only` 只生成两个 APK。加 `--target meta` 或 `--target pico` 可单独选择。输出为 `build/Android/meta/SAOMeadow.apk` 和 `build/Android/pico/SAOMeadow.apk`。两者使用相同的应用 ID，以本地开发密钥签名。本机工具链已配置。换机需要 JDK 17、Android SDK Platform 36、Build Tools 36.1.0、platform-tools、cmdline-tools、Godot 配套的 `android_source.zip` 及调试密钥。专用编辑器的 Android 导出设置应指向这些工具。脚本在独立的构建目录加载厂商插件并校验下载摘要。[导出 Android XR](启动AndroidXR-VR.command)
 
 ## 角色和分阶段验收
+
+先看 [头部同机位灰模](docs/原野对照/fig/角色/头部灰模.jpg) 和 [肩背轮廓](docs/原野对照/fig/角色/肩背灰模.jpg)，再看 [双版环拍](docs/原野对照/film/角色/两种建模·全身与脸部环拍.mp4)、[起步急停与衣摆](docs/原野对照/film/角色/两种建模·转身与回摆.mp4)、[同光着色对照](docs/原野对照/film/角色/头肩·同光对照.mp4) 和 [掌心夕光](docs/原野对照/film/角色/掌心·夕光.mp4)。主角可编辑原件在 [制作/角色](制作/角色/原野剑士.blend)。建筑单件由 [Blender 总场](制作/场景/风见原野与海岸.blend) 导出到 [四区构件表](art/world/assembly.json)，资产 GM 独立管理建筑组的坐标。
 
 玩家和竞技场守卫使用同一套 53 骨骼人形，原模采用 T 姿态。52 个面部形态键使用 ARKit 名称，运行时支持眨眼和表情权重输入。待机、行走、双臂咏唱和上半身挥剑经过动画树混合。自制动作可作为后续真人素材重定向的基线。[角色源模型](art/characters/field_swordsman.glb) · [人形骨骼映射](art/characters/humanoid_map.tres) · [Blender 生成脚本](tools/art/forge_swordsman.py)
 
@@ -90,11 +107,15 @@ WASD 移动，鼠标转向，空格跳跃。轻按 Shift 冲刺，长按疾跑�
 法杖的卷木、皮革握把、悬浮晶石和护符由原版程序生成。炎爆的六层法阵从外圈向内写出，龙卷从云底落下，奇点合拢时向外抛出符文。术式沿用本项目的输入和伤害判定，炎爆保留短蓄引爆和满蓄三次落点。[Small Magic 源码版本](https://github.com/alan313313/small-magic/tree/v2.2.1) · [版权声明](art/effects/small_magic/LICENSE.txt)
 
 
-双击 [试玩原野魔法.command](试玩原野魔法.command) 会直接以第三人称面向石拱廊，预选 5 号炎爆。按住左键约 1.65 秒：杖端聚光，法阵依次展开，第一颗陨星落下，随后两颗从不同路径撞向相邻区域。提前松手会释放一次紧凑的炎爆。每次撞击单独判定碰撞、震松构件并检查支撑。
+从资产 GM 的实机放映室选择「原野魔法」试玩，会直接以第三人称面向石拱廊，预选 5 号炎爆。按住左键约 1.65 秒：杖端聚光，法阵依次展开，第一颗陨星落下，随后两颗从不同路径撞向相邻区域。提前松手会释放一次紧凑的炎爆。每次撞击单独判定碰撞、震松构件并检查支撑。
 
-用 1 号流火点燃木屋或草地，再切 7 按住左键。风柱逐渐扩张，轻木先起，近处的重块随后受力；经过火场会带起余烬并照亮附近材质。移动准星可以牵引风眼。按 8 轻点可停时，长按可回放碎块、尚未落地的陨星、扬尘与闪光。战斗技能栏和手部术式槽使用原版九枚徽章。按 Tab 能查看九种动态法术小样。火球、冰晶、风带、陨石和场景法阵复用游戏里的模型、材质或生成逻辑。[录像对照与实施说明](docs/魔法与场景破坏对照.md)
+用 1 号流火点燃木屋或草地，再切 7 按住左键。风柱逐渐扩张，轻木先起，近处的重块随后受力；经过火场会带起余烬并照亮附近材质。移动准星可以牵引风眼。按 8 轻点可停时，长按可回放碎块、尚未落地的陨星、扬尘与闪光。战斗技能栏和手部术式槽使用原版九枚徽章。凝水单独使用水滴徽章。按 Tab 能查看十种动态法术小样。火球、冰晶、风带、陨石和场景法阵复用游戏里的模型、材质或生成逻辑。[录像对照与实施说明](docs/魔法与场景破坏对照.md)
 
 ## 进原野后可以试什么
+
+- **送春。** 到河岸，按 V 看第三人称，按住 H 等伙伴落到手心。望向水面再松开。头显可把手掌伸到伙伴下方，另一只手轻抚，再抬高手掌送出。试炼期间先完成战斗。
+- **云海归一。** 到有水汽、头顶无遮挡的位置，按 0 选凝水。用 Q 准备，按提示再输入四次 Q、空格或左键。每次有 3.2 秒，提前半秒也接收，错过可以等下一拍。用左右方括号切换 30、65、100 三档魔力，按 Esc 取消。头显里向上聚水再松开以准备，始终保留头部追踪。
+- **坐海上列车。** 浮空菜单选 Quest → 地区转移 → 风见海岸，列车停稳时在站台按 E 上车，V 换座，E 回站。T 切换夕照，K 进出海草林。
 
 - **切拱门再让它复原。** 面向石拱廊，按 9，先点一下左键停住现场，再按住左键横划过石柱，松手出斩。斩线决定切面。切断承重部分后，上方砌块会倒下。按 8 并长按左键，可以看到倒塌过程倒放，断面重新合拢。右键可取消尚未释放的斩击。
 - **沿河造一条冰路。** 用 2 对准水面，按住左键并移动准星。冰面可以站立和行走，再用 1 击中结冰的位置会融冰。草地上的火会蔓延，用 2 可以灭火，用 4 可以让焦土重新开花。
@@ -110,7 +131,8 @@ WASD 移动，鼠标转向，空格跳跃。轻按 Shift 冲刺，长按疾跑�
 | 6 | 奇点 | 按住吸起周围构件，松开将它们弹散。 |
 | 7 | 龙卷 | 按住维持风柱，用准星牵引。风柱穿过燃烧中的地面会卷起火焰。 |
 | 8 | 时溯 | 轻点在停止和流动间切换。长按回放最近约 17 秒的世界状态，松开后从该时刻继续。玩家可在时停中走动。 |
-| 9 | 雷霆大斩 | 点击停时，再按住、拖划、松开切开建筑。 |
+| 9 | 雷闪 | 点击停时，再按住、拖划、松开切开建筑。 |
+| 0 | 凝水 | 按住聚水，松开泼出。浇灭火焰、浸湿毛束或给脚下补水，配合霜凝使用。 |
 
 ## 工程入口
 
@@ -121,12 +143,14 @@ WASD 移动，鼠标转向，空格跳跃。轻按 Shift 冲刺，长按疾跑�
 
 ## 验证
 
+Mac 上游戏窗口不在前台时，`python3 -B tools/launch/capture.py live` 可以请运行中的游戏保存自身画面。指定 `SAO_LAUNCH_PORT` 可区分实例。用 `python3 -B tools/launch/capture.py portrait --subjects studio --out build/check/studio` 在独立后台实例中取景。完整复验命令和限制见 [角色与场景](docs/角色与场景.md)。
+
 在项目根目录执行以下命令。检查会加载实际主场景，送入键鼠输入，并推进 Godot 物理帧。
 
 ```zsh
-./启动游戏.command --headless --fixed-fps 60 --script tests/sandbox.gd
-./启动游戏.command --headless --fixed-fps 60 --script tests/xr_controls.gd
-./启动游戏.command --headless --fixed-fps 60 --script tests/sorcery.gd
+./启动游戏（平面游戏）.command --headless --fixed-fps 60 --script tests/sandbox.gd
+./启动游戏（平面游戏）.command --headless --fixed-fps 60 --script tests/xr_controls.gd
+./启动游戏（平面游戏）.command --headless --fixed-fps 60 --script tests/sorcery.gd
 ```
 
 ## 参考与范围

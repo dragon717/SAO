@@ -1,3 +1,3 @@
 #!/bin/zsh
 set -eu
-exec python3 -B "${0:A:h}/tools/launch/vision.py"
+exec python3 -B "${0:A:h}/tools/launch/vision.py" "$@"

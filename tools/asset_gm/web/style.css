@@ -48,3 +48,13 @@ input[type=checkbox] {accent-color:var(--gold)}
 @media(max-width:850px) and (min-width:721px){.workspace{grid-template-columns:158px minmax(0,1fr) 230px}.mast{gap:8px}}
 @media(max-width:720px){.mast{gap:5px}.brand img{width:24px;height:24px}.workspace{display:flex;flex-direction:column}.wallbar{flex-wrap:wrap}.stage{min-height:300px}.filters{max-width:100%}.inspector{display:block}}
 .event.located {border-inline-start:2px solid var(--gold);padding-inline-start:8px}
+
+#inventory{display:grid;gap:8px;max-height:min(285px,35vh);overflow:auto}
+#inventory label{padding:11px 10px;display:flex;gap:10px;align-items:center;line-height:1.8;border:1px solid #47606a;cursor:pointer;border-radius:6px}
+#inventory input{margin:0;flex-shrink:0;accent-color:#f4d79e;width:16px;height:16px}
+#inventory label:has(:checked){background:#163e4a;border-color:#f4d79e}
+#inventory span{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+@media(max-width:740px){.mast nav,.tools,.topActions{flex-wrap:wrap;height:auto}.mast nav{max-width:98vw}.tools .filters{max-width:100%}.topActions{flex-shrink:0}}
+.stageTools{max-width:calc(100% - 55px);flex-wrap:wrap}
+.stageTools select{width:auto;cursor:pointer;min-height:27px}
+@media(max-width:480px){.stageTools:has(#faceView:not([hidden])) .viewName{display:none}}

@@ -1,0 +1,41 @@
+夕光
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 60 FPS...
+SAO world ready at 2155 ms; world setup 427 ms
+PASS  game is ready and hands are free
+First story frame 4
+contact max 0.0 moving error 0.00300002098083 distance to face 0.59875184297562 ground (15.86007, -0.17, 9.726205) gift true
+PASS  H goes from hover to palm to release
+PASS  no approach from underneath the glove
+PASS  palm and companion follow the moving left hand
+PASS  release clears the light and the hand
+PASS  companion arrives in the live landscape
+PASS  the chosen ray actually crossed the river
+PASS  a second invitation is accepted
+PASS  opening the menu releases the hand
+shots 455 9 palm checks, 0 failed
+
+初晴
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M3 Pro (Apple9)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 60 FPS...
+SAO world ready at 2388 ms; world setup 413 ms
+PASS  game is ready and hands are free
+First story frame 4
+contact max 0.0 moving error 0.00299978256226 distance to face 0.59846431016922 ground (15.86007, -0.17, 9.726205) gift true
+PASS  H goes from hover to palm to release
+PASS  no approach from underneath the glove
+PASS  palm and companion follow the moving left hand
+PASS  release clears the light and the hand
+PASS  companion arrives in the live landscape
+PASS  the chosen ray actually crossed the river
+PASS  a second invitation is accepted
+PASS  opening the menu releases the hand
+shots 455 9 palm checks, 0 failed
+
+录像帧偏移对齐
+story-sunset 469 [5, 5, 5, 5, 5, 5, 5, 5, 5]
+story-daylight 469 [5, 5, 5, 5, 5, 5, 5, 5, 5]

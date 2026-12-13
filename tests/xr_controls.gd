@@ -184,6 +184,16 @@ func run() -> void:
 	for i in 5: await physics_frame
 	check(game.player.position.x>before.x+.35 and absf(rig.head.global_position.x-game.player.position.x)<.04,"Room-scale side step moves the capsule once")
 	check(is_equal_approx(rig.head.global_position.distance_to(rig.surface.global_position),1.7),"Spatial menu sits 1.7 m ahead")
+	var drift_start:=Vector3(-.24,-.1,-.45)
+	rig.gesture_age=1
+	for i in 20:
+		rig.track_gesture(drift_start+Vector3.UP*i*.009,.05,&"slow_drift")
+	check(game.mode=="play","Slow wrist drift does not open spells")
+	rig.gesture_age=1
+	for i in 12:
+		rig.track_gesture(drift_start+Vector3(.016,-.016,0)*i,.02,&"diagonal")
+	check(game.mode=="play","A diagonal wrist motion does not open a menu")
+	rig.gesture_age=1
 	rig.track_gesture(Vector3(-.24,.1,-.45),.05)
 	rig.track_gesture(Vector3(-.23,-.09,-.45),.10)
 	check(game.mode=="pause","Downward gesture opens the system menu")
@@ -306,7 +316,7 @@ func run() -> void:
 	var prior_slot:int=game.slot
 	left.set_input(&"primary_click",true)
 	left.set_input(&"primary_click",false)
-	check(game.slot==(prior_slot+1)%9,"With hands reversed L3 cycles spells")
+	check(game.slot==(prior_slot+1)%10,"With hands reversed L3 cycles spells")
 	rig.set_left_handed(false)
 	right.invalidate_pose(&"grip")
 	var primary_hand:=XRHandTracker.new()
@@ -321,10 +331,52 @@ func run() -> void:
 	rig.gesture_cooldown=0
 	joint(helper_hand,XRHandTracker.HAND_JOINT_WRIST,wrist)
 	await wait_frames(3)
-	joint(helper_hand,XRHandTracker.HAND_JOINT_WRIST,wrist-Vector3.UP*.18)
-	await wait_frames(29)
-	check(game.mode=="pause" and game.hud.rail_only and rig.surface.hand_reach,"Real wrist samples open a reachable glass droplet rail")
+	helper_hand.set_hand_joint_flags(XRHandTracker.HAND_JOINT_WRIST,0)
+	joint(helper_hand,XRHandTracker.HAND_JOINT_PALM,wrist-Vector3.UP*.20)
+	await wait_frames(3)
+	check(game.mode=="play","Switching from wrist to palm after tracking loss is not a swipe")
+	joint(helper_hand,XRHandTracker.HAND_JOINT_WRIST,wrist)
+	await wait_frames(3)
+	check(game.mode=="play","Reacquiring the wrist does not send an upstroke")
+	for i in 7:
+		joint(helper_hand,XRHandTracker.HAND_JOINT_WRIST,wrist+Vector3.RIGHT*((i+1)*.016))
+		await wait_frames()
+	check(game.mode=="play","A horizontal lead-in does not open a menu")
+	for i in 9:
+		joint(helper_hand,XRHandTracker.HAND_JOINT_WRIST,wrist+Vector3(.112,-(i+1)*.014,0))
+		await wait_frames()
+	check(game.mode=="pause" and game.hud.rail_only and rig.surface.hand_reach,"A short downward wrist stroke opens a reachable rail without waiting for release")
+	await wait_frames(20)
+	var rail_hit:=button_pixel("tab0")
+	var before_tab:int=game.hud.category
+	var n:Vector3=rig.surface.global_basis.z
+	var probe:=rig.surface.world_at_pixel(rail_hit+Vector2(0,19))+n*.07
+	joint(primary_hand,XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP,probe)
+	joint(primary_hand,XRHandTracker.HAND_JOINT_THUMB_TIP,probe+Vector3.UP*.07)
+	await wait_frames(9)
+	check(game.hud.rail_bend_id=="tab0" and game.hud.rail_bend.y>2.,"A nearby unpinched fingertip pulls the category glass downward")
+	var upward:=rig.surface.world_at_pixel(rail_hit-Vector2(0,19))+n*.07
+	joint(primary_hand,XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP,upward)
+	joint(primary_hand,XRHandTracker.HAND_JOINT_THUMB_TIP,upward+Vector3.UP*.07)
+	await wait_frames(9)
+	check(game.hud.rail_bend.y< -2. and game.hud.category==before_tab and game.hud.rail_ripple_id=="","Reversing fingertip motion flexes only the glass, without switching or rippling")
+	check(rail_hit.is_equal_approx(button_pixel("tab0")),"Liquid deformation does not move category hit geometry")
+	primary_hand.set_hand_joint_flags(XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP,0)
+	await wait_frames(15)
+	check(game.hud.rail_bend.is_zero_approx() and game.hud.rail_ripple_id=="","Loss of hand tracking springs back without a ripple")
 	await touch(primary_hand,"tab0")
+	check(game.hud.category==0 and game.hud.rail_ripple_id=="tab0" and game.hud.rail_ripple_age>0.,"A real touch confirms the category and starts one ripple")
+	var wave_age:float=game.hud.rail_ripple_age
+	await wait_frames(4)
+	check(game.hud.rail_ripple_age>wave_age,"Ripple advances without being retriggered by a held gesture")
+	await wait_frames(23)
+	rig.platform.spatial_events=false
+	var look_local:=rig.global_transform.affine_inverse()*rig.head.global_transform
+	look_local=look_local.looking_at(rig.to_local(rig.surface.world_at_pixel(button_pixel("tab1"))))
+	pose(eyes,look_local,&"eye_gaze")
+	await wait_frames(10)
+	check(game.hud.hover=="tab1" and game.hud.hover_levels.get("tab1",0.)>.6 and game.hud.category==0 and game.hud.rail_ripple_age>=game.hud.RAIL_RIPPLE_TIME,"Live gaze grows only the unselected glass and does not confirm")
+	rig.platform.spatial_events=true
 	await touch(primary_hand,"items")
 	await wait_frames(28)
 	var flask:=rig.surface.world_at_pixel(button_pixel("choose_potion"))
@@ -345,11 +397,13 @@ func run() -> void:
 	orb.free()
 	rig.gesture_cooldown=0
 	rig.gesture_age=1
-	joint(helper_hand,XRHandTracker.HAND_JOINT_WRIST,wrist-Vector3.UP*.18)
-	await wait_frames(2)
-	joint(helper_hand,XRHandTracker.HAND_JOINT_WRIST,wrist)
-	await wait_frames(4)
-	check(game.mode=="palette","An upward hand swipe opens the spell list")
+	joint(helper_hand,XRHandTracker.HAND_JOINT_WRIST,wrist-Vector3.UP*.126)
+	await wait_frames(3)
+	for i in 9:
+		joint(helper_hand,XRHandTracker.HAND_JOINT_WRIST,wrist-Vector3.UP*(.126-(i+1)*.014))
+		await wait_frames()
+	check(game.mode=="palette","A short upward wrist stroke opens spells without waiting for release")
+	await wait_frames(5)
 	var spell:=rig.surface.world_at_pixel(button_pixel("spell6"))
 	var palm:Vector3=rig.head.to_global(Vector3(.25,-.22,-.34))
 	joint(primary_hand,XRHandTracker.HAND_JOINT_PALM,palm)

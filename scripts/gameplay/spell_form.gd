@@ -120,6 +120,11 @@ func build(id:int) -> void:
 		Arts.TIME:
 			marker=Forms.clock_face(self,.69)
 			marker.rotation.x=PI*.46
+		Arts.WATER:
+			var water:=ShaderMaterial.new()
+			water.shader=preload("res://shaders/water_orb.gdshader")
+			core=part(globe,water,Vector3.ZERO,Vector3.ONE*1.05)
+			for i in 4: accents.append(part(globe,water,Vector3.ZERO,Vector3.ONE*.19))
 		Arts.CLEAVE:
 			marker=Forms.blade(self)
 			marker.rotation.z=.64
@@ -129,6 +134,12 @@ func build(id:int) -> void:
 func animate(t:float) -> void:
 	age=t
 	match kind:
+		Arts.WATER:
+			core.set_instance_shader_parameter("age",t)
+			core.position.y=sin(t*2.)*.061
+			for i in accents.size():
+				var a:=i*TAU/4.+t*1.66
+				accents[i].position=Vector3(.59*cos(a),.5*sin(a),.24*cos(a))
 		Arts.FIRE:
 			core.set_instance_shader_parameter("clock_s",t)
 			orbit.set_instance_shader_parameter("clock_s",t)

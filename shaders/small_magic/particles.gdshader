@@ -3,14 +3,7 @@ shader_type spatial;
 render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never, blend_premul_alpha;
 #include "res://shaders/small_magic/noise.gdshaderinc"
 
-vec3 fireCol(float hot) {
-  vec3 c = mix(vec3(0.6, 0.03, 0.0), vec3(1.0, 0.24, 0.02), smoothstep(0.0, 0.32, hot));
-  c = mix(c, vec3(1.0, 0.6, 0.1), smoothstep(0.28, 0.62, hot));
-  c = mix(c, vec3(1.0, 0.92, 0.6), smoothstep(0.62, 0.98, hot));
-  // (its heart is brighter than a screen can show: the page lets that glow)
-  return c * (1.0 + 1.6 * hot * hot);
-}
-
+#include "res://shaders/combustion.gdshaderinc"
 uniform sampler2D tRunes : filter_linear, repeat_disable;
 const vec3 uSunCol = vec3(1.22,1.063,0.787), uSkyCol = vec3(0.145,0.207,0.72);
 varying vec2 vC;
@@ -65,8 +58,10 @@ void fragment(){
       // a body of fire: hottest in its middle, narrower above, its edge eaten ragged, and eaten away as it dies
       float n = aNoise(vC * 2.1 + seed * 31.0 + vec2(0.0, -life * 2.2)) * 0.6 + aNoise(vC * 4.6 - seed * 13.0 + vec2(0.0, -life * 3.6)) * 0.4;
       float d = 1.0 - length(vC * vec2(1.0 + 0.6 * max(vC.y, 0.0), 1.0)) - (n - 0.3) * (0.55 + 0.8 * life) - life * 0.5;
-      a = smoothstep(0.0, 0.1, d) * smoothstep(0.0, 0.08, life) * vCol.a;
-      col = fireCol(clamp(d * 1.1 * (1.0 - 0.5 * life), 0.0, 1.0)) * vCol.rgb;
+      float w = .092 + fwidth(d);
+      a = smoothstep(-w, .258+w, d) * smoothstep(.0, .121, life) * (1.-smoothstep(.47,.995,life)) * vCol.a;
+      a *= 1. - smoothstep(.85, 1., max(abs(vC.x),abs(vC.y)));
+      col = combustion(.085 + d * 1.095 * (1.0 - 0.639 * life)) * vCol.rgb;
     } else if (kind < 1.5) {
       a = pow(max(1.0 - r, 0.0), 2.0) * (1.0 - life * life) * vCol.a; col = vCol.rgb * 3.5;
     } else if (kind < 3.5) {
@@ -83,6 +78,6 @@ void fragment(){
       a = (1.0 - smoothstep(0.05, 0.2, abs(vC.x - mid))) * pow(max(1.0 - abs(vC.y), 0.0), 1.5) * sin(3.1416 * clamp(life, 0.0, 1.0)) * vCol.a; col = vCol.rgb * 2.0;
     }
     // (a flame is partly a thing in front of what is behind it, or against a bright sky it would have no colour)
-    ALBEDO=col*a; ALPHA=kind<0.5 ? min(a*0.75,1.0) : 0.0;
+    ALBEDO=col*a; ALPHA=kind<0.5 ? min(a*.94,1.0) : 0.0;
     }
 }

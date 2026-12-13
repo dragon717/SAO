@@ -25,11 +25,27 @@ function studio() {
 async function load(asset) {
   const key = asset.model || asset.id;
   const gltf = await new T.GLTFLoader().loadAsync('/api/media?id=' + encodeURIComponent(key) + '&v=' + asset.revision);
-  // The SAO rig stores all facial expressions enabled in its source GLB.
-  // Frame the neutral face used for inspecting the body and its bone animations.
-  if (key === 'art/characters/field_swordsman.glb') {
+  // Start the model card and its thumbnail in the same neutral pose. Clip
+  // cards keep their own timeline and the GLB retains its rest skeleton.
+  if (asset.portrait || key === 'art/characters/field_swordsman.glb') {
+    const idle=gltf.animations.find(clip=>clip.name==='Idle');
+    if (asset.kind==='model' && idle) {
+      const mixer=new T.AnimationMixer(gltf.scene);
+      mixer.clipAction(idle).play();
+      mixer.setTime(.375);
+    }
     gltf.scene.updateMatrixWorld(true);
+    const lit=new Set();
     gltf.scene.traverse(node => {
+      // The inspection booth has no light probes. Add the warm diffuse
+      // return of the skin so the underside of the nose stays readable.
+      if (node.material?.name==='Skin'&&!lit.has(node.material)) {
+        const mat=node.material;
+        lit.add(mat);
+        mat.color.multiplyScalar(.76);
+        mat.emissive.setRGB(.226,.126,.096);
+        mat.roughness=.92;
+      }
       if (!node.morphTargetInfluences) return;
       node.morphTargetInfluences.fill(0);
       if (node.isSkinnedMesh) { node.computeBoundingBox(); node.computeBoundingSphere(); }
@@ -77,7 +93,44 @@ export async function modelStage(host, asset, signal) {
     action.play();
   }
   host.replaceChildren(renderer.domElement);
-  const paint = () => renderer.render(scene, camera);
+  // Both inspection passes draw the skinned GLB, including any active
+  // morphs. Never write to an authored material or change the camera.
+  let template;
+  gltf.scene.traverse(node=>{
+    if(node.isMesh && node.material?.isMeshStandardMaterial && !template)template=node.material;
+  });
+  let clay,wire,surface='material';
+  if (template) {
+    clay=template.clone();
+    for (const key of Object.keys(clay)) if(clay[key]?.isTexture)clay[key]=null;
+    clay.color.set(0xcac5bc);
+    clay.emissive.set(0);
+    clay.metalness=0;
+    clay.roughness=.84;
+    clay.transparent=false;
+    clay.opacity=1;
+    clay.alphaTest=0;
+    clay.vertexColors=false;
+    clay.side=T.DoubleSide;
+    clay.polygonOffset=true;
+    clay.polygonOffsetFactor=1;
+    clay.polygonOffsetUnits=1;
+    wire=clay.clone();
+    wire.color.set(0x223340);
+    wire.polygonOffset=false;
+    wire.wireframe=true;
+  }
+  const paint = () => {
+    scene.overrideMaterial=surface==='material'?null:clay;
+    renderer.render(scene,camera);
+    if (surface==='wire'){
+      // Keep the first pass depth buffer so rear triangles stay hidden.
+      renderer.autoClear=false;
+      scene.overrideMaterial=wire;
+      renderer.render(scene,camera);
+      renderer.autoClear=true;
+    }
+  };
   function resize() {
     const width = Math.max(1, host.clientWidth), height = Math.max(1, host.clientHeight);
     renderer.setSize(width, height, false);
@@ -104,6 +157,9 @@ export async function modelStage(host, asset, signal) {
     observer.disconnect();
     controls.dispose();
     mixer?.stopAllAction();
+    scene.overrideMaterial=null;
+    clay?.dispose();
+    wire?.dispose();
     disposeModel(gltf.scene);
     renderer.dispose();
     renderer.forceContextLoss();
@@ -112,8 +168,19 @@ export async function modelStage(host, asset, signal) {
   signal.addEventListener('abort', dispose, {once:true});
   return {
     dispose, rotate, reset:() => controls.reset(),
-    view:() => ({eye:camera.position.toArray(), target:controls.target.toArray()}),
-    restore(view) { camera.position.fromArray(view.eye); controls.target.fromArray(view.target); controls.update(); paint(); },
+    supportsClay:!!clay,
+    inspect(mode) { surface=clay&&['clay','wire'].includes(mode)?mode:'material'; paint(); },
+    portrait:(angle) => {
+      const offset=camera.position.clone().sub(controls.target).normalize();
+      if(angle==='side')offset.set(1,0,0);
+      if(angle==='front')offset.set(0,0,1);
+      controls.target.set(0,1.605,0);
+      camera.position.copy(controls.target).addScaledVector(offset,.9);
+      controls.update();
+      paint();
+    },
+    view:() => ({eye:camera.position.toArray(), target:controls.target.toArray(), surface}),
+    restore(view) { camera.position.fromArray(view.eye); controls.target.fromArray(view.target); controls.update(); this.inspect(view.surface); },
     seek(time) { if (action) { action.paused = false; mixer.setTime(time); paint(); } },
     capture() { paint(); return renderer.domElement; }
   };

@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 const Avatar = preload("res://scripts/gameplay/avatar.gd")
 var xr: XROrigin3D
+var river_land
 var camera:=Camera3D.new()
 var eye:=Node3D.new()
 var first_hand:=Node3D.new()
@@ -11,6 +12,7 @@ var third_person:=false
 var dash:=0.
 var dash_lock:=0.
 var jump_requested:=false
+var max_extent:=52.
 var shake:=0.
 
 func build() -> void:
@@ -91,11 +93,18 @@ func target() -> Vector3:
 		start=camera.project_ray_origin(center)
 		dir=camera.project_ray_normal(center)
 	var hit:=trace(start,start+dir*42.,11)
+	# Water is not a walkable collider. Intersect the sight ray with the
+	# surface before the bed, but never through the bridge, a prop or ice.
+	if river_land and dir.y<-.0001:
+		var range_m:float=(river_land.WATER_Y-start.y)/dir.y
+		if range_m>0. and range_m<42. and (hit.is_empty() or start.distance_to(hit.position)>range_m):
+			var crossing:=start+dir*range_m
+			if river_land.shore(crossing.x,crossing.z)<0.: return crossing
 	if not hit.is_empty():
 		return hit.position
 	return position+Vector3(dir.x,0,dir.z).normalized()*23.+Vector3.UP*.15
 
-func run(dt:float,charge:float,allow_move:bool) -> void:
+func run(dt:float,charge:float,allow_move:bool,wet_land=null) -> void:
 	var input:=Vector2.ZERO
 	if allow_move:
 		input=Vector2(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W))).normalized()
@@ -112,17 +121,34 @@ func run(dt:float,charge:float,allow_move:bool) -> void:
 	if dash>0 and allow_move:
 		dir=dir if dir.length_squared()>.01 else -transform.basis.z
 		speed=14.5
-	velocity.x=move_toward(velocity.x,dir.x*speed,dt*49.)
-	velocity.z=move_toward(velocity.z,dir.z*speed,dt*49.)
+	var water:=0.
+	var current:=Vector3.ZERO
+	if wet_land!=null:
+		water=clampf(wet_land.river.depth(wet_land,position)/.9,0.,1.)
+		# Never pull a stationary headset along. Stick locomotion can feel the
+		# current, room-scale tracking remains one-to-one.
+		if water>0. and (not xr or dir.length_squared()>.01):
+			current=wet_land.river.flow(wet_land,position)*water
+	var goal:=dir*speed*(1.-.62*water)+current
+	var accel:=lerpf(49.,13.,water)
+	velocity.x=move_toward(velocity.x,goal.x,dt*accel)
+	velocity.z=move_toward(velocity.z,goal.z,dt*accel)
 	if not is_on_floor():
-		velocity.y-=dt*17.6
+		velocity.y-=dt*(17.6-water*8.)
+		velocity.y*=exp(-water*dt*2.6)
 	elif jump_requested and allow_move:
 		velocity.y=6.2
 	jump_requested=false
+	var impact:=maxf(0.,-velocity.y)
 	move_and_slide()
-	position.x=clampf(position.x,-52.,52.)
-	position.z=clampf(position.z,-52.,52.)
+	if wet_land!=null: wet_land.river.feet(wet_land,position,impact)
+	position.x=clampf(position.x,-max_extent,max_extent)
+	position.z=clampf(position.z,-max_extent,max_extent)
 	avatar.animate(dt,Vector2(velocity.x,velocity.z).length(),charge)
+	if third_person and allow_move and is_on_floor() and dash<=0.:
+		avatar.rig.gait.advance(avatar.rig,dt,get_real_velocity(),self)
+	else:
+		avatar.rig.gait.release()
 	update_camera(dt)
 
 func facing() -> Vector3:

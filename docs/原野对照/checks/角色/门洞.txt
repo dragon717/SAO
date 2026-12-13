@@ -1,0 +1,54 @@
+修整前的探测结果
+architecture  1
+FAIL  cottage standing player clears door
+FAIL  farm standing player clears door
+FAIL  every component has a load path to the ground
+FAIL  losing the support releases the flag
+14 architecture checks, 4 failed
+
+当前构件与物理检查
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS  meadow populated and aligned
+Door cottage samples 93 radius 0.30000001192093 height 1.79999995231628 obstructions {  }
+PASS  cottage standing player clears door
+PASS  cottage adjacent timbers are solid
+Door farm samples 93 radius 0.30000001192093 height 1.79999995231628 obstructions {  }
+PASS  farm standing player clears door
+PASS  farm adjacent timbers are solid
+PASS  every component has a load path to the ground
+Meadow 537 bodies, supported 537
+PASS  losing the support releases the flag
+PASS  unsupported flag left the fixture
+PASS  rewind restores suspended geometry and collision together
+PASS  restore returns the support
+PASS  reset survives the following physics tick
+PASS  meadow crystal is the final waystone element
+PASS  arena populated and aligned
+PASS  arena crystal is the final waystone element
+PASS  coast populated and aligned
+PASS  room populated and aligned
+PASS  room crystal is the final waystone element
+17 architecture checks, 0 failed
+
+W 键实际走门
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SAO world ready at 2100 ms; world setup 333 ms
+cottage local z 0.61815166473389 blocked ticks 0
+PASS  cottage walked through
+PASS  cottage kept moving across the threshold
+PASS  cottage settled on the floor
+farm local z 0.61860179901123 blocked ticks 0
+PASS  farm walked through
+PASS  farm kept moving across the threshold
+PASS  farm settled on the floor
+6 door checks, 0 failed
+
+Blender 导出后重开与单构件试改
+EXPORTED 未移动版本 {'meadow': 537, 'arena': 178, 'coast': 6, 'room': 5}
+Check 1: all four regions exported byte-for-byte = saved assembly.
+EXPORTED 移一根收边木 {'meadow': 537, 'arena': 178, 'coast': 6, 'room': 5}
+Check 2: 河畔木屋 · 024 · 收边木 +10cm along X, changed rows = [('meadow', 24)] ; unchanged on YZ, basis and sizes.
+No source edits saved.
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 01:35:57)

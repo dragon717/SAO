@@ -44,18 +44,24 @@ func fire_trail(p: Vector3, v: Vector3, power: float, age: float, dt: float) -> 
 	if randf()<14.*dt: grain(MIST,p,Vector3.UP*.6,1.1,Vector2(.25,1.1+power),Color(.12,.12,.15,.3))
 
 func fire_burst(p: Vector3, power: float, water: bool) -> void:
-	for i in ceili(70.+150.*power):
+	if water:
+		for i in ceili(14.+18.*power):
+			var spray:=circle()*randf_range(.6,2.4)
+			grain(MIST,p+spray*.13,spray+Vector3.UP*randf_range(1.13,3.8),randf_range(.55,1.57),Vector2(.47,.87),Color(.74,.864,.93,.24),1.)
+			grain(SPARK,p+spray*.12,spray*1.71+Vector3.UP*randf_range(1.4,4.4),.51,Vector2(.023,.012),Color(.53,.83,.87),1.,-8.)
+		return
+	for i in ceili(31.+56.*power):
 		var up := randf()
 		var speed := randf_range(2,9)*(1.+power)
 		var v := circle()*speed*(1.-up*.6)+Vector3.UP*(1.+up*speed*.8)
-		grain(FLAME,p+Vector3(randf_range(-.3,.3),.2,randf_range(-.3,.3)),v,randf_range(.35,.9),Vector2(.5+.6*power,1.+1.3*power),Color.WHITE,2.4)
+		grain(FLAME,p+Vector3(randf_range(-.3,.3),.2,randf_range(-.3,.3)),v,randf_range(.35,.9),Vector2(.27+.44*power,.59+.83*power),Color(1.,1.,1.,.74),2.4)
 	for i in ceili(40.+90.*power):
 		grain(SPARK,p+Vector3.UP*.3,circle()*randf_range(4,16)+Vector3.UP*randf_range(3,12),randf_range(.8,2.),Vector2(.045,.012),GOLD,.6,-9.)
 	for i in ceili(7.+9.*power):
 		var width := (1.5+2.3*power)*.5
-		grain(MIST,p+Vector3(randf_range(-width,width),randf_range(.6,1.6),randf_range(-width,width)),Vector3(randf_range(-1.2,1.2),randf_range(1.8,3.6),randf_range(-1.2,1.2)),randf_range(2.6,4.6),Vector2(.9+power,3.2+2.4*power),Color(.9,.93,1,.5) if water else Color(.1,.1,.13,.5),.5,0,1.)
-	grain(GLOW,p+Vector3.UP*.8,Vector3.ZERO,.28,Vector2(2.+2.5*power,5.+7.*power),Color(1,.86,.55,.7))
-	grain(GLOW,p+Vector3.UP*1.2,Vector3.ZERO,1.3,Vector2(3.+3.*power,6.+7.*power),Color(1,.4,.08,.16))
+		grain(MIST,p+Vector3(randf_range(-width,width),randf_range(.6,1.6),randf_range(-width,width)),Vector3(randf_range(-1.2,1.2),randf_range(1.8,3.6),randf_range(-1.2,1.2)),randf_range(2.6,4.6),Vector2(.9+power,3.2+2.4*power),Color(.163,.141,.166,.34),.5,0,1.)
+	grain(GLOW,p+Vector3.UP*.8,Vector3.ZERO,.28,Vector2(2.+2.5*power,5.+7.*power),Color(1,.76,.43,.36))
+	grain(GLOW,p+Vector3.UP*1.2,Vector3.ZERO,1.3,Vector2(3.+3.*power,6.+7.*power),Color(1,.4,.08,.108))
 
 func gust(p: Vector3, direction: Vector3, power: float, age: float, dt: float) -> void:
 	var forward := Vector3(direction.x,0,direction.z).normalized()

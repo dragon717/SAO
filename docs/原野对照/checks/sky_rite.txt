@@ -1,0 +1,32 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SAO world ready at 1727 ms; world setup 313 ms
+ok    dry spawn
+ok    a frozen reach offers no supply
+ok    a large new wet patch supports dew
+ok    dried patch is checked again before launch
+ok    no action in frozen time
+ok    overhead collider prevents ascent
+ok    explicit preparation at riverbank
+ok    one key alone never flies
+ok    expired window leaves player in place
+ok    opens again without chain
+ok    wind is a separate input
+ok    half-second buffer
+ok    two overlapping inputs count once
+ok    cloud shelf holds
+ok    capped ascent, intact cloud sea
+ok    no accumulated shape keys across arms and legs
+ok    intentional silence and blue arc precede impact
+ok    cloud removal begins at the caster with an audible transient
+ok    impact test has live fuel
+ok    runoff wets and extinguishes the local world
+landing (11.9302, -0.209363, 3.920631) anchor (11.93, -0.174791, 3.92) pitch -0.21
+ok    landing restores camera and world
+ok    reservoir must recover
+ok    rewind restores weather without replaying controls
+ok    rain can be restored
+ok    pause interrupts lift safely
+ok    transfer clears temporary sky
+ok    return has no stale QTE
+27 sky rite checks, 0 failed

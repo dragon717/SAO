@@ -131,7 +131,7 @@ func run() -> void:
 	check(game.fx.sorcery.meteors.is_empty() and game.fx.sorcery.impacts.is_empty() and game.fx.sorcery.count==0 and not game.fx.sorcery.focus_light.visible,"Reset clears debris effects, cast lights and outstanding impacts")
 	key(KEY_TAB)
 	await frames(4)
-	check(game.hud.previews.models.size()==9 and game.hud.previews.render_target_update_mode==SubViewport.UPDATE_ALWAYS,"Spell book renders one shared live nine-form atlas")
+	check(game.hud.previews.models.size()==10 and game.hud.previews.render_target_update_mode==SubViewport.UPDATE_ALWAYS,"Spell book renders one shared live ten-form atlas")
 	var ice=game.hud.previews.models[1]
 	ice.animate(.02)
 	var seed_height:float=ice.accents[0].scale.y

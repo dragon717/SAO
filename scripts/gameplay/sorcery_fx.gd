@@ -233,8 +233,10 @@ func present_blasts() -> void:
 			var far:=clampf(1.-distance/95.,0,1)
 			blaze=maxf(blaze,(1.1*exp(-event.age*.6)+.25*exp(-event.age*.2))*minf(1.,far*1.5))
 	for overlay in glare:
-		overlay.visible=blaze>.025 and not get_viewport().transparent_bg
-		overlay.set_instance_shader_parameter("blaze",blaze)
+		# A head-locked flash hides the scenery. In XR retain the spatial
+		# cloud, impact light and contact particles only.
+		overlay.visible=blaze>.025 and not get_viewport().transparent_bg and not camera is XRCamera3D
+		overlay.set_instance_shader_parameter("blaze",minf(.47,blaze*.47))
 	for id in blast_models.keys():
 		if not live.has(id):
 			blast_models[id].queue_free()

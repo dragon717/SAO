@@ -47,6 +47,14 @@ func socket_point() -> Variant:
 	if rig.action_hand.get_has_tracking_data(): return rig.action_hand.global_position
 	return null
 
+func _spell_icon(icon:Sprite3D,slot:int) -> void:
+	var water:bool=slot==rig.game.Arts.WATER
+	icon.frame=0
+	icon.hframes=1 if water else 3
+	icon.vframes=1 if water else 3
+	icon.texture=rig.game.hud.WATER_ICON if water else rig.game.hud.MEDALLIONS
+	icon.frame=0 if water else slot
+
 func is_draggable(id:String) -> bool:
 	return id.begins_with("spell") or id in ["choose_sword","choose_staff","choose_potion","choose_map"]
 
@@ -63,10 +71,7 @@ func press(role:XRController3D,id:String,point:Vector3,grab:=true) -> bool:
 	last_point=point
 	if id.begins_with("spell"):
 		var icon:=Sprite3D.new()
-		icon.texture=socket_hint.texture
-		icon.hframes=3
-		icon.vframes=3
-		icon.frame=id.substr(5).to_int()
+		_spell_icon(icon,id.substr(5).to_int())
 		icon.pixel_size=.000375
 		icon.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 		ghost=icon
@@ -127,7 +132,7 @@ func update(dt:float,physical:bool) -> void:
 	var snap:Variant=socket_point()
 	socket_hint.visible=game.mode=="palette" and snap!=null
 	if socket_hint.visible:
-		socket_hint.frame=game.slot
+		_spell_icon(socket_hint,game.slot)
 		socket_hint.global_position=snap
 		socket_hint.modulate.a=.65
 	if drag_id!="" and game.mode not in ["palette","pause"]:
@@ -148,7 +153,9 @@ func update(dt:float,physical:bool) -> void:
 			if missing_time>.20: reset()
 	if game.mode not in ["palette","pause","book","confirm","tutorial","title","glass_lab"]:
 		contact.clear()
+		game.hud.set_rail_hand(Vector2(-1,-1))
 		return
+	var rail_pixel:=Vector2(-1,-1)
 	for role:XRController3D in [rig.support_hand,rig.action_hand]:
 		var tip:Variant=sample(role,XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP)
 		if tip==null:
@@ -164,14 +171,18 @@ func update(dt:float,physical:bool) -> void:
 				game.hud.end_control()
 				rig.ui_owner=&""
 		var uv:=Vector2(local.x/rig.surface.world_size.x+.5,.5-local.y/rig.surface.world_size.y)
-		var id:String=game.hud.button_at(uv*Vector2(rig.surface.PIXELS))
+		var pixel:=uv*Vector2(rig.surface.PIXELS)
+		var id:String=game.hud.button_at(pixel)
+		if role==rig.action_hand and not physical and game.mode=="pause" and drag_id=="" and local.z>=.027 and local.z<=.135:
+			var thumb:Variant=sample(role,XRHandTracker.HAND_JOINT_THUMB_TIP)
+			if thumb==null or tip.distance_to(thumb)>.027: rail_pixel=pixel
 		if local.z>=-.028 and local.z<=.024 and id!="" and not contact.has(role.tracker):
 			contact[role.tracker]=id
 			if game.hud.begin_control(uv*Vector2(rig.surface.PIXELS)):
 				rig.ui_owner=role.tracker
 				rig.ui_direct=true
 			elif not is_draggable(id):
-				game.hud.activate(id)
+				game.hud.activate(id,pixel)
 			elif drag_id=="":
 				press(role,id,tip,false)
 		elif absf(local.z)>.045 and contact.has(role.tracker):
@@ -182,3 +193,4 @@ func update(dt:float,physical:bool) -> void:
 				rig.ui_owner=&""
 			if drag_owner==role.tracker and thumb!=null and tip.distance_to(thumb)>.045:
 				release(role)
+	game.hud.set_rail_hand(rail_pixel)

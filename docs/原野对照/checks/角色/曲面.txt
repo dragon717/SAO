@@ -1,0 +1,30 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS  load requested construction
+triangles 103588
+PASS  skeleton and facial channels
+PASS  two cut panels and their pinned waistlines
+PASS  animation Idle
+PASS  animation Walk
+PASS  animation Sword
+PASS  animation Invoke
+strain 0 #38 0.01000029219211 at (0.233416, 0.547009, 0.014499) from (0.234589, 0.547073, -0.00769)
+strain 0 #90 -0.00657680344887 at (-0.120363, 0.754469, 0.110483) from (-0.116008, 0.752211, 0.104516)
+strain 152 #95 0.01000029338182 at (-0.151713, 0.75283, -0.106423) from (-0.171876, 0.758679, -0.113503)
+strain 152 #9 -0.0058501687931 at (0.097436, 0.858533, 0.109197) from (0.094975, 0.857349, 0.109123)
+strain 341 #11 0.01000027449029 at (0.197645, 0.867646, 0.056692) from (0.180399, 0.860447, 0.041228)
+strain 341 #34 -0.05707891980383 at (-0.033758, 0.677436, -0.035602) from (0.068641, 0.648765, -0.191078)
+foot contacts 7 maximum ankle error 0.00000075526987 slide 0.00000040094923
+PASS  planted ankles hold their world contacts
+cloth chart tests 1030080 max inside 0.0 at frame -1 node -1 point (0.0, 0.0, 0.0)
+PASS  dense cut against both moving leg proxies
+motion { "pin": 0.0, "clip": 0.0, "drift": 0.41912880539894, "warp": 0.06735766148211 } turn 0.0736765190959 wind 0.41912880539894 release 0.26694312691689 residual 0.00329173007049 baseline 0.00012590433471 corrections 25.6172191115973; ms p50 1.91 p95 3.488
+PASS  waist anchors
+PASS  leg surface contact at moving nodes
+PASS  bounded longitudinal strain
+PASS  turn, gust and arrest move the free edge
+PASS  settles after the gust
+PASS  bounded learned correction is used
+PASS  exact fixed step count
+PASS  reset drops stale momenta
+frames 0  17 portrait checks, 0 failed

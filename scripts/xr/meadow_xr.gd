@@ -7,8 +7,13 @@ var room_surfaces:RoomSurfaces
 const Adapter=preload("res://scripts/xr/platform_adapter.gd")
 var platform:=Adapter.new()
 var previous_virtual := "meadow"
+var arrival_room:=false
 var gesture_age:=1.
 var gesture_cooldown:=0.
+# Bare-hand menu gestures should respond to a short, recent wrist stroke.
+const HAND_MENU_STROKE_DISTANCE:=.12
+const HAND_MENU_STROKE_WINDOW:=.50
+const HAND_MENU_STROKE_STRAIGHTNESS:=.75
 var trails:Dictionary={}
 var blocked := false
 var last_tip:=Vector3.ZERO
@@ -111,6 +116,7 @@ func save_settings() -> void:
 	prefs.save(prefs_path)
 
 func set_left_handed(enabled:bool,save:=true) -> void:
+	if game.place=="meadow": game.flight.let_go()
 	hands.reset()
 	game.cancel_cast()
 	game._set_pause(game.mode!="play" or game.time_stopped)
@@ -185,10 +191,32 @@ func select_at(ray:Transform3D,role:XRController3D) -> void:
 	var point:Variant=hands.hand_point(role)
 	if hands.is_draggable(id) and point!=null and not stick_focus:
 		hands.press(role,id,point)
-	else: game.hud.activate(id)
+	else: game.hud.activate(id,Vector2(-1,-1) if stick_focus else pixel)
 
 func supports_mixed() -> bool:
 	return platform.supports_mixed()
+
+# Before the journey, show only the bird and the first shoots over the
+# compositor. Do not create the separate room arena or touch its save state.
+func set_arrival_room(enable:bool) -> bool:
+	if enable==arrival_room: return true
+	if game.was_started or game.place!="meadow" or (enable and game.mode!="title"): return false
+	if not platform.set_mixed(enable,get_viewport()): return false
+	arrival_room=enable
+	if sky_depth: sky_depth.visible=not enable
+	game.environment.background_mode=Environment.BG_COLOR if enable else Environment.BG_SKY
+	game.environment.fog_enabled=not enable
+	game.land.get_node("WindwardScenery").visible=not enable
+	game.ruins.visible=not enable
+	for actor in game.guests.actors: actor.visible=not enable
+	game.trial.visible=not enable
+	if enable:
+		var delta:Vector3=head.global_position-game.spawn_point()
+		game.land.seedlings.position=Vector3(delta.x,0.,delta.z)
+		game.land.seedlings.material_override.set_shader_parameter("germination",game.land.weather_time)
+		game.land.seedlings.material_override.set_shader_parameter("foot_offset",Vector2(delta.x,delta.z))
+	game.hud.queue_redraw()
+	return true
 
 func set_mixed(enable: bool) -> bool:
 	if not platform.set_mixed(enable,get_viewport()): return false
@@ -205,7 +233,7 @@ func set_mixed(enable: bool) -> bool:
 
 func _process(dt: float) -> void:
 	if not active: return
-	var show_hud:bool=game.mode!="play" or game.trial.active() or game.status_time>0. or game.cleave_mode
+	var show_hud:bool=game.mode!="play" or game.trial.active() or game.status_time>0. or game.cleave_mode or (game.rite.running() and not game.rite.releasing()) or (not game.local_prompt().is_empty() and (game.place!="coast" or not game.site.controls_motion() or game.land.train.clock-game.land.last_board<4.2))
 	if surface.visible!=show_hud:
 		surface.visible=show_hud
 		surface.canvas.render_target_update_mode=SubViewport.UPDATE_ALWAYS if show_hud else SubViewport.UPDATE_DISABLED
@@ -216,6 +244,8 @@ func _process(dt: float) -> void:
 		right_down=false
 		game.cancel_cast()
 	if blocked and not support_hand.get_has_tracking_data(): blocked=false
+	if game.place=="meadow" and game.flight.carrier==&"call" and not support_hand.get_has_tracking_data():
+		game.flight.let_go()
 	weapon.visible = game.gear.carried("sword" if sword_mode else "staff") and (right_down or physical) and game.mode=="play" and not travel and action_hand.get_has_tracking_data()
 	_update_gesture(dt)
 	if ui_owner!=&"" and game.hud.ui_capture!="":
@@ -232,6 +262,7 @@ func _process(dt: float) -> void:
 			var delta:=surface.global_basis.inverse()*(owner_hand.global_position-panel_press_point)
 			game.hud.move_control(panel_press_pixel+Vector2(delta.x/surface.world_size.x,-delta.y/surface.world_size.y)*Vector2(surface.PIXELS))
 
+	var had_live_gaze:=gaze_pixel!=Vector2(-1,-1)
 	gaze_pixel=Vector2(-1,-1)
 	if gaze_enabled and game.mode!="play" and game.hud.ui_capture=="" and hands.drag_id=="":
 		var eye_ray:Variant=platform.live_gaze(global_transform)
@@ -240,6 +271,7 @@ func _process(dt: float) -> void:
 		var pointer:=surface.pixel_at(right_aim_pose()) if action_hand.get_has_tracking_data() else Vector2(-1,-1)
 		update_navigation(dt,gaze_pixel if gaze_pixel!=Vector2(-1,-1) else pointer)
 	elif gaze_pixel!=Vector2(-1,-1): game.hud.hover_at(gaze_pixel)
+	elif (had_live_gaze or platform.spatial_events) and game.hud.hover.begins_with("tab"): game.hud.set_focus("")
 	elif game.mode=="play":
 		stick_focus=false
 	hands.update(dt,physical)
@@ -306,6 +338,9 @@ func hand_position() -> Vector3:
 	return to_global(aim.get_adjusted_transform().origin) if aim and aim.has_tracking_data else action_hand.global_position
 
 func _support_press(action: StringName) -> void:
+	if action==&"by_button" and game.place=="meadow" and game.mode=="play":
+		game.flight.call_bird(game)
+		return
 	if action==&"primary_click" and game.mode=="play":
 		game.open_spell_palette()
 		return
@@ -336,6 +371,9 @@ func _support_press(action: StringName) -> void:
 		game.begin()
 
 func _support_release(action:StringName) -> void:
+	if action==&"by_button" and game.place=="meadow" and game.flight.carrier==&"call":
+		game.flight.send(game)
+		return
 	if action==&"trigger_click":
 		if ui_owner==support_hand.tracker:
 			game.hud.end_control()
@@ -343,9 +381,31 @@ func _support_release(action:StringName) -> void:
 		hands.release(support_hand)
 	if action==&"grip_click": blocked=false
 
+func _sample_bird(dt:float) -> bool:
+	if game.place!="meadow" or game.mode not in ["title","play"] or not game.flight.is_inside_tree(): return false
+	var flight=game.flight
+	if flight.carrier==&"call": return true
+	if game.mode=="play" and not (pinching or travel or blocked):
+		var contact:=false
+		for hand:XRController3D in [support_hand,action_hand]:
+			var point:Variant=hands.hand_point(hand)
+			if game.guests.touch(game,hand.tracker,point): contact=true
+		if contact:
+			gesture_cooldown=.22
+			return true
+	for hand:XRController3D in [support_hand,action_hand]:
+		var palm:Variant=hands.sample(hand,XRHandTracker.HAND_JOINT_PALM)
+		var other:=action_hand if hand==support_hand else support_hand
+		var tip:Variant=hands.sample(other,XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP)
+		flight.sample(game,dt,hand.tracker,palm,tip)
+		if flight.phase==flight.Phase.PALM and flight.carrier==hand.tracker:
+			gesture_cooldown=.34
+			return true
+	return false
+
 func _update_gesture(dt:float) -> void:
 	gesture_cooldown=maxf(0.,gesture_cooldown-dt)
-	if hands.drag_id!="" or game.hud.ui_capture!="" or not hands.contact.is_empty():
+	if hands.drag_id!="" or game.hud.ui_capture!="" or not hands.contact.is_empty() or _sample_bird(dt):
 		trails.clear()
 		return
 	for hand:XRController3D in [support_hand,action_hand]:
@@ -354,9 +414,11 @@ func _update_gesture(dt:float) -> void:
 		var hardware:Variant=null
 		if grip and grip.has_tracking_data: hardware=global_transform*grip.get_adjusted_transform().origin
 		var wrist:Variant=hands.sample(hand,XRHandTracker.HAND_JOINT_WRIST)
-		if wrist==null: wrist=hands.sample(hand,XRHandTracker.HAND_JOINT_PALM)
+		var palm:Variant=hands.sample(hand,XRHandTracker.HAND_JOINT_PALM) if wrist==null else null
 		_feed_stroke(hand.tracker+"_controller",hardware,dt,true)
-		_feed_stroke(hand.tracker+"_joints",wrist,dt,false)
+		# A wrist-to-palm fallback is not motion; never join the two trajectories.
+		_feed_stroke(hand.tracker+"_wrist",wrist,dt,false)
+		_feed_stroke(hand.tracker+"_palm",palm,dt,false)
 
 func _feed_stroke(source:StringName,sample:Variant,dt:float,controller:bool) -> void:
 	if sample==null:
@@ -365,6 +427,19 @@ func _feed_stroke(source:StringName,sample:Variant,dt:float,controller:bool) -> 
 	var relative:Vector3=sample-head.global_position
 	var level:=relative.rotated(Vector3.UP,-head.global_rotation.y)
 	track_gesture(level,dt,source,sample,controller)
+
+func _hand_menu_direction(trail:Dictionary) -> float:
+	var end:int=trail.points.size()-1
+	var recent_path:=0.
+	var tip:Vector3=trail.points[end]
+	for i in range(end-1,-1,-1):
+		if trail.clock-trail.times[i]>HAND_MENU_STROKE_WINDOW: break
+		var start:Vector3=trail.points[i]
+		recent_path+=start.distance_to(trail.points[i+1])
+		var vertical:=tip.y-start.y
+		if absf(vertical)>=HAND_MENU_STROKE_DISTANCE and absf(vertical)>=HAND_MENU_STROKE_STRAIGHTNESS*recent_path:
+			return signf(vertical)
+	return 0.
 
 func track_gesture(point:Vector3,dt:float,source:StringName=&"test",world:Variant=null,controller:=false) -> void:
 	if gesture_age>=1.:
@@ -386,22 +461,33 @@ func track_gesture(point:Vector3,dt:float,source:StringName=&"test",world:Varian
 	var delta:Vector3=point-trail.points[0]
 	var path:=0.
 	for i in range(1,trail.points.size()): path+=Vector3(trail.points[i]).distance_to(trail.points[i-1])
-	var vertical:=absf(delta.y)>.165 and absf(delta.y)>.80*path
-	var available:bool=game.mode=="play" and not game.held and not game.cleave_mode
+	var open_direction:=0.
+	if game.mode=="play" and not game.held and not game.cleave_mode:
+		if controller:
+			if absf(delta.y)>.165 and absf(delta.y)>.80*path: open_direction=signf(delta.y)
+		else: open_direction=_hand_menu_direction(trail)
 	var close:bool=game.mode in ["pause","palette","book"] and delta.x<-.18 and -delta.x>.80*path
-	if not (close or (vertical and available)): return
+	if not close and open_direction==0.: return
 	gesture_cooldown=.50
 	trails.clear()
 	if close:
 		game.begin()
 		return
-	if delta.y<0.:
+	if open_direction<0.:
 		game.menu()
 		game.hud.show_droplets()
 	else: game.open_spell_palette()
 	if not controller: surface.hand_anchor(head.global_transform,world if world!=null else head.to_global(point))
 
 func _action_press(action: StringName) -> void:
+	if game.mode=="play" and game.rite.running():
+		if action==&"trigger_click" and not pinching:
+			pinching=true
+			game.rite.press(game)
+		elif action in [&"by_button",&"menu_button"]:
+			pinching=false
+			game.cancel_cast()
+		return
 	if action==&"trigger_click" and game.hud.stick_slider:
 		game.hud.end_control()
 		return
@@ -439,8 +525,16 @@ func _action_press(action: StringName) -> void:
 		else:
 			game.note("请选择附近空旷的地面")
 		pinching = false
+	elif not game.local_prompt().is_empty() and game.local_action():
+		pinching=false
+		right_down=false
+		casting_with_controller=false
+	elif game.place=="meadow" and not sword_mode and game.slot!=game.Arts.WATER and game.guests.interact(game,game.guests.nearby(gaze,true)):
+		pinching=false
+		right_down=false
+		casting_with_controller=false
 	elif sword_mode:
-		if not platform.controller_aim(): game.swing_sword()
+		if not platform.controller_aim() or game.dance.selected>=0: game.swing_sword()
 		pinching = false
 	elif game.cleave_mode:
 		game.drawing = true
@@ -483,7 +577,7 @@ func arm_travel() -> void:
 	game.note("指向地面，按 R2 转移 · L2 取消" if uses_sense_layout() else "看向地面并捏合转移 · 左手取消")
 
 func sample_swing(dt: float) -> void:
-	if not (sword_mode and action_hand.get_has_tracking_data() and platform.controller_aim()) or dt<=0:
+	if game.dance.playing() or not (sword_mode and action_hand.get_has_tracking_data() and platform.controller_aim()) or dt<=0:
 		measured_tip=false
 		return
 	var tip:=weapon.to_global(Vector3.UP*1.15)
@@ -511,7 +605,7 @@ func teleport(ray: Transform3D) -> bool:
 	var hit: Dictionary = player.trace(ray.origin,ray.origin-ray.basis.z*18.,3)
 	if hit.is_empty() or hit.normal.y < .85: return false
 	var foot: Vector3 = hit.position
-	if game.place=="room" or absf(foot.x)>52. or absf(foot.z)>52.: return false
+	if game.place=="room" or (game.site and game.site.controls_motion()) or absf(foot.x)>player.max_extent or absf(foot.z)>player.max_extent: return false
 	if game.place=="arena" and Vector2(foot.x,foot.z).length()>12.25: return false
 	var col := player.get_child(0) as CollisionShape3D
 	var q := PhysicsShapeQueryParameters3D.new()

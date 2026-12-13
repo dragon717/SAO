@@ -1,21 +1,56 @@
 shader_type spatial;
-render_mode cull_disabled, diffuse_lambert_wrap;
+render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
+#include "res://shaders/meadow_wind.gdshaderinc"
 uniform sampler2D field : filter_nearest, repeat_disable;
-uniform bool petals = false;
-uniform bool bloom_only = false;
-varying vec4 tint;varying float height_t;varying vec4 state;varying float meadow_light;
+uniform bool first_shoots=false;
+uniform float germination=0.;
+uniform vec2 foot_offset=vec2(0.);
+uniform float opening=1.;
+uniform bool petals=false;
+uniform bool bloom_only=false;
+uniform vec3 step_point=vec3(0.,-100.,0.);
+uniform vec4 gust=vec4(0.);
+uniform vec4 cottage=vec4(1000.,1000.,1.,0.);
+uniform vec4 farm=vec4(1000.,1000.,1.,0.);
+bool inside(vec2 p,vec4 footprint){
+	vec2 d=p-footprint.xy;
+	return abs(dot(d,footprint.zw))<2.232 && abs(dot(d,vec2(-footprint.w,footprint.z)))<2.076;
+}
+varying vec3 tint;
 void vertex(){
-	vec3 origin=MODEL_MATRIX[3].xyz; state=texture(field,(origin.xz+64.)/128.);
-	height_t=clamp(VERTEX.y,0.,1.);
-	if(bloom_only) {VERTEX*=state.b;}
-	VERTEX.y*=1.-state.r*.985; VERTEX.y*=1.+state.b*.42;
-	VERTEX.x+=height_t*height_t*(.085*sin(TIME*1.8+origin.z*.33+origin.x*.48)+.065);
-	tint=COLOR;
-	meadow_light=.94+.1*sin(origin.x*.63+origin.z*.29)+.07*cos(origin.z*.73-origin.x*.48);
+	vec3 origin=MODEL_MATRIX[3].xyz;
+	vec3 state=textureLod(field,(origin.xz+64.)/128.,0.).rgb;
+	float tip=clamp(VERTEX.y,0.,1.);
+	float front=distance(origin.xz,vec2(.2,11.4)+foot_offset)-opening*82.;
+	float run=1.-smoothstep(-4.,1.7,front);
+	float growth=mix(petals?.12:.38,1.,run);
+	if(first_shoots){
+		float r=distance(origin.xz,vec2(.2,11.4)+foot_offset);
+		growth=smoothstep(.0,.58,world_time-germination-r*.62)*(1.-smoothstep(.72,1.,opening)*.65);
+	}
+	if(bloom_only){growth*=state.b;}
+	growth*=1.-state.r;
+	if(inside(origin.xz,cottage) || inside(origin.xz,farm)){growth=.0;}
+	VERTEX.y*=1.+state.b*.39;
+	float wind=meadow_wind(origin.xz)+.54*exp(-abs(front)*.36);
+	vec2 away=origin.xz-step_point.xz;
+	float bend=(1.-smoothstep(.09,.67,length(away)))*(1.-smoothstep(.26,.76,abs(origin.y-step_point.y)));
+	vec2 outflow=origin.xz-gust.xy;
+	float force=gust.w*(1.-smoothstep(0.,max(.01,gust.z),length(outflow)));
+	vec2 offset=wind*vec2(.16,.074)+bend*away*.77+force*normalize(outflow+vec2(.0001))*.51;
+	mat2 rot=mat2(MODEL_MATRIX[0].xz,MODEL_MATRIX[2].xz);
+	VERTEX.xz+=transpose(rot)*offset*tip*tip/(petals?.085:1.);
+	VERTEX.y*=1.-.41*bend-.36*force;
+	VERTEX*=growth;
+	NORMAL=vec3(0.,1.,0.);
+	float colour=.73+.10*sin(origin.x*.63+origin.z*.29)+.07*cos(origin.z*.73-origin.x*.48)+wind*.19;
+	vec3 c=pow(COLOR.rgb,vec3(1.74))*mix(vec3(.38,.49,.51),vec3(1.28,1.26,.84),tip)*colour;
+	if(petals){c=mix(vec3(.06,.27,.047),COLOR.rgb,smoothstep(.78,.87,tip));}
+	tint=mix(c,vec3(.55,.79,.89),state.g*.84);
 }
 void fragment(){
-	vec3 c=tint.rgb*mix(.73,1.11,height_t)*meadow_light;
-	if(petals){c=mix(vec3(.25,.43,.16),tint.rgb,smoothstep(.64,.79,height_t));}
-	ALBEDO=mix(c,vec3(.69,.87,.94),state.g*.84);
-	ROUGHNESS=.91;SPECULAR=.13;BACKLIGHT=ALBEDO*.14;
+	ALBEDO=tint;
+	BACKLIGHT=tint*.19;
+	ROUGHNESS=.91;
+	if(bloom_only){EMISSION=tint*evening*.52;}
 }

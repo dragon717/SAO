@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from xml.etree import ElementTree
 
 from mac import PROJECT, SUPPORT, launch_lock
 
@@ -69,12 +70,26 @@ def configure_development_project(project_file):
     updated = re.sub(r'(CODE_SIGN_IDENTITY = )"Apple Distribution";',
                      r'\1"Apple Development";', source)
     if team and re.fullmatch(r"[A-Z0-9]{10}", team):
-        updated = re.sub(r'DEVELOPMENT_TEAM = "(?:\$\(SAO_TEAM_ID\))?";',
-                         "DEVELOPMENT_TEAM = " + team + ";", updated)
+        updated = re.sub(r'\b(DevelopmentTeam|DEVELOPMENT_TEAM) = "(?:\$\(SAO_TEAM_ID\))?";',
+                         r"\1 = " + team + ";", updated)
     if updated != source:
         temporary = project_file.with_suffix(".sao-pbx-tmp")
         temporary.write_text(updated, encoding="utf-8")
         temporary.replace(project_file)
+
+    # The Godot template's shared scheme can refer to a stale target ID.
+    target = re.search(r'^\s*([A-F0-9]{24}) /\* SAOMeadow \*/ = \{\s+isa = PBXNativeTarget;', source, re.M)
+    scheme = project_file.parent / "xcshareddata/xcschemes/SAOMeadow.xcscheme"
+    tree = ElementTree.parse(scheme)
+    references = tree.findall(".//BuildableReference[@BlueprintName='SAOMeadow']")
+    if not target or not references:
+        raise RuntimeError("无法识别 Godot Xcode 工程的 SAOMeadow 目标或 Scheme。")
+    if any(ref.get("BlueprintIdentifier") != target[1] for ref in references):
+        for ref in references:
+            ref.set("BlueprintIdentifier", target[1])
+        temporary = scheme.with_suffix(".sao-scheme-tmp")
+        tree.write(temporary, encoding="utf-8", xml_declaration=True)
+        temporary.replace(scheme)
 
 
 def signing_settings():
@@ -114,7 +129,7 @@ def launch(build_only=False):
         udid = device["identifier"]
         team, bundle = signing_settings()
         print(f"目标头显 {device['name']}，正在构建全沉浸 VR 应用。", flush=True)
-        subprocess.run([PROJECT / "导出VisionPro.command", "--device-project"], check=True)
+        subprocess.run([PROJECT / "tools/launch/export_vision.zsh", "--device-project"], check=True)
         subprocess.run(["xcodebuild", "-project", OUTPUT / "SAOMeadow.xcodeproj", "-scheme", "SAOMeadow",
                         "-destination", "id=" + udid, "-configuration", "Debug", "-derivedDataPath",
                         OUTPUT / "DerivedData", "-allowProvisioningUpdates", "-allowProvisioningDeviceRegistration",

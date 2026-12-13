@@ -3,8 +3,8 @@ extends RefCounted
 const Arts = preload("res://scripts/gameplay/arts.gd")
 const Emission = preload("res://scripts/gameplay/spell_emission.gd")
 const RUNES = preload("res://art/effects/small_magic/runes.png")
-const SIDES := [3,6,4,5,8,7,9,12,2]
-const HUES := [Vector3(2.4,.57,.07),Vector3(.83,1.89,2.4),Vector3(1.76,2.4,2.07),Vector3(.85,1.35,.4),Vector3(2.8,.6,.1),Vector3(1.5,.8,3.),Vector3(.6,1.5,1.7),Vector3(1.25,.94,.43),Vector3(2.7,2.4,1.6)]
+const SIDES := [3,6,4,5,8,7,9,12,2,10]
+const HUES := [Vector3(2.4,.57,.07),Vector3(.83,1.89,2.4),Vector3(1.76,2.4,2.07),Vector3(.85,1.35,.4),Vector3(2.8,.6,.1),Vector3(1.5,.8,3.),Vector3(.6,1.5,1.7),Vector3(1.25,.94,.43),Vector3(2.7,2.4,1.6),Vector3(.21,1.42,2.38)]
 static var shared := {}
 
 static func material(shader: Shader, unique := false) -> ShaderMaterial:

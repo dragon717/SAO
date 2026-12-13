@@ -1,0 +1,60 @@
+{
+  "cloud": {
+    "fov": 43,
+    "roll": -177,
+    "caster_x": 355,
+    "caster_y": 457,
+    "sweep_ms": 760,
+    "hush_ms": 977,
+    "cloth": 100
+  },
+  "sword2": {
+    "fov": 54,
+    "distance": 100,
+    "roll": 0,
+    "width": 100,
+    "light": 100
+  },
+  "sword3": {
+    "fov": 54,
+    "distance": 100,
+    "roll": 0,
+    "width": 100,
+    "light": 100
+  },
+  "sword4": {
+    "fov": 54,
+    "distance": 100,
+    "roll": 0,
+    "width": 100,
+    "light": 100
+  },
+  "sword5": {
+    "fov": 54,
+    "distance": 100,
+    "roll": 0,
+    "width": 100,
+    "light": 100
+  },
+  "sword6": {
+    "fov": 54,
+    "distance": 100,
+    "roll": 0,
+    "width": 100,
+    "light": 100
+  },
+  "sword7": {
+    "fov": 54,
+    "distance": 100,
+    "roll": 0,
+    "width": 100,
+    "light": 100
+  },
+  "sword8": {
+    "fov": 54,
+    "distance": 100,
+    "roll": 0,
+    "width": 100,
+    "light": 100
+  }
+}

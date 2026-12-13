@@ -3,3 +3,7 @@
 build/
 __pycache__/
 .asset-gm/
+
+# Local reference originals stay outside source control.
+/参考/*
+!/参考/.gdignore

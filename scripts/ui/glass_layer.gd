@@ -21,6 +21,28 @@ var prior_letters:=PackedVector4Array()
 var last_thickness:=-1.
 var last_flow:=-1.
 var last_point:=Vector2(-10000,-10000)
+var rail_force:=Vector4.ZERO
+var rail_wave:=Vector4.ZERO
+var rail_wave_center:=Vector2.ZERO
+var last_rail_force:=Vector4.ZERO
+var last_rail_wave:=Vector4.ZERO
+var last_rail_wave_center:=Vector2.ZERO
+var drift:=Vector2.ZERO
+var velocity:=Vector2.ZERO
+
+func displace(delta:Vector2) -> void:
+	velocity=(velocity-delta*7.).limit_length(85.)
+
+func _process(dt:float) -> void:
+	if not previous or (drift==Vector2.ZERO and velocity==Vector2.ZERO): return
+	# Damped spring only moves the refracted scenery, never the button hit area.
+	var step:=minf(dt,1./30.)
+	velocity-=(drift*165.+velocity*12.)*step
+	drift+=velocity*step
+	if velocity.length()<.024 and drift.length()<.02:
+		velocity=Vector2.ZERO
+		drift=Vector2.ZERO
+	previous.set_shader_parameter("drift",drift)
 
 func _ready() -> void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -44,6 +66,9 @@ func begin_layout() -> void:
 	letters.clear()
 	offset=Vector2.ZERO
 	flow=0.
+	rail_force=Vector4.ZERO
+	rail_wave=Vector4.ZERO
+	rail_wave_center=Vector2.ZERO
 
 func join_within(rect:Rect2,amount:float) -> void:
 	if amount<=flow: return
@@ -73,6 +98,8 @@ func present(inset:Vector2,fit:float,point:Vector2,cheap:bool) -> void:
 		position=inset
 		size=DESIGN*fit
 		visible=not panes.is_empty()
+	if selected!=previous:
+		selected.set_shader_parameter("drift",drift)
 	if selected!=previous or panes!=previous_panes or styles!=previous_styles:
 		previous_panes=panes.duplicate()
 		previous_styles=styles.duplicate()
@@ -101,4 +128,12 @@ func present(inset:Vector2,fit:float,point:Vector2,cheap:bool) -> void:
 	if selected!=previous or point!=last_point:
 		selected.set_shader_parameter("focus_point",point)
 		last_point=point
+	if selected!=previous or rail_force!=last_rail_force:
+		selected.set_shader_parameter("rail_force",rail_force)
+		last_rail_force=rail_force
+	if selected!=previous or rail_wave!=last_rail_wave or rail_wave_center!=last_rail_wave_center:
+		selected.set_shader_parameter("rail_wave",rail_wave)
+		selected.set_shader_parameter("rail_wave_center",rail_wave_center)
+		last_rail_wave=rail_wave
+		last_rail_wave_center=rail_wave_center
 	previous=selected
