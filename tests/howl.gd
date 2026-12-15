@@ -1,5 +1,6 @@
 extends SceneTree
 ## Test the imported skin, not just the IK targets.
+const Flight=preload("res://scripts/world/howl/flight.gd")
 var failures:=0
 var checks:=0
 
@@ -9,6 +10,25 @@ func check(value:bool,label:String):
 	print("PASS " if value else "FAIL ",label)
 
 func _initialize():call_deferred("run")
+
+func check_hover(k):
+	var rig=k.hull
+	var bones:Skeleton3D=rig.legs
+	var leg_error:=0.
+	var toe_error:=0.
+	for i in 4:
+		var thigh:Transform3D=rig.global_transform*bones.get_bone_global_pose(1+3*i)
+		var shin:Transform3D=rig.global_transform*bones.get_bone_global_pose(2+3*i)
+		var ankle:Transform3D=rig.global_transform*bones.get_bone_global_pose(3+3*i)
+		for link:Vector3 in [shin.origin-thigh.origin,ankle.origin-shin.origin,ankle.basis*rig.Talons.PALMS[i]]:
+			leg_error=maxf(leg_error,link.angle_to(Vector3.DOWN))
+	for d in rig.talons.digits:
+		var root:Transform3D=rig.global_transform*bones.get_bone_global_pose(d.base)
+		var tip:Transform3D=rig.global_transform*bones.get_bone_global_pose(d.base+1)
+		var blade:Vector3=tip.basis*(Quaternion(d.axis,d.rest_angle.y)*d.direction)
+		toe_error=maxf(toe_error,maxf((tip.origin-root.origin).angle_to(Vector3.DOWN),blade.angle_to(Vector3.DOWN)))
+	check(k.stage==Flight.Stage.FLY and k.flight.height==4. and rad_to_deg(leg_error)<2.,"Low hover, relaxed hip, knee and ankle error %.2f degrees"%rad_to_deg(leg_error))
+	check(rad_to_deg(toe_error)<4.,"All 48 loose toe segments hang down, error %.2f degrees"%rad_to_deg(toe_error))
 
 func run():
 	change_scene_to_file("res://scenes/Meadow.tscn")
@@ -78,7 +98,13 @@ func run():
 	check(sufficient,"All 24 tips have distal influence on the original mesh")
 	var launches:=[]
 	var contacts:=[]
-	var tucked:=false
+	var hanging:=INF
+	var flex:=0.
+	var stretch:=0.
+	var gathered:=[INF,INF,INF,INF]
+	var touch_speed:=0.
+	var ankles:=[Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,Vector3.ZERO]
+	var saved_bones:Array[Transform3D]=[]
 	var opened:=false
 	var drift:=0.
 	var gap:=0.
@@ -96,13 +122,25 @@ func run():
 		if n==445:
 			pose=rig.transform
 			saved=game._snapshot()
+			for j in bones.get_bone_count():saved_bones.append(bones.get_bone_pose(j))
 		for j in 4:
 			var air:bool=k.flight.height>k.feet[j].extension
+			var hip:Vector3=rig.to_global(bones.get_bone_pose_position(1+3*j))
+			var ankle:Vector3=rig.to_global(bones.get_bone_pose_position(3+3*j))
+			if k.stage==Flight.Stage.FLY:
+				hanging=minf(hanging,hip.y-ankle.y)
+				flex=maxf(flex,rig.talons.closure[j])
+			if k.flight.height-k.feet[j].extension>=.65:
+				for id in [1+3*j,2+3*j]:stretch=maxf(stretch,absf(bones.get_bone_pose_scale(id).y-1.))
+			if k.stage==Flight.Stage.DESCEND and k.flight.height>Flight.CLEAR_HEIGHT:
+				gathered[j]=minf(gathered[j],hip.y-ankle.y)
 			if air!=active[j]:
 				if air:launches.append(j)
-				else:contacts.append(j)
+				else:
+					contacts.append(j)
+					touch_speed=maxf(touch_speed,ankle.distance_to(ankles[j])*60.)
 				active[j]=air
-		if n==480:tucked=rig.talons.closure.min()>.99
+			ankles[j]=ankle
 		if n==760:opened=rig.talons.closure.max()<.001
 		for j in 24:
 			var id:=toes[j]
@@ -127,7 +165,9 @@ func run():
 				supports+=1
 			last[j]=p
 	check(launches==[3,2,0,1] and contacts==[1,0,2,3],"Staggered release and reverse landing order")
-	check(tucked and opened,"All airborne digits curl and relax before touchdown")
+	check(hanging>2.9 and flex==0. and stretch<.00001,"Cruise without gripping or stretching, shortest drop %.3f m"%hanging)
+	check(gathered.max()<hanging-.55 and opened,"Bend only for landing, spread all toes before contact")
+	check(touch_speed<.35,"Fastest ankle at first contact %.3f m/s"%touch_speed)
 	check(supports>500 and drift<.001,"World lock %d samples, max drift %.6f m"%[supports,drift])
 	check(min_gap<.145,"Sole contact error %.4f m"%min_gap)
 	check(gap<.08 and penetration>-.016,"Worst tip offset %.4f m, deepest sampled penetration %.4f m"%[gap,-penetration])
@@ -135,6 +175,9 @@ func run():
 	k.release(game)
 	game._restore(saved)
 	check(rig.transform.is_equal_approx(pose) and k.flight.height>11. and not k.pilot,"Restore flight and release live inputs")
+	var same:=true
+	for j in bones.get_bone_count():same=same and saved_bones[j].is_equal_approx(bones.get_bone_pose(j))
+	check(same,"Rewind restores all swinging joints without advancing the simulation")
 	var clock:float=k.clock
 	game.time_stopped=true
 	game._physics_process(.016)
@@ -142,6 +185,11 @@ func run():
 	game.time_stopped=false
 	check(game.travel_to("arena") and not k.is_inside_tree(),"Detach with meadow")
 	check(game.travel_to("meadow") and k.is_inside_tree() and k.clock==clock,"Return to saved instant")
+	k.engage(game,true)
+	k.keys[KEY_Z]=true
+	for n in 505:k.advance(game,1./60.)
+	check_hover(k)
+	k.release(game)
 	game.reset_meadow()
 	check(k.clock==0. and k.stage==0 and k.flight.height==0. and not k.engaged(),"Reset castle, input and camera")
 	check(not k.open_ground(Vector3(13.,0.,0.)) and not k.open_ground(Vector3(-6.6,0.,-4.4)),"Reject water and occupied plots")

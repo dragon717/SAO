@@ -10,7 +10,6 @@ const BEARINGS:=[[-177,-128,-72,10,65,109],[-112,-63,-8,60,130,169],[-175,-96,-4
 const LENGTHS:=[[1.30,1.12,1.41,1.41,1.36,1.33],[1.25,1.31,1.39,1.36,1.30,1.31],[1.18,1.24,1.40,1.36,1.28,1.23],[1.22,1.16,1.38,1.44,1.28,1.33]]
 const CROSS:=[-5.,3.,17.,-13.]
 const DELAYS:=[.25,.37,.12,0.]
-const PHASES:=[1.4,2.1,-.4,.65]
 
 class Digit:
 	var base:int
@@ -19,6 +18,9 @@ class Digit:
 	var sign_side:float
 	var knuckle:Vector3
 	var hinge:Vector3
+	var radius:Vector2
+	var rest_angle:Vector2
+	var palm_axis:Quaternion
 	var splay:Quaternion
 	var points:=PackedVector3Array()
 	var weights:=PackedVector2Array()
@@ -36,6 +38,27 @@ class Digit:
 			var key:=Vector2i(roundi(v.x*7.),roundi(v.z*7.))
 			if not cells.has(key) or v.y<cells[key].y:cells[key]=v
 		for v:Vector3 in cells.values():sole_points.append(v)
+		# The tip is already sloped in the rest mesh. Measure its lever
+		# before solving the two hinges so a loose digit need not curl shut.
+		var blade:=Vector2.ZERO
+		for v in sole_points:
+			var span:=v-hinge
+			if direction.dot(span)>blade.x:blade=Vector2(direction.dot(span),-span.y)
+		var root:=Vector2(direction.dot(hinge-knuckle),knuckle.y-hinge.y)
+		radius=Vector2(root.length(),maxf(.05,blade.length()))
+		rest_angle=Vector2(root.angle(),blade.angle())
+
+	func fall(state:Vector4,load:Vector3,dt:float) -> Vector4:
+		# Project gravity into each digit's plane. Integrate absolute angles
+		# and convert the distal one back to its parent's frame at the hinge.
+		var g:=Vector2(load.dot(direction),-load.y)
+		var a:=state.x+rest_angle.x
+		var b:=state.y+rest_angle.y
+		var torque:=Vector2(g.y*cos(a)-g.x*sin(a),g.y*cos(b)-g.x*sin(b))
+		var rate:=(Vector2(state.z,state.w)+torque/radius*dt)*exp(-6.2*dt)
+		var root:=clampf(state.x+rate.x*dt,0.,PI*.5)
+		var tip:=clampf(state.y+rate.y*dt,root-.64,root+1.2)
+		return Vector4(root,tip,rate.x,rate.y)
 
 	func fit(ankle:Vector3,rotation:Basis):
 		var angle:=.24
@@ -50,6 +73,7 @@ class Digit:
 	func _init(s:Skeleton3D,foot:int,index:int,normal:Vector3):
 		var a:=deg_to_rad(BEARINGS[foot][index])
 		var pad:Vector3=PALMS[foot]
+		palm_axis=Quaternion(Vector3.DOWN,pad.normalized())
 		direction=Vector3(cos(a),0,sin(a))
 		axis=direction.cross(Vector3.DOWN)
 		sign_side=signf(normal.dot(direction))
@@ -123,6 +147,7 @@ var closure:=[0.,0.,0.,0.]
 var last_pad:=[Transform3D.IDENTITY,Transform3D.IDENTITY,Transform3D.IDENTITY,Transform3D.IDENTITY]
 var contact_blend:=[-1.,-1.,-1.,-1.]
 var holding:=[false,false,false,false]
+var hanging:=[false,false,false,false]
 
 func bind(s:Skeleton3D,raw:ArrayMesh,legs:Array[Dictionary]) -> ArrayMesh:
 	for i in 4:
@@ -178,10 +203,11 @@ func limits(i:int,radius:float) -> PackedVector2Array:
 		result.append(digits[j].stop(normals[i],center(i,radius),radius))
 	return result
 
-func pose(s:Skeleton3D,i:int,amount:float,grip:PackedVector2Array,pad:Transform3D,contact:float):
+func pose(s:Skeleton3D,i:int,amount:float,grip:PackedVector2Array,pad:Transform3D,contact:float,air:Dictionary,free:float):
 	amount=clampf(amount,0.,1.)
 	var changed:bool=contact>0. and not last_pad[i].is_equal_approx(pad)
-	if closure[i]==0. and amount==0. and not holding[i] and not changed and contact==contact_blend[i]:return
+	if free==0. and not hanging[i] and closure[i]==0. and amount==0. and not holding[i] and not changed and contact==contact_blend[i]:return
+	hanging[i]=free>0.
 	if changed:last_pad[i]=pad
 	contact_blend[i]=contact
 	closure[i]=amount
@@ -189,12 +215,15 @@ func pose(s:Skeleton3D,i:int,amount:float,grip:PackedVector2Array,pad:Transform3
 	for j in TOE_COUNT:
 		var d:=digits[i*TOE_COUNT+j]
 		if grip.is_empty():
-			# Relaxed airborne grasp. Hinge lags the knuckle and the trailing
-			# digits follow the leading digits without crossing the palm.
 			if changed:d.fit(pad.origin,pad.basis)
-			var q:=smoothstep(0.,1.,amount)
-			s.set_bone_pose_rotation(d.base,Quaternion(d.axis,q*.98+d.slope_correction*contact))
-			s.set_bone_pose_rotation(d.base+1,Quaternion(d.axis,smoothstep(.18,1.,amount)*.98))
+			var root:=Quaternion(d.axis,smoothstep(0.,1.,amount)*.98+d.slope_correction*contact)
+			var tip:=smoothstep(.18,1.,amount)*.98
+			if free>0.:
+				var q:Vector4=air.toes[j]
+				root=root.slerp(d.palm_axis*Quaternion(d.axis,q.x),free)
+				tip=lerpf(tip,q.y-q.x,free)
+			s.set_bone_pose_rotation(d.base,root)
+			s.set_bone_pose_rotation(d.base+1,Quaternion(d.axis,tip))
 		else:
 			s.set_bone_pose_rotation(d.base,d.bend(minf(amount,grip[j].x)))
 			s.set_bone_pose_rotation(d.base+1,d.tip(minf(amount,grip[j].y)))

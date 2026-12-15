@@ -345,7 +345,7 @@ func advance(game,dt:float):
 		origin.x=clampf(origin.x,-45.,45.)
 		origin.z=clampf(origin.z,-45.,45.)
 		origin=ground(origin)
-		if f.tuck()>=1.:plant()
+		if f.clearance()>=1.:plant()
 		for i in 4:
 			var foot:=feet[i]
 			if not grasp.uses(i) and prior>foot.extension and f.height<=foot.extension:
@@ -409,7 +409,7 @@ func pose(game,dt:float):
 	if cutoff!=floor_cut:
 		floor_cut=cutoff
 		for mat in grass:mat.set_shader_parameter("lift_floor",cutoff)
-	hull.animate(self)
+	hull.animate(self,dt)
 	if engaged() and not game.xr_active():
 		if follow:
 			orbit=lerp_angle(orbit,yaw-PI*.5,1.-exp(-dt*3.))

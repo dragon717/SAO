@@ -1,6 +1,8 @@
 extends RefCounted
 ## Adapted from HowlsCastle src/flight.ts. Motion is in seconds and metres.
 enum Stage {GROUND, PREPARE, TAKEOFF, FLY, BRAKE, DESCEND, SETTLE}
+const BRAKE_TIME:=1.25
+const CLEAR_HEIGHT:=3.6
 var stage:=Stage.GROUND
 var time:=0.
 var height:=0.
@@ -15,7 +17,15 @@ var compression:=0.
 var approach:=0.
 var duration:=0.
 
-func tuck() -> float:return smoothstep(0.,3.6,height)
+func clearance() -> float:return smoothstep(0.,CLEAR_HEIGHT,height)
+
+# Only a committed landing gathers the legs. Delay the bend on a high
+# approach, and keep low passes and ordinary changes of altitude relaxed.
+func gather(delay:float) -> float:
+	if stage!=Stage.BRAKE and stage!=Stage.DESCEND:return 0.
+	var elapsed:=time+(BRAKE_TIME if stage==Stage.DESCEND else 0.)
+	return smoothstep(0.,2.6,elapsed-delay)*(1.-smoothstep(7.,16.,height))
+
 func airborne() -> bool:return stage not in [Stage.GROUND,Stage.PREPARE]
 func enter(value:Stage):
 	stage=value
@@ -36,9 +46,9 @@ func step(dt:float,throttle:float,turn:float,vertical:float,boost:bool,planted:b
 	var speed:=throttle*(5. if throttle<0. else 17. if boost else 9.)
 	velocity=lerpf(velocity,speed*ratio,1.-exp(-dt*(1.65 if ratio>0. else 4.)))
 	climb=lerpf(climb,vertical*(12. if boost else 7.) if pilot else 0.,1.-exp(-dt*3.))
-	bank=lerpf(bank,-turn*.24*tuck(),1.-exp(-dt*3.))
+	bank=lerpf(bank,-turn*.24*clearance(),1.-exp(-dt*3.))
 	var flare:=.1 if stage==Stage.TAKEOFF else .09 if stage==Stage.BRAKE else 0.
-	pitch=lerpf(pitch,tuck()*(climb*.012-velocity*.004+flare),1.-exp(-dt*3.2))
+	pitch=lerpf(pitch,clearance()*(climb*.012-velocity*.004+flare),1.-exp(-dt*3.2))
 	match stage:
 		Stage.PREPARE:
 			spread=smoothstep(.08,1.24,time)
@@ -51,14 +61,16 @@ func step(dt:float,throttle:float,turn:float,vertical:float,boost:bool,planted:b
 		Stage.FLY,Stage.BRAKE:
 			height=clampf(height+climb*dt,4.,64.)
 			if height==4. or height==64.:climb=0.
-			if stage==Stage.BRAKE and time>=1.25:
+			if stage==Stage.BRAKE and time>=BRAKE_TIME:
 				velocity=0.
 				climb=0.
 				approach=height
 				duration=1.8+height/7.
 				enter(Stage.DESCEND)
 		Stage.DESCEND:
-			height=approach*(1.-smoothstep(0.,duration,time))
+			# Ease into support with zero vertical speed and acceleration.
+			var u:=minf(1.,time/duration)
+			height=approach*pow(1.-u,3.)*(1.+3.*u+3.*u*u)
 			if time>=duration:enter(Stage.SETTLE)
 		Stage.SETTLE:
 			compression=.22*sin(PI*smoothstep(0.,.64,time))*(1.-smoothstep(.1,.64,time))
@@ -69,4 +81,4 @@ func step(dt:float,throttle:float,turn:float,vertical:float,boost:bool,planted:b
 	beat+=dt*TAU*(.44+power*.42)
 
 func heave() -> float:
-	return -compression+tuck()*(.12*sin(beat*.43)-.15*cos(beat-.7))
+	return -compression+clearance()*(.12*sin(beat*.43)-.15*cos(beat-.7))

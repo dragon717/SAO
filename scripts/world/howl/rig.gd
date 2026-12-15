@@ -15,6 +15,7 @@ const UP=Vector3.UP
 const X=Vector3.RIGHT
 const Z=Vector3.BACK
 const Talons=preload("res://scripts/world/howl/talons.gd")
+const Suspension=preload("res://scripts/world/howl/suspension.gd")
 var talons:=Talons.new()
 var legs:=Skeleton3D.new()
 var wings:=Skeleton3D.new()
@@ -65,7 +66,7 @@ func build():
 		var b:=vec(row[1])
 		var c:=vec(row[2])
 		var pole:=(b-a).slide(a.direction_to(c)).normalized()
-		joints.append({"hip":a,"knee":b,"ankle":c,"pole":pole,"height":c.y-float(row[3]),"folded":c.lerp(a,.32)+Vector3(-.54,.45,0)})
+		joints.append({"hip":a,"knee":b,"ankle":c,"pole":pole,"height":c.y-float(row[3]),"reach":a.distance_to(b)+b.distance_to(c)})
 		bone(legs,a,Basis(Quaternion(UP,a.direction_to(b))))
 		bone(legs,b,Basis(Quaternion(UP,b.direction_to(c))))
 		bone(legs,c)
@@ -127,62 +128,109 @@ func link(i:int,a:Vector3,b:Vector3,rest:Vector3):
 	legs.set_bone_pose_rotation(i,rot.normalized())
 	legs.set_bone_pose_scale(i,Vector3(1,delta.length()/rest.length(),1))
 
-func solve(i:int,foot:Dictionary,f:Flight,grasp):
-	var j:=joints[i]
+# Only supported or actively gathered feet need a knee target. A dangling
+# knee and ankle come directly from the moving, fixed-length links.
+func bend_leg(j:Dictionary,ankle:Vector3) -> Vector3:
 	var hip:Vector3=j.hip
-	var normal:=slope(foot.at,.2)
-	var lift:=maxf(0.,f.height-foot.extension)
-	var fold:=smoothstep(0.,3.6-foot.extension,lift)
-	# Inertial release from the aerial shot of 风起，城行. Only unweighted
-	# digits curl. The tip relaxes before the leg extends to meet the slope.
-	var side:float=signf(j.ankle.z)
-	var phase:float=Talons.PHASES[i]
-	var age:=maxf(0.,f.time-Talons.DELAYS[i]-.53) if f.stage==Flight.Stage.TAKEOFF else 0.
-	var kick:=-exp(-1.2*age)*sin(TAU*(.92-i*.035)*age)*(1.-smoothstep(2.5,3.,f.time))
-	var back:=-.31+kick*.42+.054*sin(.49*f.beat+phase)-.023*f.velocity
-	var gather:=Vector3(back,.115+.047*sin(f.beat-.72+phase*.31),-side*.1+.06*sin(.33*f.beat+i*.8)-f.bank*.56)
-	var aim:Vector3=j.folded+gather
-	var ankle:=to_local(foot.at+normal*j.height+UP*lift).lerp(aim,fold)
-	var slope_q:=global_basis.get_rotation_quaternion().inverse()*Quaternion(UP,normal)*Quaternion(UP,foot.yaw)
-	var curled:=Quaternion(Z,-.56+kick*.15-.057*sin(.49*f.beat+phase))*Quaternion(X,side*.075)
-	var sole:=slope_q.normalized().slerp(curled,fold)
-	var curl:=smoothstep(.35,2.65,lift)
-	var stops:=PackedVector2Array()
-	if grasp.uses(i):
-		var natural:=Transform3D(Basis(sole),ankle)
-		var pose:Transform3D=global_transform.affine_inverse()*grasp.hand(global_transform*natural)
-		ankle=pose.origin
-		sole=pose.basis.get_rotation_quaternion()
-		stops=grasp.stops
-		curl=grasp.flex
-		if grasp.free_open():
-			stops=PackedVector2Array()
-			curl=smoothstep(.35,2.65,lift)*grasp.recovery()
-	var sole_frame:=Transform3D(Basis(Quaternion(UP,normal)*Quaternion(UP,foot.yaw)),foot.at+normal*j.height)
-	var gap:float=foot.at.y+lift-Terrain.height_at(foot.at.x,foot.at.z)
-	var contact:=1.-smoothstep(.0,.27,gap)
-	if grasp.uses(i):contact*=grasp.recovery() if grasp.free_open() else 0.
-	talons.pose(legs,i,curl,stops,sole_frame,contact)
 	var axis:=hip.direction_to(ankle)
 	var bend:Vector3=j.pole.slide(axis).normalized()
 	var dist:=maxf(.0001,ankle.distance_to(hip))
 	var upper:Vector3=j.knee-hip
 	var shin:Vector3=j.ankle-j.knee
-	var length:=upper.length()+shin.length()
-	var excess:=dist-length
-	var stretch:=1.+.5*(excess+sqrt(excess*excess+.0676))/length
-	var along:=(dist*dist+(upper.length_squared()-shin.length_squared())*stretch*stretch)/ (2.*dist)
-	var knee:=hip+axis*along+bend*sqrt(maxf(0.,upper.length_squared()*stretch*stretch-along*along))
+	var excess:float=dist-j.reach
+	var stretch:float=1.+.5*(excess+sqrt(excess*excess+.0676))/j.reach
+	var along:=(dist*dist+(upper.length_squared()-shin.length_squared())*stretch*stretch)/(2.*dist)
+	return hip+axis*along+bend*sqrt(maxf(0.,upper.length_squared()*stretch*stretch-along*along))
+
+func solve(i:int,foot:Dictionary,f:Flight,grasp,dt:float):
+	var j:=joints[i]
+	var hip:Vector3=j.hip
+	var upper:Vector3=j.knee-hip
+	var shin:Vector3=j.ankle-j.knee
+	var normal:=slope(foot.at,.2)
+	var lift:=maxf(0.,f.height-foot.extension)
+	var clear:=smoothstep(0.,Flight.CLEAR_HEIGHT-foot.extension,lift)
+	if f.stage==Flight.Stage.DESCEND:
+		# Each foot, including the first to meet the slope, arrives at rest.
+		var u:=minf(1.,lift/.65)
+		lift*=u*(2.-u)
+	var yaw:=Quaternion(UP,foot.yaw)
+	var inv:=global_basis.get_rotation_quaternion().inverse()
+	var sole_frame:=Transform3D(Basis(Quaternion(UP,normal)*yaw),foot.at+normal*j.height)
+	var ankle:=to_local(sole_frame.origin+UP*lift)
+	var sole:=(inv*sole_frame.basis.get_rotation_quaternion()).normalized()
+	var brace:=f.gather(Talons.DELAYS[i])
+	var free:=clear*(1.-brace)
+	var curl:=.54*brace*smoothstep(.48,3.05,lift)
+	if brace>0.:
+		# Draw back into a load-bearing crouch, then find the slope.
+		var tucked:Vector3=hip+inv*(UP*(-.66*j.reach)-yaw*X*.46)
+		ankle=ankle.lerp(tucked,clear)
+		sole=sole.slerp((inv*yaw*Quaternion(Z,-.32)).normalized(),clear)
+	var knee:=bend_leg(j,ankle) if free<1. else Vector3.ZERO
+	# The stance solver can span a low patch of ground. Relinquish that
+	# extra reach as soon as the pad unloads, before it swings under the hip.
+	if lift>0. and free<1.:
+		var unload:=smoothstep(0.,.65,lift)
+		var lower:=(ankle-knee).lerp(knee.direction_to(ankle)*shin.length(),unload)
+		knee=knee.lerp(hip+hip.direction_to(knee)*upper.length(),unload)
+		ankle=knee+lower
+	var air:Dictionary=foot.get("air",{})
+	if free>0.:
+		var pin:=to_global(hip)
+		var pad:Vector3=Talons.PALMS[i]
+		if air.is_empty():
+			# Release from the last support pose, including the local slope.
+			var thigh_start:=hip.direction_to(knee)*upper.length() if free<1. else upper
+			var shin_start:=knee.direction_to(ankle)*shin.length() if free<1. else shin
+			air=Suspension.release(pin,global_basis*thigh_start,global_basis*shin_start,global_basis*(sole*pad),Talons.TOE_COUNT)
+			foot.air=air
+		Suspension.step(air,pin,grasp.pressure,dt)
+		var p:PackedVector3Array=air.p
+		var axis:=Quaternion(Vector3.DOWN,p[1].direction_to(p[2]))*yaw
+		var palm:=axis*Quaternion(pad.normalized(),Vector3.DOWN)
+		var load:Vector3=axis.inverse()*air.load
+		if dt>0.:
+			for n in Talons.TOE_COUNT:
+				var digit:=talons.digits[i*Talons.TOE_COUNT+n]
+				air.toes[n]=digit.fall(air.toes[n],load,dt)
+		if free==1.:
+			knee=hip+inv*p[0]
+			ankle=hip+inv*p[1]
+			sole=inv*palm
+		else:
+			var lower:=(ankle-knee).slerp(inv*(p[1]-p[0]),free)
+			knee=hip+(knee-hip).slerp(inv*p[0],free)
+			ankle=knee+lower
+			sole=sole.slerp((inv*palm).normalized(),free)
+	elif not air.is_empty() and dt>0.:
+		foot.erase("air")
+	var stops:=PackedVector2Array()
+	var gap:float=foot.at.y+lift-Terrain.height_at(foot.at.x,foot.at.z)
+	var contact:=1.-smoothstep(.0,.27,gap)
+	if grasp.uses(i):
+		var natural:=Transform3D(Basis(sole),ankle)
+		var pose:Transform3D=global_transform.affine_inverse()*grasp.hand(global_transform*natural)
+		ankle=pose.origin
+		sole=pose.basis.get_rotation_quaternion()
+		var recover:float=grasp.recovery() if grasp.free_open() else 0.
+		knee=bend_leg(j,ankle).lerp(knee,recover*free)
+		contact*=recover
+		free*=recover
+		if not grasp.free_open():
+			stops=grasp.stops
+			curl=grasp.flex
+	talons.pose(legs,i,curl,stops,sole_frame,contact,air,free)
 	var index:=1+3*i
 	link(index,hip,knee,upper)
 	link(index+1,knee,ankle,shin)
 	legs.set_bone_pose_position(index+2,ankle)
 	legs.set_bone_pose_rotation(index+2,sole.normalized())
 
-func animate(w):
+func animate(w,dt:float):
 	var f:Flight=w.flight
 	var t:float=w.clock
-	var n:=slope(w.origin,5.).lerp(UP,f.tuck()).normalized()
+	var n:=slope(w.origin,5.).lerp(UP,f.clearance()).normalized()
 	var u:float=w.phase*TAU
 	var y:float=9.88+f.heave()+sin(u*2.)*.075*w.speed-w.lift+.036*sin(t*1.8)
 	position=w.origin+UP*(y+f.height-8.)+n*8.
@@ -197,4 +245,4 @@ func animate(w):
 		wings.set_bone_pose_rotation(i*2+2,Quaternion(X,-side*f.spread*(.21*sin(q-.16)-.06)))
 	works.expression(w)
 	if not w.grasp.lift.visible:works.align(self,Vector3(w.origin.x,position.y,w.origin.z),Basis(UP,w.yaw))
-	for i in 4:solve(i,w.feet[i],f,w.grasp)
+	for i in 4:solve(i,w.feet[i],f,w.grasp,dt)
