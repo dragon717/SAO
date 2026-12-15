@@ -262,7 +262,7 @@ void fragment(){
 	vec3 indirect=vec3(.091,.107,.169)*ao;
 	indirect+=skylight*lightmap.g*2.929;
 	float bedZone=step(3.43,p.y)*step(0.,p.z)*step(-1.99,p.x);
-	indirect+=vec3(1.,.593,.273)*lightmap.b*1.481*lamps*mix(1.,.14+.86*bedside,bedZone);
+	indirect+=vec3(1.,.636,.337)*lightmap.b*1.436*lamps*mix(1.,.14+.86*bedside,bedZone);
 	indirect+=vec3(1.,.285,.069)*lightmap.a*3.252*flame;
 	indirect*=mix(vec3(1.),vec3(.85,.72,.76),evening);
 	if(k==3||k==4){
@@ -275,7 +275,7 @@ void fragment(){
 		vec3 eye_ray=normalize(mat3(to_room)*ray);
 		float pane=reflected_openings(cabin_pos,eye_ray,rough);
 		float finish=k==1?.014:((k==3||k==4)?.259:(k==16?.356:.113));
-		vec3 reflected=mix(vec3(.678,.895,1.173),vec3(1.03,.58,.397),evening);
+		vec3 reflected=mix(vec3(.759,.887,1.073),vec3(1.023,.679,.491),evening);
 		glow+=reflected*finish*pane*(.395+fold*1.63)*(.12+.88*ao);
 	}
 	float gain=carriage?.979:mix(.918+.369*alcove+.163*hatch,.643,upstairs);

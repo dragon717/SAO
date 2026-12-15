@@ -14,6 +14,9 @@ var handle:=Vector3.ZERO
 var tilted:=.0
 var closest:=INF
 var peak:=.0
+var lean:=.0
+var eye:Node3D
+var eye_home:=Vector3.ZERO
 
 func setup(room):
 	deck=room.deck
@@ -41,12 +44,18 @@ func reset():
 	taken=0.
 
 func rest():
+	release_view()
 	index=-1
 	time=-1.
 	tilted=0.
 	for c:Dictionary in cups:
 		c.node.transform=c.rest
 		liquid(c,.0)
+
+func release_view():
+	lean=0.
+	if is_instance_valid(eye):eye.position=eye_home
+	eye=null
 
 func offer(room):
 	if index>=0 or room.tea.drink>=0. or room.tea.serve>=0.:return
@@ -76,6 +85,9 @@ func start(game,room,id:int):
 	before=c.level
 	closest=INF
 	peak=0.
+	if not game.xr_active():
+		eye=game.player.eye
+		eye_home=eye.position
 	handle=c.rest.origin+Basis(UP,c.yaw)*Vector3(.117,.074,.0)*float(c.s)
 	room.touch.cue("Drink",handle,DURATION)
 	game.sound.field.hit(&"glass",c.node.global_position,-22.,1.59,1.44)
@@ -117,7 +129,12 @@ func update(game,room,dt:float):
 	if index>=0:
 		var c:=cups[index]
 		time+=dt
-		var lift:=smoothstep(.178,.974,time)*(1.-smoothstep(1.491,2.311,time))
+		var lift:=smoothstep(.317,1.024,time)*(1.-smoothstep(1.478,2.107,time))
+		var distance:float=c.rest.origin.slide(UP).distance_to(deck.to_local(game.player.global_position).slide(UP))
+		var near:=smoothstep(.0,.293,time)*(1.-smoothstep(2.11,2.405,time))
+		lean=near*(1.-smoothstep(.12,.832,lift))*smoothstep(.319,.941,distance)
+		if eye:
+			eye.position=eye_home if game.player.third_person else eye_home+Vector3(.0,-.165,-.341)*lean
 		var flow:=smoothstep(1.044,1.473,time)
 		var level:=maxf(.0,before-flow/float(STEPS))
 		taken+=float(c.level)-level
@@ -131,6 +148,7 @@ func update(game,room,dt:float):
 		peak=maxf(peak,pose.origin.y-c.rest.origin.y)
 		handle=pose*(Vector3(.134,.069,.0)*float(c.s))
 		if time>=DURATION:
+			release_view()
 			c.node.transform=c.rest
 			c.sips+=1
 			time=-1.

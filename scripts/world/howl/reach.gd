@@ -36,7 +36,7 @@ func setup(game):
 				var selected:=PackedInt32Array()
 				for index in range(0,tri.size(),3):
 					var v:=positions[tri[index]]
-					if v.x*(1.-j*2.)>.261 and v.y>1.302:
+					if v.x*(1.-j*2.)>.178 and v.y>1.272:
 						selected.append(tri[index])
 						selected.append(tri[index+1])
 						selected.append(tri[index+2])
@@ -156,10 +156,18 @@ func step(game,room,pos:Vector3,dt:float):
 	if action=="Drink":
 		point=room.drinks.handle
 		pinch=.811
-		if focus:
-			var lean:=smoothstep(.51,1.155,point.distance_to(room.deck.to_local(view.origin)))
-			var bend:=smoothstep(.0,.211,cursor)*(1.-smoothstep(2.184,2.414,cursor))
-			rig.forward_bend(-1.204*lean*bend)
+		if focus and room.drinks.lean>.0001:
+			var load:float=room.drinks.lean
+			var hip:=bones.find_bone("Hips")
+			var feet:=[bones.find_bone("LeftFoot"),bones.find_bone("RightFoot")]
+			var at:=[bones.get_bone_global_pose(feet[0]).origin,bones.get_bone_global_pose(feet[1]).origin]
+			var bend:Vector3=rig.global_basis*Vector3(.0,-.067,-.169)*load
+			rig.place_joint(hip,bones.get_bone_global_pose(hip).origin+bones.global_basis.inverse()*bend)
+			rig.gait.solved=true
+			rig.forward_bend(-1.159*load)
+			for i in 2:
+				var foot:Vector3=rig.to_local(bones.to_global(at[i]))
+				rig.plant("Left" if i==0 else "Right",foot,Vector3(.26*(2*i-1),0,-1),load)
 	elif action=="Serve":
 		if room.tea.drink>=0.:
 			point=room.tea.cup.position+Vector3(.0,.007,.056)

@@ -32,6 +32,7 @@ var glance:=0.
 var inside:=false
 var collar:MeshInstance3D
 var cuff:MeshInstance3D
+var bellows:MeshInstance3D
 
 func install(hull):
 	fittings=ASSEMBLY.instantiate()
@@ -54,6 +55,9 @@ func install(hull):
 		liner.reparent(frame,false)
 	collar=frame.get_node("LiftCollar")
 	cuff=frame.get_node("LiftCuff")
+	bellows=fittings.get_node("LiftBell")
+	bellows.reparent(frame,false)
+	bellows.extra_cull_margin=1.512
 	for label in ["Throat","Track","Crown"]:
 		fittings.get_node(label).reparent(frame,false)
 	var link=fittings.get_node("Shutter")
@@ -84,7 +88,9 @@ func shutter(amount:float):
 	# At .77 s the shells have passed the outer rails. Unnest the next
 	# sleeve only behind the first. On ascent this sequence is reversed.
 	collar.position.y=-.937*smoothstep(.771,1.32,amount)
-	cuff.position.y=collar.position.y-.856*smoothstep(.929,1.494,amount)
+	cuff.position.y=collar.position.y-.362*smoothstep(.929,1.494,amount)
+	bellows.position.y=1.299+cuff.position.y
+	bellows.set_instance_shader_parameter("compact_lip",1.-smoothstep(.911,1.297,-cuff.position.y))
 	for j in 2:
 		var side:=2.*j-1.
 		var cam:=Basis(Vector3.BACK,-side*.084*up*(1.-.75*travel))
@@ -108,12 +114,9 @@ func align(hull,center:Vector3,axes:Basis):
 
 func occupied(value:bool):
 	inside=value
-	for thing in trim:thing.visible=not value
 	# The interior landing occupies the same volume as the upper lining.
 	# The actual threshold is permanently open on the front of both.
 	frame.get_node("Crown").visible=not value
-	fittings.get_node("Lanterns").visible=not value
-	fittings.get_node("Tilework").visible=not value
 
 func expression(k):
 	var rig=k.hull
@@ -151,10 +154,9 @@ func expression(k):
 		s.set_bone_pose_position(8+i,cheek.origin)
 		s.set_bone_pose_rotation(8+i,cheek.basis.get_rotation_quaternion())
 		trim[3+i].transform=head*cheek
-		trim[5+i].transform=neck*mounts[5+i]
-		trim[i].transform=brow*mounts[i]
+		trim[i].transform=neck*mounts[i]
 		trim[i].scale=Vector3(1.,1.-.49*blink,1.)
+		trim[5+i].transform=brow*mounts[5+i]
 	trim[2].transform=head*lip*Transform3D(Basis.IDENTITY,-JAW)
-	socket=trim[6 if k.spell.side else 5].to_global(Vector3(.267,.0,.132 if k.spell.side else -.132))
-	brass.set_shader_parameter("signal",k.spell.charge())
-
+	var upper:MeshInstance3D=trim[6 if k.spell.side else 5]
+	socket=upper.to_global(Vector3(.158,.016,.025 if k.spell.side else -.022))

@@ -13,8 +13,12 @@ var checked:=0
 
 func frame(at:Vector3,point:Vector3,fov:=63.):
 	film.fov=fov
-	film.global_position=c.deck_frame*at
-	film.look_at(c.deck_frame*point,UP)
+	var anchor:Transform3D=c.deck_frame
+	var outer:=cut in [3,4,6,7,11,12]
+	film.set_meta("field_observer",outer)
+	if outer:anchor=c.seam.external(9 if cut in [11,12] else 8 if cut in [3,4] else 0)
+	film.global_position=anchor*at
+	film.look_at(anchor*point,UP)
 	film.current=true
 
 func rail():
@@ -25,7 +29,7 @@ func rail():
 			var u:=smoothstep(.21,2.756,t)
 			frame(Vector3(3.018+u*.539,1.426+.484*u,4.011),Vector3(2.89+.326*u,1.231+.192*u,1.843),67.)
 		1:
-			frame(Vector3(4.853,pos.y+1.247,pos.z-.637),Vector3(4.114,pos.y+.217,pos.z+.04),65.)
+			frame(Vector3(4.913,pos.y+1.117,pos.z-.703),Vector3(4.114,pos.y+.198,pos.z+.031),65.)
 		2:
 			frame(Vector3(4.746,4.338,.032),Vector3(4.072,3.671,-1.768-1.156*smoothstep(.0,1.428,t)),64.)
 		3:
@@ -43,11 +47,19 @@ func rail():
 			frame(Vector3(-7.243-.346*u,1.755-.292*u,-5.309),Vector3(-5.397-.639*u,1.332,-3.01),63.)
 		8:fall_cam()
 		9:
-			frame(Vector3(1.582+.421*smoothstep(0.,1.68,t),1.281,3.27),Vector3(-.187,1.187,1.784),69.)
+			var u:=smoothstep(0.,1.8,t)
+			frame(pos+UP*1.65,Vector3(4.122,4.761+u*.147,-5.219),85.)
 		10:
-			frame(Vector3(3.524,1.32,3.957),Vector3(3.184,1.227,2.02),66.)
+			frame(pos+UP*1.612,Vector3(4.135,4.022,-12.52),73.)
+		11:
+			var u:=smoothstep(.0,2.311,t)
+			frame(Vector3(5.629+.204*u,5.306,-7.499-.117*u),Vector3(4.23,4.788,-5.644),66.)
+		12:
+			var u:=smoothstep(.0,2.24,t)
+			frame(Vector3(4.367-.163*u,5.28,-8.216),Vector3(4.125,4.721,-5.337),59.)
 
 func fall_cam():
+	film.set_meta("field_observer",true)
 	# Follow each jumper in turn. They may be an entire deck height
 	# apart, so a midpoint view can follow empty air between them.
 	if not stamped:
@@ -157,6 +169,37 @@ func setup_entry():
 	await move_to(.176,.228)
 	game.sound.muted=preview or headless
 
+func north_door():
+	var d:Dictionary=c.space.panels.Lookout
+	tap(KEY_Y)
+	tap(KEY_V)
+	aim(c.space.pins.lookout)
+	segment("The door at the stair",9)
+	await cycle(23)
+	ensure(not d.request,"Start with the arched door closed")
+	tap(KEY_E)
+	await cycle(69)
+	ensure(d.open>.99,"Brass handle on the stair landing")
+	segment("Through the arch",10)
+	await move_to(4.132,-6.453)
+	await cycle(31)
+	tap(KEY_V)
+	aim(d.center+UP*.213)
+	segment("Close from outside",11)
+	await cycle(16)
+	tap(KEY_E)
+	await cycle(106)
+	ensure(d.latched and d.open<.01,"Step aside and shut the door")
+	segment("Return through the arch",12)
+	aim(c.space.pins.lookout)
+	await cycle(13)
+	tap(KEY_E)
+	await cycle(67)
+	ensure(d.open>.99,"Outer handle")
+	await move_to(4.135,-3.611)
+	tap(KEY_Y)
+	ensure(team.following,"Traveller rejoins")
+
 func itinerary():
 	segment("Side of stair",0)
 	await cycle(18)
@@ -175,6 +218,7 @@ func itinerary():
 	await move_to(4.14,-3.493)
 	await cycle(22)
 	ensure(team.hero.feet.peak_vertical<.021 and team.guest.feet.peak_vertical<.021,"Soles flush on contact")
+	await north_door()
 	segment("Between stair and door",-1)
 	await move_to(1.957,-3.694)
 	await move_to(1.574,-1.08)
@@ -279,4 +323,3 @@ func run():
 	game.queue_free()
 	for i in 6:await process_frame
 	quit(0 if errors==0 else 1)
-

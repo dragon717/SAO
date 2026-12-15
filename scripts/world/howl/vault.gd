@@ -24,6 +24,11 @@ var waist_shift:=.0
 var air_time:=0.
 var land_age:=0.
 var impact:=0.
+var metric:=1.
+var crossed:=-1
+var nearest_exit:=-1
+var near_size:=1.
+var max_resize:=0.
 
 static func plan(label:String,start:Vector3,edge:Vector3,dir:Vector3,goal:Vector3,off:=false,window:=-1) -> Dictionary:
 	var height:=edge.y-start.y
@@ -57,18 +62,18 @@ static func possible(game,cabin,q:Vector3,facing:Vector3,check_space:=true) -> D
 			var target:=Vector3(2.558,.023,z) if out else Vector3(3.952,Feet.height(z-.107)+.072,z-.107)
 			if not check_space or fits(game,deck,target):
 				return plan("Stair",q,edge,Vector3.LEFT if out else Vector3.RIGHT,target)
-	if q.z< -5.548 and q.x>3.13 and absf(q.y-3.45)<.19:
-		var exit:=Vector3.ZERO
-		var edge:=Vector3(q.x,4.547,q.z)
-		if dir.z<-.645 and q.z< -5.751:
-			exit=Vector3.FORWARD
-			edge.z=-6.958
-		elif absf(dir.x)>.645 and (q.x-4.125)*dir.x>.011:
-			exit=Vector3.RIGHT*signf(dir.x)
-			edge.x=4.125+exit.x*.994
-		if exit!=Vector3.ZERO:
-			if exit.x<0. and rt.panels.Lookout.open>.21: return {}
-			return plan("Rail",q,edge,exit,edge+exit*.996-UP*.537,true)
+	if rt.north.surface(q) and q.z< -5.245:
+		var arc=rt.north
+		var local:Vector3=(q-arc.center).slide(UP)
+		var outward:Vector3=arc.axis(q+dir*.147)
+		var angle:=clampf(atan2(outward.x,-outward.z),-1.391,1.391)
+		var edge:Vector3=arc.handhold(angle)
+		var exit:Vector3=arc.axis(edge)
+		if dir.dot(exit)>.542 and local.length()>arc.rail-1.152:
+			if rt.panels.Lookout.open>.21 and local.x<-.211 and local.x>-.742 and local.z> -1.318:return {}
+			var rail_jump:=plan("Rail",q,edge,exit,edge+exit*.996-UP*.537,true)
+			if not rail_jump.is_empty():rail_jump.arc=angle
+			return rail_jump
 	if absf(q.y-3.45)<.214 and q.x< -6.169:
 		var hold=rt.terrace
 		var middle:bool=q.z>hold.MIN_Z+.184 and q.z<hold.MAX_Z-.184
@@ -163,6 +168,11 @@ func reset(rig):
 	landed=false
 	count=0
 	last_kind=""
+	metric=1.
+	crossed=-1
+	nearest_exit=-1
+	near_size=1.
+	max_resize=0.
 	speed=Vector3.ZERO
 	local_foot=Vector3.ZERO
 	waist_shift=0.
@@ -267,6 +277,7 @@ func update(game,cabin,rig,dt:float,player:bool) -> Vector3:
 	for j in 2:
 		var mount:=edge+lateral*(.206*(1.-2.*j))
 		if route.kind=="Stair":mount.y=Feet.height(mount.z)+.988
+		if route.has("arc"):mount=cabin.space.north.support(mount)
 		holds.append(deck*mount)
 	# Follow the hands with the pelvis. This keeps both support arms
 	# inside their reach envelopes, including on the sloping oak rail.
@@ -307,16 +318,28 @@ func update(game,cabin,rig,dt:float,player:bool) -> Vector3:
 	if u>=1.:
 		if player:p.eye.position.y=1.65
 		var external:bool=route.exterior
+		if external:
+			crossed=route.window
+			if crossed<0:crossed=9 if route.has("arc") else 8
 		route={}
 		if external:
 			dropping=true
 			air_time=0.
 			landed=false
-			world=deck*finish
-			var motion=cabin.space.forces
 			var separation:=.0 if player else 1.21
-			speed=motion.velocity+deck.basis*(dir*3.36+lateral*separation+motion.spin.cross(finish-Vector3(0,0,2.95)))-UP*1.12
-			if player:p.collision_mask=3
+			var impulse:=dir*3.36+lateral*separation-UP*1.12
+			var axes:Basis=cabin.seam.transport(self,crossed,finish,impulse,dt)
+			var facing:Vector3=(axes*heading).slide(UP).normalized()
+			var heading_angle:=atan2(-facing.x,-facing.z)
+			if player:
+				p.collision_mask=3
+				p.global_position=world
+				p.velocity=speed
+				p.rotation.y=heading_angle
+				p.update_camera(dt)
+			else:
+				rig.global_position=world
+				rig.rotation.y=heading_angle
 		else:
 			count+=1
 			game.sound.field.hit(&"joint",deck*finish,-15.,.918,2.2)

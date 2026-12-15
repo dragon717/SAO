@@ -282,12 +282,15 @@ func itinerary():
 	await detail("cake")
 	await loft(1.647,-.643,6.475,Vector3(-1.434,4.481,8.979),62.,"Wind")
 	tap(KEY_F)
+	await return_at_dusk()
+	mark("Final")
+
+func return_at_dusk():
 	for j in 44:
 		await look_for(1.,ATTIC*Vector3(-1.25+.083*min(j,17),4.21-.044*min(j,16),9.626),64.)
 		if k.stage==0:break
 	await look_for(1.35,ATTIC*Vector3(.461,4.277,9.039),64.,"Settle")
 	await detail("night")
-	mark("Final")
 
 func run():
 	headless=DisplayServer.get_name()=="headless"

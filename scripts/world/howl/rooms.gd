@@ -17,6 +17,7 @@ var pins:Dictionary={}
 var panels:Dictionary={}
 var touch:=preload("res://scripts/world/howl/reach.gd").new()
 var doors:=preload("res://scripts/world/howl/joinery.gd").new()
+var north:=preload("res://scripts/world/howl/north_arc.gd").new()
 var terrace:=preload("res://scripts/world/howl/terrace.gd").new()
 var eye:=Vector3.ZERO
 var view_dir:=Vector3.FORWARD
@@ -104,17 +105,17 @@ func register(parent:Node3D,game):
 		collider.collision_layer=LAYER
 		panel.add_child(collider)
 		panels[name]={"door":panel,"open":0.,"latch":collider,"center":center,"swing":info.z,"angle":2.57 if name=="Moon" else 2.366 if name=="Hat" else 1.574}
-	var north:=deck.get_node("MoveLookout") as Node3D
+	var arched:=deck.get_node("MoveLookout") as Node3D
 	var body:=StaticBody3D.new()
 	body.collision_mask=0
 	body.collision_layer=LAYER
-	north.add_child(body)
+	arched.add_child(body)
 	var north_leaf:=CollisionShape3D.new()
 	north_leaf.shape=BoxShape3D.new()
 	north_leaf.shape.size=Vector3(1.304,2.254,.142)
 	north_leaf.position=Vector3(.653,1.141,.009)
 	body.add_child(north_leaf)
-	panels.Lookout={"door":north,"open":0.,"latch":body,"center":north.position+north_leaf.position,"swing":1.,"angle":1.657}
+	panels.Lookout={"door":arched,"open":0.,"latch":body,"center":arched.position+north_leaf.position,"swing":1.,"angle":1.657}
 	flower=deck.get_node("MoveFlower")
 	sketch=deck.get_node("MoveSketch")
 	teapot=deck.get_node("MovePot")
@@ -168,6 +169,7 @@ func register(parent:Node3D,game):
 	for i in 5:
 		mist(shower,pins.shower+Vector3(.28*sin(i*1.8),-.654+i*.102,.20*cos(i*1.8)),Vector2(1.26,1.15),.177)
 	atmosphere.setup(deck,ATTIC,RenderingServer.get_current_rendering_method()=="forward_plus" and not game.xr_active())
+	north.read(deck)
 	doors.setup(self)
 	terrace.setup(self)
 	steam_tap=AudioStreamPlayer3D.new()
@@ -477,6 +479,6 @@ func observe_fire(game,dt:float):
 
 func illuminate(game,sky):
 	atmosphere.update(sky,timer)
-	wood.set_shader_parameter("skylight",Vector3(.641,.914,1.49).lerp(Vector3(1.126,.644,.836),sky.dusk).lerp(Vector3(.181,.273,.609),sky.night)*(1.-.54*game.rite.rain))
+	wood.set_shader_parameter("skylight",Vector3(.759,.924,1.241).lerp(Vector3(1.061,.731,.796),sky.dusk).lerp(Vector3(.216,.285,.493),sky.night)*(1.-.54*game.rite.rain))
 	wood.set_shader_parameter("evening",sky.dusk)
 	wood.set_shader_parameter("lamps",1.+sky.dusk*.52+sky.night*.361)

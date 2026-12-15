@@ -58,6 +58,8 @@ func run():
 	p.rotation.y=PI*.5
 	tap(KEY_E)
 	check(k.pilot,"Helm active")
+	for i in 2:
+		check(art.trim[i].name=="Iris"+str(i) and art.trim[5+i].name=="StarPort"+str(i) and art.trim[5+i].position.y>art.trim[i].position.y+2.,"Dark upper pair and lower blue eyes keep their own height")
 	var a:Vector3=art.trim[0].global_position
 	tap(KEY_N)
 	step(36)
@@ -68,6 +70,7 @@ func run():
 	step(16)
 	check(k.spell.cast>0. and k.spell.charge()>.55 and k.spell.hits==0,"Key charges one magic star")
 	var early:bool=k.spell.side
+	check(k.spell.at.distance_to(art.trim[6 if early else 5].global_position)<.266 and k.spell.at.distance_to(art.trim[1 if early else 0].global_position)>2.23,"First light appears above both eyes")
 	tap(KEY_K)
 	check(k.spell.side==early,"Ignore additional taps during charge")
 	step(27)
@@ -86,7 +89,7 @@ func run():
 	check(k.spell.hits==1 and k.spell.last_hit.distance_to(impact)<.37,"Repeated impact after rewind")
 	tap(KEY_K)
 	step(30)
-	check(k.spell.side!=early,"Second call uses the opposite cheek")
+	check(k.spell.side!=early,"Second star appears on the other side")
 	game.travel_to("coast")
 	check(not k.spell.root.visible and k.spell.cast<0.,"No projectiles after region change")
 	game.travel_to("meadow")

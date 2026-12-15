@@ -253,7 +253,7 @@ func advance(game,dt:float) -> bool:
 		p.velocity=Vector3.ZERO
 		p.update_camera(dt)
 	advance_guest(game,dt)
-	if home.passage and (hero.dropping or hero.landed) and (not walking_together or guest.dropping or guest.landed):
+	if home.passage and (hero.dropping or hero.landed) and hero.air_time+hero.land_age>.67 and (not walking_together or (guest.dropping or guest.landed) and guest.air_time+guest.land_age>.67):
 		home._expose(game,false)
 	if hero.landed:
 		if hero.land_age>=.35 and (not walking_together or guest.landed and guest.land_age>=.35):
@@ -268,4 +268,3 @@ func advance(game,dt:float) -> bool:
 			p.update_camera(dt)
 			game.note("回到原野")
 	return busy
-

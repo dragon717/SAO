@@ -12,6 +12,7 @@ func _initialize():
 	root_node.set_meta("casements",data.get("casements",[]))
 	root_node.set_meta("rails",data.get("rails",[]))
 	root_node.set_meta("books",data.get("books",[]))
+	root_node.set_meta("lookout",data.get("lookout",[]))
 	root_node.set_meta("drinks",data.get("drinks",[]))
 	root_node.set_meta("resting_linen",data.get("resting_linen",{}))
 	pack_finish(root_node,path,not data.has("casements"))
@@ -77,6 +78,17 @@ func _initialize():
 		col.shape=BoxShape3D.new()
 		col.shape.size=point(s,12)
 		col.transform=Transform3D(Basis(point(s,3),point(s,6),point(s,9)),point(s,0))
+		body.add_child(col)
+		col.owner=root_node
+	for rows:Array in data.get("walk_prisms",[]):
+		var col:=CollisionShape3D.new()
+		var shape:=ConvexPolygonShape3D.new()
+		var poly:=PackedVector3Array()
+		for sample:Array in rows:poly.append(point(sample,0))
+		shape.points=poly
+		shape.margin=.001
+		col.shape=shape
+		col.name="LookoutFloor"
 		body.add_child(col)
 		col.owner=root_node
 	var scene:=PackedScene.new()

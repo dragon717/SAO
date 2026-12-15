@@ -96,6 +96,11 @@ func pose_run(label:String,q:Vector3,face0:Vector3,idx:int):
 		jump=maxf(jump,pos.distance_to(prev))
 		prev=pos
 		var frame:Transform3D=deck.affine_inverse()*sk.global_transform
+		if a.dropping:
+			# The last tick is in field metres. Reproject the same rigid
+			# boot before measuring it against the room-space frame.
+			var relay:=Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*a.metric),a.world*(1.-a.metric))
+			frame=cabin.seam.external(a.crossed).affine_inverse()*relay*sk.global_transform
 		for b:int in soles:
 			var tf:=frame*sk.get_bone_global_pose(b)
 			for shoe:Vector3 in soles[b]:

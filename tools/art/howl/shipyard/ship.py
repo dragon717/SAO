@@ -155,8 +155,8 @@ def fit(ns):
             if key not in slots:
                 m=bpy.data.materials.new(str(k)+'-'+color)
                 m.diffuse_color=tuple((int(color[j:j+2],16)/255.)**2.2 for j in (0,2,4))+(1.,)
-                m.metallic=.77 if k in [3,4] else .04
-                m.roughness=.36 if k in [3,4] else .69
+                m.metallic=.0 if k==14 else .77 if k in [3,4] else .04
+                m.roughness=1. if k==14 else .36 if k in [3,4] else .69
                 m['finish']=k
                 slots[key]=m
             if key not in keys:
@@ -172,10 +172,41 @@ def fit(ns):
         v=group.pivot
         obj.location=v.x,-v.z,v.y
 
+def upper_rings():
+    # The lower eyes are already authored and painted. Their geometry
+    # survives the correction exactly, with its own name and motion.
+    if bpy.data.objects['Iris0'].location.z>0:
+        for i in [0,1]:
+            old=bpy.data.objects['Iris'+str(i)]
+            me=old.data
+            bpy.data.objects.remove(old,do_unlink=True)
+            if not me.users:bpy.data.meshes.remove(me)
+            eye=bpy.data.objects['StarPort'+str(i)]
+            eye.name='Iris'+str(i)
+            eye.data.name=eye.name
+    ns={}
+    for p in [root.parent/'workshop/workshop.py',root/'upper_rings.py']:
+        exec(compile(p.read_text(),str(p),'exec'),ns)
+    assert 'StarPort0' not in bpy.data.objects
+    fit(ns)
+    scene['sight_revision']=2
+
+def correct_face():
+    dest=out/'移动城堡外壳与升降舱.blend'
+    assert dest.resolve()!=Path(bpy.data.filepath).resolve()
+    upper_rings()
+    scene.frame_set(1)
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.context.view_layer.update()
+    bpy.ops.wm.save_as_mainfile(filepath=str(dest),compress=True)
+
 def sleeve():
     # Preview the same ordering as the Godot mechanism, clearing the outer
     # panels before the two nested sections travel into the empty opening.
-    ns={}
+    me=bpy.data.objects['Bore'].data
+    points=[(v.co.x,v.co.z,-v.co.y) for v in me.vertices]
+    faces=[tuple(f.vertices) for f in me.polygons]
+    ns={'keel':BVHTree.FromPolygons(points,faces,all_triangles=True)}
     for path in (root.parent/'workshop/workshop.py',root/'well.py'):
         exec(compile(path.read_text(),str(path),'exec'),ns)
     assert not any(key in bpy.data.objects for key in ns['groups'])
@@ -198,8 +229,24 @@ def sleeve():
                 obj.keyframe_insert('rotation_euler',frame=t)
             else:
                 obj.location.z=-.937*smooth(.771,1.32)
-                if name=='LiftCuff':obj.location.z-=.856*smooth(.929,1.494)
+                if name=='LiftCuff':obj.location.z-=.362*smooth(.929,1.494)
             obj.keyframe_insert('location',frame=t)
+    bell=bpy.data.objects['LiftBell']
+    bell.shape_key_add(name='Basis')
+    tuck=bell.shape_key_add(name='收起折边')
+    for pt in tuck.data:
+        x,y,z=pt.co
+        r=max(.1,abs(x),abs(y))
+        factor=(1.418+.142*(r-1.418))/r
+        pt.co=(x*factor,y*factor,-6.932+(z+6.932)*.128)
+    for t in [1,*range(4,55,3),55,97,*range(100,151,3),151]:
+        a=min(1.,max(0.,min(t-1,151-t)/54.))*1.514
+        travel=.937*smooth(.771,1.32)+.362*smooth(.929,1.494)
+        bell.location.z=1.299-travel
+        bell.keyframe_insert('location',frame=t)
+        a=travel
+        tuck.value=1.-smooth(.911,1.297)
+        tuck.keyframe_insert('value',frame=t)
     scene['nested_guide_revision']=1
     scene.frame_set(1)
     bpy.context.view_layer.update()
@@ -207,6 +254,7 @@ def sleeve():
 def upgrade():
     dest=out/'移动城堡外壳与升降舱.blend'
     assert dest.resolve()!=Path(bpy.data.filepath).resolve()
+    upper_rings()
     sleeve()
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(dest),compress=True)
@@ -223,6 +271,7 @@ def author():
     for path in (root.parent/'workshop/workshop.py',root/'foundry.py'):
         exec(compile(path.read_text(),str(path),'exec'),ns)
     fit(ns)
+    upper_rings()
     sleeve()
     # The two articulated leaves are a sequence of hinged iron-bound staves.
     marker=scene.timeline_markers
@@ -267,8 +316,11 @@ def export():
         for o in scene.objects:
             if not (o.get('ship_skin',False) or o.get('forged',False) or o.get('carapace',False)):continue
             skin=1 if o.get('ship_skin',False) else 2 if o.get('carapace',False) else 0
-            ob=o if skin else o.evaluated_get(graph)
-            me=ob.data if skin else ob.to_mesh()
+            # The bell's registered rest geometry is deployed. Game and
+            # authoring file use the same tuck and travel coefficients.
+            rest=skin or o.name=='LiftBell'
+            ob=o if rest else o.evaluated_get(graph)
+            me=ob.data if rest else ob.to_mesh()
             me.calc_loop_triangles()
             n=len(me.vertices)
             p=np.empty((n,3),'f')
@@ -307,12 +359,16 @@ def export():
                 compact,remap=np.unique(data,axis=0,return_inverse=True)
                 index=remap.ravel()[index].astype('i')
                 arrays=[compact[:,:3],compact[:,3:6],compact[:,6:10]]
-                ob.to_mesh_clear()
+                if not rest:ob.to_mesh_clear()
             for a in arrays+[index[:,[0,2,1]]]:
                 f.write(a.tobytes('C'))
             metadata.append([o.name,center,len(arrays[0]),index.size,skin])
     print('Export',len(metadata),'parts',sum(x[3]//3 for x in metadata),'triangles')
     (out/'outer.json').write_text(json.dumps(metadata))
-if '--add-well' in sys.argv:upgrade()
+if '--glazing' in sys.argv:
+    script=root/'reglaze.py'
+    exec(compile(script.read_text(),str(script),'exec'),globals())
+elif '--upper-rings' in sys.argv:correct_face()
+elif '--add-well' in sys.argv:upgrade()
 elif '--export-only' not in sys.argv:author()
 export()

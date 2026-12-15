@@ -120,23 +120,6 @@ for i,row in enumerate([(-.237,-.952),(.048,1.66),(1.907,1.162),(-2.045,.597),(-
         ball(Y*.441,.045,worn,BRASS,n=8,v=5)
 
 
-# The two little lenses, lids and brow are attached to the head frame.
-for i,z in enumerate([-.486,1.628]):
-    p=V((6.644,1.261,z))
-    part('Iris'+str(i),p)
-    with frame(p,ry(pi/2+(-.158 if i else .137))@rx(-.099)):
-        for h,r,th,c in [(-.105,.345,.057,pitch),(-.05,.334,.061,ore),(.032,.296,.032,worn),(.096,.234,.017,verdigris)]:
-            torus(Z*h,r,th,c,BRASS,rx(pi/2),26)
-        tube(Z*.045,.268,.156,pitch,IRON,26,rx(pi/2))
-        ball(Z*.124,(.193,.207,.056),'296e73',CHINA,n=21,v=9)
-        torus(Z*.151,.134,.014,'ffdb8c',LAMP,rx(pi/2),24)
-        ball(Z*.17,(.115,.14,.047),'182336',IRON,n=15,v=7)
-        ball((-.051,.074,.212),.036,'fff1b8',LAMP,n=8,v=5)
-        for j in range(10):
-            q=rz(tau*j/10.)@X*.321+Z*.036
-            stud(q,.023,worn,Z)
-        path=[V((.365*cos(pi*j/13.),.28*sin(pi*j/13.)+.063,.098)) for j in range(14)]
-        pipe(path,.041,sea,IRON,8)
 part('Jawplate')
 # Segmented lower brass lip fits the actual arc of the chin.
 def arc(s):
@@ -181,12 +164,11 @@ for j in range(4):
         for s in [-1.,1.]:
             box((s*1.693,-1.837,1.687),(.112,2.867,.131),dull,IRON,.012)
             box((s*.465,-.312,.974),(.554,.045,.16),sunlit,LAMP,.012)
-# Decorative star ports set into the two side cheeks. Their real centres
-# are the anchor points of the fantasy effect.
+# The lower eyes retain the original blue discs, brass surrounds and inlays.
 for i,(x,y,z) in enumerate([(5.808,-1.953,-1.404),(5.964,-1.961,2.327)]):
     p=V((x,y,z))
     s=i*2-1
-    part('StarPort'+str(i),p)
+    part('Iris'+str(i),p)
     with frame(p,ry(pi/2-s*.474)):
         tube(-Z*.06,.352,.31,pitch,IRON,24,rx(pi/2))
         for z,r in ((-.122,.39),(.093,.355),(.149,.258)):

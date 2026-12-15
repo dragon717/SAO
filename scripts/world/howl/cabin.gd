@@ -20,6 +20,7 @@ var keys:Dictionary={}
 var seconds:=0.
 var amount:=0.
 var opening:=0.
+var seam:=preload("res://scripts/world/howl/room_seams.gd").new()
 var passage:=false
 var escort:=false
 var ride_yaw:=0.
@@ -158,8 +159,9 @@ func _expose(game,yes:bool):
 		space.touch.enter(game)
 	elif space.deck:space.clear()
 	w.hull.works.occupied(yes)
-	w.hull.body.mesh=w.hull.WING if yes else w.hull.NEAR
-	for gear in w.hull.gears:gear.visible=not yes
+	if yes:seam.open()
+	else:seam.close()
+	w.hull.body.mesh=w.hull.NEAR
 	w.effects.lights.visible=not yes and game.flight.evening*.67>.12
 	w.effects.aura.visible=not yes and game.flight.evening*.67>.01
 	passage=yes
@@ -204,7 +206,7 @@ func _travel(game,dt:float):
 					enter_state(State.CREW)
 				else:enter_state(State.UPWARD)
 			else:enter_state(State.DOWNWARD)
-			passage=space.deck!=null and space.deck.visible
+			passage=seam.occupied
 	elif stage==State.EXIT:
 		var u:=smoothstep(0.,1.22,seconds)
 		var point:=car*(rest+Vector3(2.67*u,0.,0.))
@@ -250,6 +252,8 @@ func _restore_player(game):
 	keys.clear()
 
 func before_transfer(game):
+	seam.restore_scale()
+	seam.close(false)
 	sunlit.release(game)
 	crossing.stop(game)
 	if not active():return
@@ -382,7 +386,7 @@ func walk(game,dt:float):
 	p.move_and_slide()
 	p.update_camera(dt)
 	var local:=local_player(game)
-	if local.y<-.53 or local.y>6.58 or local.x< -8.86-space.terrace.travel or local.x>5.36 or local.z< -7.114 or local.z>5.34:
+	if local.y<-.53 or local.y>6.58 or local.x< -8.86-space.terrace.travel or (local.x>5.36 or local.z< -7.114) and not space.north.on_deck(local,.063) or local.z>5.34:
 		p.global_position=deck_frame*Vector3(.48,.04,.9)
 		p.velocity=Vector3.ZERO
 	if p.third_person:
@@ -397,8 +401,11 @@ func walk(game,dt:float):
 			game.sound.field.hit(&"joint",p.position,-27.,1.81,1.37)
 
 func advance(game,dt:float):
+	seam.track()
 	sunlit.advance(game,dt)
+	if not passage:seam.outer.follow(sunlit.dusk if sunlit.active else game.flight.evening)
 	if not active():
+		seam.field_scale(dt)
 		crossing.field(game,dt)
 		return
 	var w=game.keep
@@ -466,10 +473,13 @@ func advance(game,dt:float):
 		State.INSIDE:
 			dock.platform(w.hull,_top(w).origin,_top(w).basis,0.,1.)
 			if not crossing.advance(game,dt):walk(game,dt)
+			seam.travel_scale(dt)
 	if passage:
 		w.effects.lights.hide()
 		w.effects.aura.hide()
 		space.step(game,dt,local_player(game),smoothstep(0.,1.,opening))
+		seam.outer.follow(sunlit.dusk if sunlit.active else game.flight.evening)
+		seam.outer.synchronize(seam.links)
 
 func input(game,event:InputEvent) -> bool:
 	if event is InputEventKey:
@@ -530,14 +540,14 @@ func input(game,event:InputEvent) -> bool:
 
 func walk_surface(p:Vector3) -> bool:
 	if p.z< -5.19:
-		return p.x>3.19 and p.x<5.046 and p.z> -6.909 and absf(p.y-3.45)<.1
+		return space.north.surface(p)
 	if p.x< -8.684 and (p.z< -2.29 or p.z>.148 or p.x< -8.684-space.terrace.travel or not space.terrace.supported):return false
 	if p.x>3.1 and p.z<2.64 and p.z> -2.24 and absf(p.y-(2.64-p.z)*3.45/4.88)<.24:return true
 	return absf(p.y)<.12 or absf(p.y-3.45)<.12
 
 func title(p:Vector3) -> String:
 	if not inside():return "升降台"
-	if p.z< -5.194 and p.x>3.:return "楼梯口观景台"
+	if space.north.on_deck(p) and p.y>2.96:return "楼梯口观景台"
 	if p.x>3.1 and p.z> -2.22 and p.z<2.67 and p.y<3.39:return "楼梯转角"
 	if p.y<.44:
 		if p.x< -1.5 and p.z<-.704:return "窗边早餐"

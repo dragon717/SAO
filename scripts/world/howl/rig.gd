@@ -101,7 +101,7 @@ func detail(dt:float,cam:Camera3D,allow_hd:bool,dusk:float,rain:float):
 	var size:=get_viewport().get_visible_rect().size
 	var threshold:=48.*minf(1.,size.x/maxf(size.y,1.))
 	var target:=FAR if distance>threshold+(4. if body.mesh==NEAR else -4.) else NEAR
-	if works.inside:target=WING
+	if works.inside:target=NEAR
 	if target!=body.mesh:body.mesh=target
 	works.brass.set_shader_parameter("dusk",dusk)
 	dwell=dwell+dt if allow_hd and distance<17. else 0.

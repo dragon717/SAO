@@ -81,6 +81,7 @@ func setup(game):
 		var r:=Rect2(p.x-size.x*.5,p.z-size.z*.5,size.x,size.z)
 		buildings[group]=r if not buildings.has(group) else buildings[group].merge(r)
 	grasp.setup(self)
+	cabin.seam.mount(game)
 	for mat in game.land.animated:
 		if mat.shader==preload("res://shaders/grass.gdshader"):grass.append(mat)
 	pose(game,0.)

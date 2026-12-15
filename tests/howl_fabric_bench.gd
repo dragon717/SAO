@@ -2,6 +2,7 @@ extends SceneTree
 ## Compare the production CPU sheets with/without the local distilled NeDO
 ## pass. Measure the solver only, after warm-up, on the same cloth topology.
 const Cloth=preload("res://scripts/world/howl/sheets.gd")
+const Support=preload("res://scripts/world/howl/contact_linen.gd")
 const DT=Cloth.FRAME
 const GRAVITY=Vector3(0.,-9.81,0.)
 const FAR=Vector3(100.,100.,100.)
@@ -46,21 +47,66 @@ func trial(sheet,passes:int,learned:bool) -> Array:
 	samples.sort()
 	return [samples[samples.size()/2],samples[int(.95*samples.size())],sqrt(squared/n)*100.,peak*100.,drift,sway,late]
 
+func support_trial(panel,learned:bool) -> Array:
+	panel.reset()
+	panel.learned=learned
+	var times:=PackedFloat64Array()
+	var n:=0
+	var squared:=0.
+	var peak:=0.
+	var contact:=0.
+	var release:=0.
+	var handle:=Support.W*21+4
+	for frame in 204:
+		var t:=frame*DT
+		var gust:=smoothstep(.52,1.29,t)*(1.-smoothstep(1.99,2.31,t))
+		var brush:=smoothstep(.22,.36,t)*(1.-smoothstep(.451,.618,t))
+		var air:=Vector3(1.67,.23,3.11)*gust
+		var start:=Time.get_ticks_usec()
+		panel.simulate(DT,GRAVITY,air,panel.rest[handle],brush,null)
+		if frame<12:continue
+		times.append(Time.get_ticks_usec()-start)
+		for id in panel.p.size():
+			var point:Vector3=panel.p[id]
+			if not point.is_finite():failures+=1
+			var gap:float=(point-panel.supports[id]).dot(panel.normals[id])+panel.allowance[id]
+			contact=maxf(contact,-gap)
+			if panel.flex[id]==0.:contact=maxf(contact,point.distance_to(panel.rest[id]))
+		for j in panel.lengths.size():
+			var a:int=panel.pairs[2*j]
+			var b:int=panel.pairs[2*j+1]
+			if absi(a-b)!=1 and absi(a-b)!=Support.W:continue
+			var strain:=absf(panel.p[a].distance_to(panel.p[b])/panel.lengths[j]-1.)
+			peak=maxf(peak,strain)
+			squared+=strain*strain
+			n+=1
+		if frame>183:release=maxf(release,panel.p[handle].distance_to(panel.previous[handle])/DT)
+	if contact>.00001 or learned and panel.optimizer.applied==0:failures+=1
+	times.sort()
+	return [times[times.size()/2],times[int(.95*times.size())],sqrt(squared/n)*100.,peak*100.,contact,panel.peak,release]
+
 func run():
 	var cabin=load("res://art/world/howl/cabin.scn").instantiate()
 	root.add_child(cabin)
-	var jobs:=[[3,false],[3,true],[4,false],[2,true],[5,false]]
-	for label:String in ["MoveWash1","MoveHandTowel","MoveRunner"]:
-		var cloth=Cloth.Sheet.new()
-		cloth.initialize(cabin.get_node(label),Cloth.Type.WASH if "Wash" in label else Cloth.Type.TOWEL,0)
-		print("CLOTH ",label," vertices ",cloth.base.size()," edges ",cloth.first.size())
+	for label:String in ["MoveWash1","MoveHandTowel","MoveTowel","MoveBlanket","MoveRunner"]:
+		var draped:=Support.NAMES.has(label)
+		var jobs:=[[5,false],[5,true]] if draped else [[3,false],[3,true],[4,false],[2,true],[5,false]]
+		var cloth
+		if draped:
+			cloth=Support.Drape.new()
+			cloth.build(cabin.get_node(label),cabin.get_meta("resting_linen")[label],0)
+			print("CONTACT ",label," vertices ",cloth.rest.size()," edges ",cloth.lengths.size())
+		else:
+			cloth=Cloth.Sheet.new()
+			cloth.initialize(cabin.get_node(label),Cloth.Type.WASH if "Wash" in label else Cloth.Type.TOWEL,0)
+			print("CLOTH ",label," vertices ",cloth.base.size()," edges ",cloth.first.size())
 		var all:={}
 		for repeat in REPS:
 			for j in jobs.size():
 				var idx:=(j+repeat)%jobs.size()
 				var job:Array=jobs[idx]
 				if not all.has(idx):all[idx]=[]
-				all[idx].append(trial(cloth,job[0],job[1]))
+				all[idx].append(support_trial(cloth,job[1]) if draped else trial(cloth,job[0],job[1]))
 		for idx in jobs.size():
 			var med:=PackedFloat64Array()
 			var tail:=PackedFloat64Array()

@@ -130,6 +130,9 @@ func restore_style(game):
 	for prop in ENV_KEYS:game.environment.set(prop,saved[prop])
 	game.sky_material.set_shader_parameter("voyage",0.)
 	game.keep.hull.enamel.set_shader_parameter("voyage",0.)
+	for m:ShaderMaterial in [game.keep.hull.enamel,game.keep.hull.works.brass,game.keep.cabin.seam.outer.pigment]:
+		m.set_shader_parameter("house_air",Vector3(game.flight.evening,.0,game.rite.rain))
+		m.set_shader_parameter("house_sun",Vector4(game.sun.global_basis.z.x,game.sun.global_basis.z.y,game.sun.global_basis.z.z,1.))
 	if game.paint_style!=1:game.sun.rotation_degrees=Vector3(-49,-37,0)
 	if exterior:exterior.hide()
 	initialized=false
@@ -172,10 +175,10 @@ func apply(game):
 	for material in outdoors:
 		material.set_shader_parameter("voyage_light",key)
 		material.set_shader_parameter("voyage_weather",Vector2(t,dusk))
-	sun.light_color=Color("#ffebc7").lerp(Color("#ff925d"),dusk).lerp(Color("#8dbbff"),night)
+	sun.light_color=Color("#ffedcf").lerp(Color("#ffad7c"),dusk).lerp(Color("#b1c8ed"),night)
 	sun.light_energy=lerpf(2.42,2.18,dusk)*strength
 	env.volumetric_fog_enabled=desktop and home.passage
-	env.ambient_light_color=Color("#b6d7ff").lerp(Color("#9787ee"),dusk).lerp(Color("#5566c5"),night)
+	env.ambient_light_color=Color("#c9daf1").lerp(Color("#b7a8d8"),dusk).lerp(Color("#6878a4"),night)
 	env.ambient_light_energy=lerpf(.756,.581,dusk)+.16*rain-.344*night
 	env.fog_density=lerpf(.022,.00193+.00098*dusk+.006*rain,smoothstep(0.,1.,game.flight.opening))
 	if stall<.001:env.fog_light_color=Color("#93caff").lerp(Color("#937cc4"),dusk).lerp(Color("#a6b5d5"),rain).lerp(Color("#283267"),night)
@@ -190,6 +193,11 @@ func apply(game):
 	k.hull.enamel.set_shader_parameter("sunset",dusk)
 	k.hull.works.brass.set_shader_parameter("dusk",dusk)
 	k.hull.enamel.set_shader_parameter("light_bearing",last_light)
+	var air:=Vector3(dusk,night,rain)
+	for m:ShaderMaterial in [k.hull.enamel,k.hull.works.brass,home.seam.outer.pigment]:
+		m.set_shader_parameter("house_sun",key)
+		m.set_shader_parameter("house_air",air)
+	home.seam.outer.tone(dusk)
 	if desktop and k.engaged() and not home.passage:
 		if not exterior:
 			exterior=preload("res://scripts/world/howl/atmosphere_room.gd").attach_optics(k,flare)
