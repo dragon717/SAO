@@ -66,7 +66,9 @@ func layer(node:Node,mask:int):
 
 func open():
 	if occupied:return
-	if unoccupied_view:close(false)
+	if unoccupied_view:
+		close(false)
+		home.space.deck.show()
 	occupied=true
 	var hull=game.keep.hull
 	if links.is_empty():links=Link.registry(home.space,hull.windows)
@@ -303,9 +305,9 @@ func _process(_dt:float):
 	present()
 
 func _exit_tree():
+	# Region changes detach and reattach this same castle. Keep the owner
+	# and room references for the next arrival, but release camera state.
 	close(false)
-	game=null
-	home=null
 
 # Distance is measured in metres from the real sill or the *current*
 # perimeter of the extended terrace. One uniform ratio for the skin,
