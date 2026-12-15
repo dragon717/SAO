@@ -124,7 +124,7 @@ func mix_world(game,dt:float) -> void:
 	var alive:bool=game.mode=="play" and not game.time_stopped and not game.cleave_mode
 	if meadow and not score.playing and game.mode in ["title","play"]:
 		score.play()
-	field.pause_world(not alive)
+	field.pause_world(not alive and not (game.mode=="title" and not game.was_started))
 	var target:=-11. if alive else -19.
 	if game.rite.running(): target=-32. if game.rite.releasing() else -17.
 	if game.held or game.trial.active(): target-=4.

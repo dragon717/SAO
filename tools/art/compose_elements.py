@@ -215,3 +215,23 @@ def ocean():
     emit('undertow',deep,True)
 rng=np.random.default_rng(3917)
 ocean()
+
+def link_start():
+    # A pair of glass notes, the channel opening, then a quiet interval
+    # before the outline picks up colour. Generated from scratch at 32 kHz.
+    t=time(5.24)
+    x=np.zeros_like(t)
+    for start,pitch in [(0.,659.26),(.124,987.77),(.29,1318.51),
+                        (3.23,493.88),(3.49,739.99),(3.86,987.77),(4.15,1318.51)]:
+        a=time(1.15)
+        bell=sine(pitch,a)+.26*sine(pitch*2.007,a)+.1*sine(pitch*4.29,a)
+        place(x,start,.216*bell*np.exp(-4.6*a)*bump(a,0,.006,1.14))
+    surge=bump(t,.35,1.79,2.42)
+    run=np.clip((t-.35)/1.75,0,1)
+    x+=surge*(.103*noise(t,210,2911)+.035*noise(t,4100,8900)+.146*sine(84+223*run*run,t))
+    x+=bump(t,1.79,2.02,2.66)*.26*sine(133-80*run,t)
+    x+=bump(t,2.89,3.58,4.96)*(.096*noise(t,73,780)+.023*noise(t,1780,7630))
+    emit("link_start",x)
+
+rng=np.random.default_rng(80124)
+link_start()

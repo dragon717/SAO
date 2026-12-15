@@ -45,7 +45,7 @@ ACT = {
 DIRECT = {('power%d'%p): ('cloud','strength',str(p),2) for p in (30,65,100)}
 DIRECT.update({('sword%d'%i): ('sword%d'%i,'swords',str(i),4) for i in range(2,9)})
 PLAY = {'ritual':'--sky-rite','train':'--coast','reef':'--kelp','swords':'--sword-arts',
-        'meadow':'--sorcery-lab','glass':'--glass-lab','base':''}
+        'meadow':'--sorcery-lab','base':''}
 
 
 def now():

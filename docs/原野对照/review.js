@@ -133,9 +133,13 @@ function open(s){
  $('links').replaceChildren(href((s.original?'打开原片':'打开录像')+' ↗',s.file+(s.start?'#t='+s.start+','+(s.start+s.seconds):'')));
  if(s.poster)$('links').append(href('实机图',imageOf(s.poster)));
  for(const [text,url] of s.links)$('links').append(href(text,url));
- if(s.group==='actor'){
+ if(s.group==='actor'&&s.assets?.includes('art/characters/field_swordsman.glb')){
   const viewer=(location.protocol==='file:'?'http://127.0.0.1:46173':'')+'/?asset=art%2Fcharacters%2Ffield_swordsman.glb';
   $('links').append(href('侧脸灰模 ↗',viewer+'&view=side&surface=clay'),href('旋转看脸 ↗',viewer+'&view=face'));
+ }else if(s.pairedGuests){
+  const model=s.assets.find(asset=>asset.endsWith('_guest.glb'));
+  const host=location.protocol==='file:'?'http://127.0.0.1:46173':'';
+  if(model)$('links').append(href('旋转模型 ↗',host+'/?asset='+encodeURIComponent(model)));
  }
  $('seek').max=s.seconds;
  wipe.hidden=!s.pair;
@@ -143,7 +147,7 @@ function open(s){
  v.style.opacity=s.pair?"0":"1";
  v.removeAttribute('poster');
  if(s.poster)v.poster=imageOf(s.poster);
- $('screen').style.aspectRatio=s.id==='powers'?'1920/452':s.id==='doorway'?'1712/720':s.group==='coat'?'1472/704':'16/9';
+ $('screen').style.aspectRatio=s.pairedGuests?'2/1':s.id==='powers'?'1920/452':s.id==='doorway'?'1712/720':s.group==='coat'?'1472/704':'16/9';
  if(s.pair){
   ctx.fillStyle='#122529';ctx.fillRect(0,0,1280,720);
   const poster=pic(s.poster);poster.loading='eager';

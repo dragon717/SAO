@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/howl_weather.gdshaderinc"
 render_mode cull_disabled,world_vertex_coords,diffuse_lambert_wrap,specular_disabled;
 #include "res://shaders/meadow_wind.gdshaderinc"
 uniform sampler2D foliage : source_color, filter_linear_mipmap, repeat_disable;
@@ -9,7 +10,7 @@ void vertex(){
 	float angle=meadow_wind(VERTEX.xz);
 	VERTEX.xz+=vec2(.086,.044)*angle*(fir?smoothstep(.06,.93,lift):(.34+.76*lift));
 	NORMAL=vec3(0.,1.,0.);
-	tint=COLOR.rgb;
+	tint=voyage_light.w<0.?COLOR.rgb:field_palette(COLOR.rgb,VERTEX);
 }
 void fragment(){
 	vec4 leaf=texture(foliage,UV);
@@ -20,4 +21,11 @@ void fragment(){
 	ROUGHNESS=.92;
 	EMISSION=pigment*vec3(.06,.1,.14);
 	BACKLIGHT=.14*pigment;
+	if(voyage_light.w>=0.){
+		float sunward=clamp(dot(normalize(mat3(INV_VIEW_MATRIX)*(-VIEW)),voyage_light.xyz),.0,1.);
+		float crown=1.-smoothstep(.0,.82,UV.y);
+		BACKLIGHT+=vec3(1.24,1.03,.37)*pigment*crown*.65;
+		EMISSION+=pigment*crown*mix(vec3(.125,.21,.097),vec3(.416,.232,.132),voyage_weather.y);
+		EMISSION+=vec3(.429,.365,.152)*pow(sunward,6.)*crown*voyage_light.w;
+	}
 }

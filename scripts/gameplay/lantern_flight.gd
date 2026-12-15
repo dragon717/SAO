@@ -5,6 +5,7 @@ enum Phase { HOVER, PALM, FLIGHT, ROOST }
 const HOME:=Vector3(10.2,1.2,3.05)
 var bird:=Node3D.new()
 var swift:=preload("res://scripts/world/swift.gd").new()
+var in_hearth:=false
 var ember:Node3D=preload("res://art/characters/ember_guest.glb").instantiate()
 var flame:=ShaderMaterial.new()
 var motes:=ShaderMaterial.new()
@@ -69,9 +70,29 @@ func companion(fire:bool) -> void:
 	if not fire:ember_light.visible=false
 	companion_name="卡西法" if fire else "灯翎"
 	swift.visible=not fire
-	ember.visible=fire
+	ember.visible=fire or in_hearth
+
+func visit_hearth(socket:Node3D):
+	if in_hearth:return
+	let_go()
+	in_hearth=true
+	ember.reparent(socket,false)
+	ember.transform=Transform3D.IDENTITY
+	ember.visible=true
+	for m in ember.find_children("*","MeshInstance3D",true,false):m.layers=32
+
+func leave_hearth():
+	if not in_hearth:return
+	in_hearth=false
+	ember.reparent(bird,false)
+	ember.transform=Transform3D.IDENTITY
+	flame.set_shader_parameter("stove",0.)
+	for m in ember.find_children("*","MeshInstance3D",true,false):m.layers=1
+	companion(fire_first)
+	pose()
 
 func pose() -> void:
+	if in_hearth:return
 	if not fire_first:
 		swift.pose(t,flying,pet)
 		return
@@ -79,16 +100,16 @@ func pose() -> void:
 	motes.set_shader_parameter("tick",t)
 	ember.scale=Vector3.ONE*(.91+.026*sin(7.*t)+.095*pet)
 	ember.rotation.z=.038*sin(t*4.)+.07*pet
-	mouth.scale.y=.58+pet*.31+.21*sin(6.*t)+.113*lift_amount
-	var blink:=maxf(.1,smoothstep(.0,.10,absf(fposmod(t,3.24)-.94)))
-	for eye in eyes: eye.scale.y=blink*(1.-pet*.72)
+	mouth.set_blend_shape_value(0,clampf(.37-pet*.31-.21*sin(6.*t)-.113*lift_amount,0.,.92))
+	var blink:=1.-smoothstep(.016,.107,absf(fposmod(t,3.24)-.94))
+	for eye in eyes:eye.set_blend_shape_value(0,maxf(blink,pet*.85))
 
 func view(game) -> Transform3D:
 	if game.xr_active(): return game.xr.head.global_transform
 	return game.vista.global_transform if game.mode=="title" else game.player.eye.global_transform
 
 func free_hand(game) -> bool:
-	return game.place=="meadow" and not game.rite.running() and game.mode in ["play","title"] and not (game.held or game.cleave_mode or game.time_stopped or game.trial.active() or (game.xr_active() and (game.xr.travel or game.xr.blocked or game.xr.pinching)))
+	return not in_hearth and game.place=="meadow" and not game.rite.running() and game.mode in ["play","title"] and not (game.held or game.cleave_mode or game.time_stopped or game.trial.active() or (game.xr_active() and (game.xr.travel or game.xr.blocked or game.xr.pinching)))
 
 func let_go() -> void:
 	follow_palm=false
@@ -138,7 +159,7 @@ func sample(game,dt:float,hand:StringName,point:Variant,other_tip:Variant) -> vo
 			groomed=true
 			pet=1.
 		if beat>.26 and point.y-anchor.y>.115:
-			if game.mode=="title": game.begin()
+			if game.mode=="title": game.begin(true)
 			else: send(game)
 		return
 	if phase==Phase.FLIGHT or cooldown>0.: return
@@ -299,6 +320,8 @@ func step(game,dt:float) -> void:
 		ember_light.light_energy=(.029+.003*sin(9.8*t))*(1.-smoothstep(.0,.56,elapsed) if follow_palm else 1.)
 	var facing:=look-bird.position
 	bird.rotation.y=lerp_angle(bird.rotation.y,atan2(facing.x,facing.z),1.-exp(-dt*9.))
+	var pitch:=clampf(-atan2(facing.y,Vector2(facing.x,facing.z).length()),-1.28,.57) if game.mode=="title" and game.xr_active() else 0.
+	bird.rotation.x=lerp_angle(bird.rotation.x,pitch,1.-exp(-dt*11.))
 	bird.rotation.z=tilt
 	var landed:=phase==Phase.PALM and goal.distance_to(bird.position)<.04
 	flying=move_toward(flying,0. if landed else 1.,dt*5.5)

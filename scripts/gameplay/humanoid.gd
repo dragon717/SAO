@@ -164,7 +164,7 @@ func welcome(amount:float,rise:float) -> Vector3:
 	var hand:=Basis(tip.cross(back).normalized(),tip,back)
 	var goal:=skeleton.global_basis.inverse()*global_basis*hand
 	pose.basis=pose.basis.orthonormalized().slerp(goal.orthonormalized(),load)
-	skeleton.set_bone_global_pose(wrist,pose)
+	turn_joint(wrist,pose.basis)
 	var local:=skeleton.get_bone_global_pose(wrist)*Vector3(.0,.067,-.018)
 	var head:=skeleton.get_bone_global_pose(head_index)
 	var forward:=head.basis.z.normalized()
@@ -172,7 +172,7 @@ func welcome(amount:float,rise:float) -> Vector3:
 	var turn:=Quaternion(forward,aim)
 	var gaze_weight:=clampf(.34/maxf(.34,turn.get_angle()),.0,1.)*load
 	head.basis=Basis(Quaternion.IDENTITY.slerp(turn,gaze_weight))*head.basis
-	skeleton.set_bone_global_pose(head_index,head)
+	turn_joint(head_index,head.basis)
 	_head_frame()
 	face.set_instance_shader_parameter("gaze",glance.lerp(Vector2(.052,-.102),load))
 	return skeleton.to_global(local)
@@ -264,6 +264,21 @@ func wet(depth:float,dt:float) -> void:
 	flexors.set_instance_shader_parameter("wetness",damp)
 	skeleton.get_node("FieldCoat").set_instance_shader_parameter("wetness",damp)
 
+# Procedural rotation must never rewrite the animated local translation
+# or inherit accumulated scale from a parent's global decomposition.
+func turn_joint(joint:int,world_axes:Basis) -> void:
+	var parent:=skeleton.get_bone_parent(joint)
+	var axes:=world_axes.orthonormalized()
+	if parent>=0:
+		var parent_axes:=skeleton.get_bone_global_pose(parent).basis.orthonormalized()
+		axes=parent_axes.transposed()*axes
+	skeleton.set_bone_pose_rotation(joint,axes.get_rotation_quaternion().normalized())
+
+func place_joint(joint:int,world_point:Vector3) -> void:
+	var parent:=skeleton.get_bone_parent(joint)
+	var at:=skeleton.get_bone_global_pose(parent).affine_inverse()*world_point if parent>=0 else world_point
+	skeleton.set_bone_pose_position(joint,at)
+
 # Re-aim a keyed joint after the manual animation tick. The vector is in
 # avatar space. Length and inherited twist stay with the original skeleton.
 func orient(bone:String,child:String,to:Vector3,weight:float) -> void:
@@ -284,7 +299,7 @@ func orient(bone:String,child:String,to:Vector3,weight:float) -> void:
 	var goal:Vector3=(skeleton.global_basis.inverse()*global_basis*to).normalized()
 	var delta:=Quaternion.IDENTITY.slerp(Quaternion(old,goal),weight)
 	pose.basis=Basis(delta)*pose.basis
-	skeleton.set_bone_global_pose(i,pose)
+	turn_joint(i,pose.basis)
 
 func forward_bend(angle:float) -> void:
 	# Distribute flexion across the lower and thoracic spine. A deep lean
@@ -294,7 +309,7 @@ func forward_bend(angle:float) -> void:
 		var pose:=skeleton.get_bone_global_pose(i)
 		var axis:=skeleton.global_basis.inverse()*global_basis.x
 		pose.basis=Basis(axis.normalized(),angle*float(pair[1]))*pose.basis
-		skeleton.set_bone_global_pose(i,pose)
+		turn_joint(i,pose.basis)
 
 func high_step(dir:Vector3) -> Vector3:
 	# Blend into the limit of the unbent pelvis without a velocity jump.
@@ -349,7 +364,7 @@ func grip(frame:Basis) -> void:
 	var hand:=skeleton.find_bone("RightHand")
 	var pose:=skeleton.get_bone_global_pose(hand)
 	pose.basis=skeleton.global_basis.inverse()*frame
-	skeleton.set_bone_global_pose(hand,pose)
+	turn_joint(hand,pose.basis)
 	for finger in ["Index","Middle","Ring","Little"]:
 		for joint in ["Proximal","Intermediate","Distal"]:
 			var id:=skeleton.find_bone("Right"+finger+joint)
@@ -407,7 +422,7 @@ func plant(side:String,target:Vector3,bias:Vector3,weight:float) -> void:
 	var current:=skeleton.get_bone_global_pose(id)
 	var level:=skeleton.global_basis.inverse()*get_parent_node_3d().global_basis*Basis(Vector3.UP,PI)*skeleton.get_bone_global_rest(id).basis
 	current.basis=current.basis.orthonormalized().slerp(level.orthonormalized(),weight)
-	skeleton.set_bone_global_pose(id,current)
+	turn_joint(id,current.basis)
 
 func clear_feet() -> void:
 	for id in ["LeftFoot","RightFoot"]: skeleton.reset_bone_pose(skeleton.find_bone(id))

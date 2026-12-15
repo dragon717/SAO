@@ -2,12 +2,14 @@ extends RefCounted
 
 var rig
 var contact := {}
+var approach := {}
 var drag_id := ""
 var drag_owner: StringName
 var start := Vector3.ZERO
 var moving := false
 var grasped := false
 var joint_pinched:=false
+var hover_pixel:=Vector2(-1,-1)
 var ghost: Node3D
 var socket_hint: Sprite3D
 var last_point:=Vector3.ZERO
@@ -128,6 +130,7 @@ func reset() -> void:
 	missing_time=0.
 
 func update(dt:float,physical:bool) -> void:
+	hover_pixel=Vector2(-1,-1)
 	var game=rig.game
 	var snap:Variant=socket_point()
 	socket_hint.visible=game.mode=="palette" and snap!=null
@@ -151,8 +154,9 @@ func update(dt:float,physical:bool) -> void:
 		else:
 			missing_time+=dt
 			if missing_time>.20: reset()
-	if game.mode not in ["palette","pause","book","confirm","tutorial","title","glass_lab"]:
+	if game.mode not in ["palette","pause","book","techniques","confirm","tutorial","title","glass_lab"]:
 		contact.clear()
+		approach.clear()
 		game.hud.set_rail_hand(Vector2(-1,-1))
 		return
 	var rail_pixel:=Vector2(-1,-1)
@@ -163,6 +167,7 @@ func update(dt:float,physical:bool) -> void:
 				game.hud.end_control()
 				rig.ui_owner=&""
 			contact.erase(role.tracker)
+			approach.erase(role.tracker)
 			continue
 		var local:Vector3=rig.surface.to_local(tip)
 		if rig.ui_direct and rig.ui_owner==role.tracker and absf(local.z)>.045:
@@ -172,12 +177,20 @@ func update(dt:float,physical:bool) -> void:
 				rig.ui_owner=&""
 		var uv:=Vector2(local.x/rig.surface.world_size.x+.5,.5-local.y/rig.surface.world_size.y)
 		var pixel:=uv*Vector2(rig.surface.PIXELS)
-		var id:String=game.hud.button_at(pixel)
-		if role==rig.action_hand and not physical and game.mode=="pause" and drag_id=="" and local.z>=.027 and local.z<=.135:
+		var id:String=game.hud.button_at(pixel,5.)
+		var armed:bool=approach.get(role.tracker,"")==id
+		if local.z>.032:approach[role.tracker]=id
+		if local.z<-.045:approach.erase(role.tracker)
+		if id in ["yes","item_yes","transfer_yes"] and not armed:id=""
+		if not physical and drag_id=="" and local.z>=.027 and local.z<=.135:
 			var thumb:Variant=sample(role,XRHandTracker.HAND_JOINT_THUMB_TIP)
-			if thumb==null or tip.distance_to(thumb)>.027: rail_pixel=pixel
-		if local.z>=-.028 and local.z<=.024 and id!="" and not contact.has(role.tracker):
+			if thumb==null or tip.distance_to(thumb)>.027:
+				if id!="":hover_pixel=pixel
+				if role==rig.action_hand and game.mode=="pause":rail_pixel=pixel
+		if local.z>=-.028 and local.z<=.018 and id!="" and not contact.has(role.tracker):
+			approach.erase(role.tracker)
 			contact[role.tracker]=id
+			if game.hud.ui_capture!="":continue
 			if game.hud.begin_control(uv*Vector2(rig.surface.PIXELS)):
 				rig.ui_owner=role.tracker
 				rig.ui_direct=true

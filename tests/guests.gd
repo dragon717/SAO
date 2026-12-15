@@ -32,6 +32,25 @@ func run() -> void:
 	check(rig.skeleton.get_bone_count()==53 and rig.face.mesh.get_blend_shape_count()==52,"Rebuilt face and coat retain the complete skeleton and facial keys")
 	check(f.ember.visible and not f.swift.visible and v.actors.size()==4 and v.sprites.size()==9,"All seven adapted models load")
 	game.begin()
+	var shape=v.skirt
+	check(shape.mesh.get_blend_shape_count()==2 and v.downs.size()==6,"Two hanging skirt panels and six whole-sphere coats")
+	check(f.eyes[0].mesh.get_blend_shape_count()==1 and f.mouth.mesh.get_blend_shape_count()==1,"The eyelids and smile are curved shape keys")
+	var return_pose:Dictionary=game._snapshot()
+	var hit:Vector3=game.elements.position_of(3)
+	game.elements.hit(game,game.Arts.WIND,hit+Vector3.RIGHT*.44,1.,1.)
+	for i in 8:game._physics_process(1./60.)
+	var response:Vector2=v.spread
+	var motion:Vector2=v.spread_speed
+	check(response.length()>.17 and absf(response.x-response.y)>.01,"A lateral gust moves the two cloth panels independently")
+	var gust:Dictionary=game._snapshot()
+	game.elements.hit(game,game.Arts.FROST,hit,1.,1.)
+	for i in 6:game._physics_process(1./60.)
+	check(v.spread==response and v.spread_speed==motion,"Freezing arrests the current drape")
+	game._restore(return_pose)
+	check(v.spread.is_zero_approx() and v.spread_speed.is_zero_approx(),"Rewind clears the transient fold")
+	game._restore(gust)
+	check(v.spread==response and v.spread_speed==motion and is_equal_approx(shape.get_blend_shape_value(0),response.x),"Restore includes both displacement and velocity")
+	game._restore(return_pose)
 	for i in 110: game._physics_process(1./60.)
 	var hand:=&"right_hand"
 	var p:Vector3=v.target(0)

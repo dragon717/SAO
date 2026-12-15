@@ -4,6 +4,8 @@ const DESIGN:=Vector2(1280,720)
 const LIMIT:=32
 var panes:=PackedVector4Array()
 var styles:=PackedVector4Array()
+const FocusLens=preload("res://scripts/ui/focus_lens.gd")
+var lenses:Array[FocusLens]=[]
 var desktop:=ShaderMaterial.new()
 var spatial:=ShaderMaterial.new()
 var passthrough:=ShaderMaterial.new()
@@ -12,6 +14,11 @@ var previous:ShaderMaterial
 var previous_panes:=PackedVector4Array()
 var previous_styles:=PackedVector4Array()
 var thickness:=.78
+var smoked:=false
+var last_smoked:=false
+var last_ink:=false
+var grips:=PackedVector4Array()
+var previous_grips:=PackedVector4Array()
 var offset:=Vector2.ZERO
 var flow:=0.
 var flow_box:=Vector4.ZERO
@@ -53,9 +60,14 @@ func _ready() -> void:
 	spatial.render_priority=90
 	passthrough.render_priority=90
 	material=desktop
+	for i in 3:
+		var lens:=FocusLens.new()
+		lens.desktop(self)
+		lenses.append(lens)
 
 func attach_spatial(mesh:MeshInstance3D) -> void:
 	backing=mesh
+	for lens in lenses:lens.spatial(mesh)
 	material=null
 	visible=false
 	previous=null
@@ -63,6 +75,7 @@ func attach_spatial(mesh:MeshInstance3D) -> void:
 func begin_layout() -> void:
 	panes.clear()
 	styles.clear()
+	grips.clear()
 	letters.clear()
 	offset=Vector2.ZERO
 	flow=0.
@@ -82,12 +95,27 @@ func pane(rect:Rect2,radius:float,accent:=false,focused:=false,danger:=false) ->
 	panes.append(Vector4(c.x,c.y,rect.size.x*.5,rect.size.y*.5))
 	styles.append(Vector4(minf(radius,minf(rect.size.x,rect.size.y)*.5),float(accent),float(focused),float(danger)))
 
+func grip(center:Vector2,half_width:float,radius:float) -> void:
+	var c:=center+offset
+	grips.append(Vector4(c.x,c.y,half_width,radius))
+
 func text_region(rect:Rect2) -> void:
-	if letters.size()>=40 or rect.size.x<1: return
+	if rect.size.x<1:return
 	var c:=rect.get_center()+offset
+	# Dynamic prompts use the current font metrics, including window drag.
+	# Add a capsule only when no existing pane contains the caption.
+	var covered:=false
+	for b in panes:
+		var reach:Vector2=(c-Vector2(b.x,b.y)).abs()+rect.size*.5
+		if reach.x<=b.z+1. and reach.y<=b.w+2.:
+			covered=true
+			break
+	if not covered:
+		pane(rect.grow_individual(15.,7.,15.,7.),16.)
+	if letters.size()>=40:return
 	letters.append(Vector4(c.x,c.y,rect.size.x*.5+2.,rect.size.y*.5+1.))
 
-func present(inset:Vector2,fit:float,point:Vector2,cheap:bool) -> void:
+func present(inset:Vector2,fit:float,point:Vector2,cheap:bool,dark_type:bool) -> void:
 	var selected:=desktop
 	if is_instance_valid(backing):
 		selected=passthrough if cheap else spatial
@@ -100,6 +128,15 @@ func present(inset:Vector2,fit:float,point:Vector2,cheap:bool) -> void:
 		visible=not panes.is_empty()
 	if selected!=previous:
 		selected.set_shader_parameter("drift",drift)
+	if selected!=previous or dark_type!=last_ink:
+		selected.set_shader_parameter("dark_type",dark_type)
+		last_ink=dark_type
+	if selected!=previous or grips!=previous_grips:
+		previous_grips=grips.duplicate()
+		var handles:=grips.duplicate()
+		handles.resize(4)
+		selected.set_shader_parameter("grip_bounds",handles)
+		selected.set_shader_parameter("grip_count",mini(grips.size(),4))
 	if selected!=previous or panes!=previous_panes or styles!=previous_styles:
 		previous_panes=panes.duplicate()
 		previous_styles=styles.duplicate()
@@ -120,6 +157,9 @@ func present(inset:Vector2,fit:float,point:Vector2,cheap:bool) -> void:
 	if selected!=previous or thickness!=last_thickness:
 		selected.set_shader_parameter("thickness",thickness)
 		last_thickness=thickness
+	if selected!=previous or smoked!=last_smoked:
+		selected.set_shader_parameter("smoked",smoked)
+		last_smoked=smoked
 	if selected!=previous or flow!=last_flow or flow_box!=last_flow_box:
 		selected.set_shader_parameter("flow_box",flow_box)
 		last_flow_box=flow_box

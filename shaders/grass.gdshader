@@ -1,15 +1,18 @@
 shader_type spatial;
+#include "res://shaders/howl_weather.gdshaderinc"
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 #include "res://shaders/meadow_wind.gdshaderinc"
 uniform sampler2D field : filter_nearest, repeat_disable;
 uniform bool first_shoots=false;
 uniform float germination=0.;
+uniform float arrival_radius=-1.;
 uniform vec2 foot_offset=vec2(0.);
 uniform float opening=1.;
 uniform bool petals=false;
 uniform bool bloom_only=false;
 uniform vec3 step_point=vec3(0.,-100.,0.);
 uniform vec4 gust=vec4(0.);
+uniform vec4 lift_floor=vec4(0.);
 uniform vec4 cottage=vec4(1000.,1000.,1.,0.);
 uniform vec4 farm=vec4(1000.,1000.,1.,0.);
 bool inside(vec2 p,vec4 footprint){
@@ -27,9 +30,17 @@ void vertex(){
 	if(first_shoots){
 		float r=distance(origin.xz,vec2(.2,11.4)+foot_offset);
 		growth=smoothstep(.0,.58,world_time-germination-r*.62)*(1.-smoothstep(.72,1.,opening)*.65);
+		if(arrival_radius>=0.){
+			growth=smoothstep(.01,.43,arrival_radius-r);
+			if(!petals)VERTEX.y*=mix(.21,.76,smoothstep(1.51,2.28,r));
+		}
 	}
 	if(bloom_only){growth*=state.b;}
 	growth*=1.-state.r;
+	if(lift_floor.w>0.){
+		float radius=distance(lift_floor.xy,origin.xz);
+		growth*=mix(1.,smoothstep(1.66,2.09,radius),lift_floor.w);
+	}
 	if(inside(origin.xz,cottage) || inside(origin.xz,farm)){growth=.0;}
 	VERTEX.y*=1.+state.b*.39;
 	float wind=meadow_wind(origin.xz)+.54*exp(-abs(front)*.36);
@@ -46,6 +57,7 @@ void vertex(){
 	float colour=.73+.10*sin(origin.x*.63+origin.z*.29)+.07*cos(origin.z*.73-origin.x*.48)+wind*.19;
 	vec3 c=pow(COLOR.rgb,vec3(1.74))*mix(vec3(.38,.49,.51),vec3(1.28,1.26,.84),tip)*colour;
 	if(petals){c=mix(vec3(.06,.27,.047),COLOR.rgb,smoothstep(.78,.87,tip));}
+	if(voyage_light.w>=0.)c=field_palette(c,origin);
 	tint=mix(c,vec3(.55,.79,.89),state.g*.84);
 }
 void fragment(){
@@ -53,4 +65,5 @@ void fragment(){
 	BACKLIGHT=tint*.19;
 	ROUGHNESS=.91;
 	if(bloom_only){EMISSION=tint*evening*.52;}
+	if(first_shoots && arrival_radius>=0.)EMISSION=tint*.38;
 }

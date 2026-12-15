@@ -17,6 +17,8 @@ IMAGE = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
 HERO = "art/characters/field_swordsman.glb"
 DIRECT = "制作/角色/原野剑士·曲面.glb"
 NAMES = {
+    "link_start":"连接原野 · 音效","meadow_arrival":"脚下开场","world_link":"原野显现","field_words":"立体地名",
+    "interface":"浮空菜单","meadow_xr":"空间操作","hand_interaction":"手部交互",
     "forest_guest":"龙猫","masked_guest":"无脸男","turnip_guest":"稻草人","broom_guest":"琪琪",
     "ember_guest":"卡西法","grove_guest":"树精","dust_guest":"煤灰精灵",
     "forest-coat":"森林来客 · 毛束","boar-coat":"山猪 · 毛束","water-sigil":"凝水徽章",
@@ -40,6 +42,7 @@ NAMES = {
     "blade": "应用图标 · 剑", "ring": "应用图标 · 环", "NotoSansCJKsc-Regular": "思源黑体 · 简体中文",
 }
 SHADERS = {
+    "link_start":"连接光束与场景显色","arrival_ground":"草地开场边缘","liquid_scene":"玻璃场景折射",
     "coat_fall":"长衣下摆","complexion":"颈部与手部","cornea":"眼部湿润与视线","iris_chart":"虹膜与高光",
     "forelock_weights":"发束遮光权重","ember_weights":"火苗体积权重","palm_ember":"掌心火苗",
     "globe":"清云波前","mantle":"披风","mist":"穿云雾层","current":"水龙流光","brush":"剑招笔触","imbue":"覆冰亮边","rift":"裂痕",

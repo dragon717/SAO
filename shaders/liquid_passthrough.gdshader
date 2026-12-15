@@ -1,13 +1,11 @@
 shader_type spatial;
-render_mode unshaded,cull_disabled,fog_disabled;
+render_mode unshaded,cull_disabled,fog_disabled,depth_test_disabled,depth_draw_never;
+#define SPATIAL_GLASS
+#define MIXED_GLASS
 #include "res://shaders/liquid_field.gdshaderinc"
+#include "res://shaders/liquid_scene.gdshaderinc"
 void fragment(){
-	vec2 p=UV*vec2(1280.,720.);
-	vec4 f=glass_field(p);
-	Lens g=lens_at(p,f,VIEW.xy);
-	if(f.x>14.){ discard; }
-	float mask=under_letters(p);
-	float rim=length(g.shine);
-	ALBEDO=mix(g.tint*g.tint*.29,vec3(.015,.033,.052),mask)+g.shine;
-	ALPHA=mix(g.shadow,clamp(.08+g.fog*.42+mask*.43+rim*.54,.08,.95),g.alpha);
+    vec4 panel=transmit(UV*vec2(1280.,720.),SCREEN_UV,1./VIEWPORT_SIZE,VIEW.xy);
+    ALBEDO=panel.rgb;
+    ALPHA=panel.a;
 }

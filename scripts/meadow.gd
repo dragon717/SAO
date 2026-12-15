@@ -33,6 +33,9 @@ var trial:=FieldTrial.new()
 var shrine_index:=0
 var land:=Landscape.new()
 var flight:=preload("res://scripts/gameplay/lantern_flight.gd").new()
+var arrival:=preload("res://scripts/world/meadow_arrival.gd").new()
+var link:=preload("res://scripts/world/world_link.gd").new()
+var keep:=preload("res://scripts/world/howl/castle.gd").new()
 var guests:=preload("res://scripts/world/visitors.gd").new()
 const ElementLife=preload("res://scripts/gameplay/element_life.gd")
 const Response=preload("res://scripts/world/material_response.gd")
@@ -85,7 +88,6 @@ var rewind_did_step:=false
 var initial_state: Dictionary
 var status:=""
 var status_time:=0.
-var glass_return:="title"
 var glass_time:=0.
 var glass_vista:=Transform3D.IDENTITY
 var loading_detail:="正在准备空间"
@@ -133,6 +135,7 @@ func _ready() -> void:
 	vista.look_at(Vector3(-1.2,2.9,-9.2))
 	vista.current=true
 	add_child(sound)
+	add_child(link)
 	add_child(hud)
 	hud.game=self
 	hud.build_previews()
@@ -170,6 +173,8 @@ func _ready() -> void:
 	sound.build_soundscape()
 	land.add_child(guests)
 	land.add_child(flight)
+	land.add_child(keep)
+	keep.setup(self)
 	_rail_sign()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--surface=") and arg.get_slice("=",1) in Response.MODES:
@@ -181,6 +186,7 @@ func _ready() -> void:
 	initial_state=_snapshot()
 	history.append(initial_state)
 	_set_pause(true)
+	arrival.setup(self)
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	if "--sword-arts" in OS.get_cmdline_user_args():
 		begin()
@@ -199,7 +205,6 @@ func _ready() -> void:
 		player.set_view(true)
 		select_slot(Arts.WATER)
 		note("凝水 · 到岸边按 Q 聚露")
-	elif "--glass-lab" in OS.get_cmdline_user_args(): open_glass_lab()
 	elif "--sorcery-lab" in OS.get_cmdline_user_args():
 		begin()
 		player.position=Vector3(-1.,.06,1.2)
@@ -227,12 +232,21 @@ func _rail_sign() -> void:
 func local_prompt() -> String:
 	if mode!="play" or held or time_stopped or cleave_mode or rite.running(): return ""
 	if site: return site.prompt(self)
+	if place=="meadow" and keep.cabin.at_gate(self):return "乘升降台进城堡"
+	if keep.nearby(self) and keep.grasp.state==keep.Grasp.Step.TIED:return "临时站 · 接管城堡"
+	if keep.nearby(self): return "接管城堡 · 副手叫梯" if xr_active() else "接管城堡   L 叫梯   C 环视"
 	if place=="meadow" and player.position.distance_to(RAIL_SIGN)<2.66: return "海上列车 · 前往风见海岸"
 	return ""
 
 func local_action() -> bool:
 	if local_prompt().is_empty(): return false
 	if site: return site.action(self)
+	if place=="meadow" and keep.cabin.at_gate(self):
+		keep.cabin.board(self)
+		return true
+	if keep.nearby(self):
+		keep.engage(self,true)
+		return true
 	return travel_to("coast")
 
 func _setup_elements() -> void:
@@ -244,9 +258,12 @@ func _setup_elements() -> void:
 	appearance.style(paint_style)
 
 func next_style() -> void:
+	if place=="meadow":keep.cabin.sunlit.restore_style(self)
 	paint_style=(paint_style+1)%STYLES.size()
 	appearance.style(paint_style)
-	if place=="meadow": _meadow_light()
+	if place=="meadow":
+		_sky_fill(paint_style==1)
+		_meadow_light()
 	hud.queue_redraw()
 
 func next_material() -> void:
@@ -262,6 +279,7 @@ func _light() -> void:
 	sky.shader=preload("res://shaders/sky.gdshader")
 	sky.set_shader_parameter("mural",preload("res://art/world/updraft.png"))
 	sky.set_shader_parameter("linear_output",RenderingServer.get_current_rendering_method()!="gl_compatibility")
+	sky.set_shader_parameter("castle_clouds",keep.Rig.CLOUD)
 	env.sky.sky_material=sky
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color=Color("#d3e4f0")
@@ -294,11 +312,22 @@ func spawn_point() -> Vector3:
 
 func travel_to(destination: String) -> bool:
 	if destination==place or destination not in ["meadow","arena","room","coast"]: return false
+	if not was_started and place=="meadow":
+		if xr_active() and xr.arrival_room and not xr.set_arrival_room(false):return false
+		arrival.finish(self)
 	if destination=="room" and (not xr_active() or not xr.set_mixed(true)):
 		note("当前设备未提供透视模式")
 		return false
 	if place=="room" and not xr.set_mixed(false): return false
+	if place=="meadow":keep.cabin.sunlit.release(self)
+	if place=="meadow" and paint_style==1:_sky_fill(false)
+	link.stop()
 	cancel_cast()
+	if place=="meadow":
+		keep.cabin.before_transfer(self)
+		keep.spell.cancel()
+		keep.release(self)
+		keep.effects.silence()
 	if site: site.depart(self)
 	player.avatar.rig.reset_fabric()
 	if place=="meadow": flight.let_go()
@@ -392,9 +421,13 @@ func travel_to(destination: String) -> bool:
 	environment.tonemap_mode=Environment.TONE_MAPPER_AGX if place=="arena" else Environment.TONE_MAPPER_LINEAR
 	environment.ambient_light_color=Color("#c4d0eb") if place=="arena" else Color("#d3e4f0")
 	environment.reflected_light_source=Environment.REFLECTION_SOURCE_SKY if place=="arena" else Environment.REFLECTION_SOURCE_DISABLED
+	if place=="meadow" and paint_style==1:
+		_sky_fill(true)
+		_meadow_light()
 	if site: site.embark(self)
 	begin()
 	note({"coast":"风见海岸 · "+("准备乘车" if xr_active() else "E 上车   T 夕照"),"arena":"已转移至回廊竞技场","room":"已进入现实空间试炼","meadow":"已返回风见原野"}[place])
+	if place!="room":link.words.say({"meadow":"风见原野","arena":"回廊竞技场","coast":"风见海岸"}[place],link.view(self))
 	return true
 
 func _arena_grade() -> Texture3D:
@@ -453,7 +486,8 @@ func equip_sword() -> void:
 	note("已装备单手剑")
 
 func open_glass_lab() -> void:
-	glass_return=mode
+	if mode!="pause" or hud.category!=4 or hud.rail_only or hud.pending_destination!="" or hud.pending_item!="":
+		return
 	glass_time=0
 	glass_vista=vista.global_transform
 	mode="glass_lab"
@@ -468,12 +502,10 @@ func move_glass_view(t:float) -> void:
 	vista.look_at(Vector3(.3,2.5,-11.3)+offset)
 
 func close_glass_lab() -> void:
+	if mode!="glass_lab":return
 	vista.global_transform=glass_vista
-	if glass_return=="title":
-		mode="title"
-	else:
-		if not xr_active(): player.camera.current=true
-		menu()
+	if not xr_active(): player.camera.current=true
+	menu()
 
 func open_tutorial() -> void:
 	tutorial_return=mode
@@ -486,6 +518,9 @@ func close_tutorial() -> void:
 	else: menu()
 
 func ask_reset() -> void:
+	keep.keys.clear()
+	keep.cabin.keys.clear()
+	keep.hand_down=false
 	reset_return=mode
 	cancel_cast()
 	mode="confirm"
@@ -519,29 +554,44 @@ func start_trial() -> void:
 		if place=="room": trial.actor.position=Vector3(0,.08,-2.4)
 		note("试炼开始 · 讨伐狂暴山猪")
 
-func begin() -> void:
+func begin(present:=false) -> void:
 	if xr_active() and xr.arrival_room and not xr.set_arrival_room(false):
 		flight.let_go()
 		note("暂时无法退出透视，请重试")
 		return
 	var first_arrival:=not was_started and place=="meadow"
+	if first_arrival:arrival.finish(self)
 	hud.end_control()
 	was_started=true
 	menu_close_drag=false
 	mode="play"
 	if not xr_active():
 		player.camera.current=true
+		if keep.engaged():keep.lens.current=true
 	_set_pause(time_stopped)
 	if not xr_active(): Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 	if first_arrival:
 		flight.send(self,true)
-		note("向水面送出伙伴，或施展繁花" if xr_active() else "按住 H 呼唤伙伴，朝向河面松开")
+		if present:link.open(self)
+		else:note("向水面送出伙伴，或施展繁花" if xr_active() else "按住 H 呼唤伙伴，朝向河面松开")
 	hud.queue_redraw()
 
 func _set_pause(stop:bool) -> void:
 	ruins.set_stopped(stop)
+	if place=="meadow":
+		keep.grasp.stock.stop(stop)
+		if stop and keep.cabin.space.hearth:
+			keep.cabin.space.hearth.hand_held=false
+			keep.cabin.space.bath.last_tip.clear()
+			keep.cabin.space.linen.curtains.drag=-1
+		if keep.cabin.space.steam_tap:keep.cabin.space.steam_tap.stream_paused=stop
+		for voice in keep.effects.steps:voice.stream_paused=stop
 
 func menu() -> void:
+	keep.keys.clear()
+	keep.cabin.keys.clear()
+	keep.hand_down=false
+	link.stop()
 	if place=="meadow":
 		flight.let_go()
 		land.river.last_tips.clear()
@@ -590,6 +640,11 @@ func book() -> void:
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 
 func reset_meadow() -> void:
+	if place=="meadow":
+		keep.cabin.before_transfer(self)
+		keep.cabin.space.reset()
+		keep.release(self)
+	link.stop()
 	gear.recover(self,true)
 	if site: site.depart(self)
 	cancel_cast()
@@ -656,6 +711,18 @@ func cancel_cast() -> void:
 
 func _unhandled_input(event:InputEvent) -> void:
 	if mode=="loading": return
+	if mode=="play" and place=="meadow" and not link.active and keep.input(self,event):return
+	if link.active and event.is_pressed():
+		if event is InputEventMouseButton:
+			link.stop()
+			return
+		if event is InputEventKey and not event.echo:
+			var skip_key:int=event.physical_keycode if event.physical_keycode else event.keycode
+			if skip_key in [KEY_SPACE,KEY_ENTER,KEY_KP_ENTER]:
+				link.stop()
+				return
+			if skip_key>=KEY_0 and skip_key<=KEY_9:
+				link.stop()
 	if mode=="play" and place=="meadow" and slot==Arts.WATER and event is InputEventKey and event.pressed and not event.echo:
 		var power_key:int=event.physical_keycode if event.physical_keycode else event.keycode
 		if power_key in [KEY_BRACKETLEFT,KEY_BRACKETRIGHT]:
@@ -692,6 +759,10 @@ func _unhandled_input(event:InputEvent) -> void:
 			sound.muted=not sound.muted
 			note("声音关闭" if sound.muted else "声音开启")
 			return
+		if mode=="pause" and hud.pending_destination!="":
+			if key==KEY_ESCAPE:hud.pending_destination=""
+			elif key in [KEY_ENTER,KEY_KP_ENTER]:hud.confirm_transfer()
+			return
 		if mode=="pause" and not hud.pending_item.is_empty():
 			if key==KEY_ESCAPE: hud.pending_item=""
 			elif key in [KEY_ENTER,KEY_KP_ENTER]: hud.accept_item()
@@ -720,7 +791,7 @@ func _unhandled_input(event:InputEvent) -> void:
 			if key==KEY_ENTER or key==KEY_KP_ENTER:
 				if mode=="book":
 					select_slot(hud.book_index)
-				begin()
+				begin(mode=="title")
 			elif key in [KEY_ESCAPE,KEY_TAB,KEY_P]:
 				if was_started:
 					begin()
@@ -1055,12 +1126,14 @@ func cut_rays(origin:Vector3,ray_a:Vector3,ray_b:Vector3) -> void:
 
 func _physics_process(dt:float) -> void:
 	status_time=maxf(0.,status_time-dt)
+	link.step(self,dt)
 	hud.update_damage(dt)
 	sound.mix_world(self,dt)
 	if place=="meadow" and mode=="title" and is_instance_valid(flight) and flight.is_inside_tree():
 		flight.step(self,dt)
 		guests.step(dt,flight.view(self),elements)
 		land.advance_weather(dt,flight.opening,flight.evening)
+		arrival.step(self,dt)
 		_meadow_light()
 	if mode=="glass_lab" and not xr_active():
 		glass_time+=dt
@@ -1068,18 +1141,19 @@ func _physics_process(dt:float) -> void:
 	if mode!="play":
 		hud.queue_redraw()
 		return
-	if not gear.drops.is_empty(): gear.recover(self,false)
+	if not keep.cabin.aboard() and not gear.drops.is_empty(): gear.recover(self,false)
 	if xr_active():
 		xr.sync_body()
-		xr.turn_with_stick()
-		xr.sample_swing(dt)
+		if not keep.engaged():
+			if not keep.cabin.aboard() or keep.cabin.inside():xr.turn_with_stick()
+			if not keep.cabin.aboard():xr.sample_swing(dt)
 	if place=="arena": land.keeper.animate(dt,0.)
 	if place=="arena" and player.position.y < -2.:
 		player.position=spawn_point()
 		player.velocity=Vector3.ZERO
 	if place=="meadow" and not time_stopped and not cleave_mode and not (held and slot==Arts.TIME):
 		rite.step(self,dt)
-	if rite.running() or (site and site.controls_motion()):
+	if keep.engaged() or keep.cabin.aboard() or rite.running() or (site and site.controls_motion()):
 		pass
 	elif place=="room":
 		player.avatar.animate(dt,0.,minf(charge,1.))
@@ -1144,6 +1218,9 @@ func _physics_process(dt:float) -> void:
 		if site: site.step(self,dt)
 		if dance.playing() or dance.short_stroke>0.: dance.step(self,dt)
 		if place=="meadow":
+			if not (held and slot==Arts.TIME):
+				keep.advance(self,dt)
+			flight.visible=not keep.cabin.aboard()
 			flight.step(self,dt)
 			guests.step(dt,flight.view(self),elements)
 			land.river.buoyancy(land,ruins,dt)
@@ -1159,6 +1236,9 @@ func _physics_process(dt:float) -> void:
 			var gust:=Vector4.ZERO
 			if slot==Arts.TORNADO and is_instance_valid(field):
 				gust=Vector4(field.position.x,field.position.z,6.,minf(1.,charge))
+			if gust==Vector4.ZERO and keep.grasp.pressure.length()>1.:
+				var p:=keep.origin-keep.grasp.pressure.normalized()*3.
+				gust=Vector4(p.x,p.z,13.,minf(1.,keep.grasp.pressure.length()*.13))
 			land.advance_weather(dt,flight.opening,flight.evening,player.position,gust)
 			_meadow_light()
 		player.avatar.fabric(dt,self)
@@ -1216,6 +1296,7 @@ func _snapshot() -> Dictionary:
 		"meadow":flight.capture() if place=="meadow" else {}, "weather":land.weather_time,
 		"weeds":land.reeds.capture() if place=="meadow" else [],
 		"fish":land.shoal.capture() if place=="meadow" else [],
+		"howl_castle":keep.capture() if place=="meadow" else {},
 		"visitors":guests.capture() if place=="meadow" else {},
 		"water":land.river.capture() if place=="meadow" else {},
 		"particles":fx.sorcery.particles.capture(),"sprouts":fx.sorcery.sprouts.duplicate(true),"impacts":fx.sorcery.impacts.duplicate(true),"trial":trial.capture(),"structure":ruins.capture(),"pixels":land.image.get_data(),"fires":land.fires.duplicate(),"pending":pending.duplicate(true)}
@@ -1227,6 +1308,8 @@ func _restore(frame:Dictionary) -> void:
 		rite.restore(self,frame.get("atmosphere",{}))
 		flight.restore(frame.meadow)
 		guests.restore(frame.visitors)
+		keep.effects.silence()
+		keep.restore(self,frame.get("howl_castle",{}))
 		land.weather_time=frame.weather
 		land.advance_weather(0.,flight.opening,flight.evening)
 		_meadow_light()
@@ -1299,19 +1382,39 @@ func _update_atmosphere(dt:float) -> void:
 	environment.fog_light_color=Color("#b7d5e1").lerp(haze,spell_shadow)
 	sky_material.set_shader_parameter("eclipse",spell_shadow)
 
+func _sky_fill(enabled:bool) -> void:
+	# 晴空映光 uses the existing painted sky for diffuse fill and glossy reflections.
+	# Only change radiance settings at style/region boundaries.
+	environment.ambient_light_source=Environment.AMBIENT_SOURCE_SKY if enabled else Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_sky_contribution=.54 if enabled else 0.
+	environment.reflected_light_source=Environment.REFLECTION_SOURCE_SKY if enabled else Environment.REFLECTION_SOURCE_DISABLED
+	environment.ssao_enabled=enabled and not xr_active() and RenderingServer.get_current_rendering_method()=="forward_plus"
+	sky_material.set_shader_parameter("castle_palette",enabled)
+	sun.directional_shadow_blend_splits=enabled
+	sun.shadow_blur=1.5 if enabled else 1.
+	if not enabled:sun.rotation_degrees=Vector3(-49,-37,0)
+
 func _meadow_light() -> void:
 	var dusk:=smoothstep(0.,1.,flight.evening)
 	var morning:=smoothstep(0.,1.,flight.opening)
-	var ambient:Color=[Color("#c3dbea"),Color("#a5bafa"),Color("#d4dee5")][paint_style]
-	var daylight:Color=[Color("#fff1cf"),Color("#ffe1b5"),Color("#ffefdb")][paint_style]
-	var haze:Color=[Color("#a3cee6"),Color("#bea6dd"),Color("#bfd6dc")][paint_style]
-	var power:float=[.96,1.24,.91][paint_style]
-	environment.fog_density=lerpf(.034,.0044,morning)
+	var ambient:Color=[Color("#c3dbea"),Color("#abd0fa"),Color("#d4dee5")][paint_style]
+	var daylight:Color=[Color("#fff1cf"),Color("#fff4d4"),Color("#ffefdb")][paint_style]
+	var haze:Color=[Color("#a3cee6"),Color("#b3def5"),Color("#bfd6dc")][paint_style]
+	var power:float=[.96,1.35,.91][paint_style]
+	var mapped:=paint_style==1
+	var shower:=clampf(rite.rain,0.,1.) if mapped else 0.
+	if mapped:
+		var ray:=Vector3(-9.-23.*dusk,34.-18.*dusk,38.-46.*dusk)
+		sun.basis=Basis.looking_at(-ray,Vector3.UP)
+		sky_material.set_shader_parameter("drift",land.weather_time)
+		sky_material.set_shader_parameter("rain_cover",shower)
+	environment.fog_density=lerpf(.034,.00145+.006*shower if mapped else .0044,morning)
 	environment.ambient_light_color=ambient.lerp(Color("#c1aeed"),dusk)
-	environment.ambient_light_energy=lerpf(.48,.44,dusk)
-	sun.light_color=daylight.lerp(Color("#ffb780"),dusk)
-	sun.light_energy=lerpf(power,.81,dusk)*(1.-.5*spell_shadow)
+	environment.ambient_light_energy=lerpf(.51 if mapped else .48,.44,dusk)+.12*shower
+	sun.light_color=daylight.lerp(Color("#ff9a50") if mapped else Color("#ffb780"),dusk)
+	sun.light_energy=lerpf(power,1.08 if mapped else .81,dusk)*(1.-.65*shower)*(1.-.5*spell_shadow)
 	if sky_material.get_shader_parameter("evening")!=dusk:
 		sky_material.set_shader_parameter("evening",dusk)
 	if spell_shadow<=0.:
-		environment.fog_light_color=haze.lerp(Color("#ffb294"),dusk)
+		environment.fog_light_color=haze.lerp(Color("#ffb294"),dusk).lerp(Color("#cbd9e5"),shower)
+	keep.cabin.sunlit.apply(self)

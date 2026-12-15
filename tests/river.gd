@@ -83,8 +83,12 @@ func run() -> void:
 	game._physics_process(.1)
 	check(land.weather_time==t and river.h[i]==height,"Opening a menu does not advance the river")
 	game.begin()
-	game.player.position=Vector3(-2.6,.025,10.)
+	# The fork at z=8.5 now intersects the former dry path. Start on the
+	# same line three metres back so the drag comparison has a clear run.
+	game.player.position=Vector3(-2.6,land.height_at(-2.6,13.)+.046,13.)
+	game.player.velocity=Vector3.ZERO
 	var distance_dry:float=await drive(32,KEY_W)
+	check(not game.player.is_on_wall(),"Dry control is clear of fixtures")
 	game.player.position=Vector3(p.x,land.height_at(p.x,p.z)+.046,p.z)
 	game.player.velocity=Vector3.ZERO
 	var distance_wet:float=await drive(32,KEY_W)

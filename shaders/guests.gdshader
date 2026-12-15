@@ -8,6 +8,7 @@ uniform bool boar=false;
 uniform sampler2D climate : filter_linear,repeat_enable;
 varying float frozen;
 instance uniform int coat_kind=0;
+instance uniform float nap_time=0.;
 varying vec3 fibre;
 uniform vec4 base_color : source_color=vec4(1.);
 instance uniform vec4 element=vec4(0.,0.,0.,1.);
@@ -16,9 +17,19 @@ varying vec3 local;
 void vertex(){
 	local=VERTEX;
 	fibre=normalize((MODELVIEW_MATRIX*vec4(coat_kind==2?vec3(0.,-.24,1.):vec3(.13,-1.,.05),0.)).xyz);
-
+	if(coat_kind==4){
+		vec3 radial=(VERTEX-vec3(0.,.041,0.))/vec3(.0446,.043,.0425);
+		vec3 n=normalize(radial);
+		float tip=smoothstep(1.,1.29,length(radial));
+		float phase=nap_time*4.2+3.1*n.x+4.*n.z;
+		vec3 breeze=vec3(sin(phase),.52*cos(phase+3.*n.y),.48*sin(phase*.75));
+		VERTEX+=.00186*tip*(breeze-n*dot(n,breeze))*(1.-element.y);
+		NORMAL=n;
+		fibre=normalize(mat3(MODELVIEW_MATRIX)*(n+vec3(.1,-.28,-.21)));
+	}
 }
 void fragment(){
+	if(coat_kind==4 && !FRONT_FACING){NORMAL=-NORMAL;}
 	vec3 c=COLOR.rgb*base_color.rgb;
 	ALBEDO=c;
 	if(paint_style==1){ALBEDO*=vec3(1.08,1.0,.94);}
@@ -49,11 +60,12 @@ void light(){
 			vec3 lobes=film_response(NORMAL,LIGHT,VIEW,frozen);
 			DIFFUSE_LIGHT+=frozen*(has_pelage?.34:1.)*LIGHT_COLOR*ATTENUATION*vec3(.34,.58,.77)*(.14*lobes.x+.37*lobes.y+.72*lobes.z)/PI;
 		}
-		if(coat_kind==1 || coat_kind==2){
+		if(coat_kind==1 || coat_kind==2 || coat_kind==4){
 			vec3 response=fibre_light(normalize(fibre),NORMAL,LIGHT,VIEW,frozen,use_thaw_network);
 			float lobe=paint_style==0?smoothstep(.34,.66,response.x):response.x;
 			vec3 sheen=vec3(.098,.092,.081)*lobe+vec3(.055,.032,.015)*response.y+vec3(.085,.094,.11)*response.z;
-			SPECULAR_LIGHT+=LIGHT_COLOR*ATTENUATION*sheen*(.13+.19*shade)*(paint_style==1?1.38:1.);
+			float gain=coat_kind==4?.24:1.;
+			SPECULAR_LIGHT+=LIGHT_COLOR*ATTENUATION*sheen*(.13+.19*shade)*(paint_style==1?1.38:1.)*gain;
 		}
 		if((coat_kind==3 || coat_kind==0) && use_thaw_network){
 			float half_angle=sqrt(max(0.,1.-clamp(dot(NORMAL,normalize(VIEW+LIGHT+vec3(.0001))),0.,1.)));

@@ -162,7 +162,10 @@ func mix(game,ear:Vector3,dt:float) -> void:
 	if flame_scan<=0.:
 		_locate_fire(game,ear)
 		flame_scan=.16
-	_bed(&"hearth",flame_at,-22.+heat*13. if heat>.003 else -62.,1.17-.31*heat,dt)
+	if game.place=="meadow" and game.keep.cabin.inside():
+		var room=game.keep.cabin.space
+		_bed(&"hearth",room.hearth.global_position,-14.+clampf((room.hearth.weight-.85)*3.,-.6,2.83),1.01,dt)
+	else:_bed(&"hearth",flame_at,-22.+heat*13. if heat>.003 else -62.,1.17-.31*heat,dt)
 	var rite=game.rite
 	var draft:float=rite.wind
 	if game.place=="coast":
@@ -184,6 +187,14 @@ func mix(game,ear:Vector3,dt:float) -> void:
 		_bed(&"surf",ear+Vector3(.72,-2.72,-.5),-23. if car.riding else -17.,.924,dt)
 		_bed(&"wheels",source,-32.+speed*13. if speed>.03 else -62.,.57+.57*speed,dt)
 		draft=.12+.28*speed if car.riding else .24
+	if game.place=="meadow":
+		var keep=game.keep
+		var f=keep.flight
+		var gust:float=f.spread*(.13+.021*absf(f.velocity)+.48*f.power*pow(maxf(0.,sin(f.beat)),2.))
+		draft=maxf(draft,gust+clampf(keep.grasp.pressure.length()*.084-.06,0.,.72))
+		if keep.cabin.inside():
+			draft*=lerpf(.42,1.23,smoothstep(3.72,4.943,keep.cabin.attic_player(game).z))
+		_bed(&"wheels",keep.hull.position,-22.+5.*absf(keep.speed),.52+.17*absf(keep.speed),dt)
 	var eye:Vector3=ear+game.player.facing()*1.8
 	if game.held and game.slot==game.Arts.TORNADO and is_instance_valid(game.field):
 		eye=game.field.position+Vector3.UP*1.4

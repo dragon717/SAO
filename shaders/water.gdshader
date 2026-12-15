@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/howl_weather.gdshaderinc"
 render_mode cull_disabled, specular_disabled;
 #include "res://shaders/stream_light.gdshaderinc"
 uniform sampler2D field : filter_nearest, repeat_disable;
@@ -62,6 +63,15 @@ void fragment(){
 	ALBEDO=mix(mix(water,vec3(.74,.95,.94),froth),frost,ice);
 	ROUGHNESS=mix(.22,.36,ice);
 	EMISSION=(vec3(.62,.86,.98)*froth*.34+mist*vec3(.12,.18,.16)+sky*(.022+.21*f+.064*evening))*(1.-ice);
+	if(voyage_light.w>=0.){
+		vec3 incident=normalize(mat3(INV_VIEW_MATRIX)*(-VIEW));
+		vec3 mirror=reflect(incident,n);
+		float glint=max(.0,dot(mirror,voyage_light.xyz));
+		float salt=clamp(.38+.8*stroke+2.4*abs(swell),.0,1.);
+		vec3 spectrum=mix(vec3(.031,.297,.407),vec3(.347,.14,.341),voyage_weather.y);
+		vec3 dazzle=mix(vec3(2.61,2.47,1.99),vec3(2.841,1.246,.48),voyage_weather.y);
+		EMISSION+=(1.-ice)*(.563*spectrum+dazzle*voyage_light.w*(.44*pow(glint,34.)+5.*pow(glint,518.))*salt);
+	}
 	float veil=.22+.48*smoothstep(.01,.98,d)+.28*f+.16*mist;
 	ALPHA=mix(clamp(veil+.77*froth,.19,.97),.995,ice);
 }

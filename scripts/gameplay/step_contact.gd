@@ -92,7 +92,7 @@ func advance(rig,dt:float,world_motion:Vector3,player=null) -> void:
 	var pose:=sk.get_bone_global_pose(id)
 	var delta:Basis=sk.global_basis.inverse()*rig.global_basis
 	pose.origin+=delta*hip_shift
-	sk.set_bone_global_pose(id,pose)
+	rig.place_joint(id,pose.origin)
 	solved=true
 	for j in 2:
 		var side:float=-1. if j==0 else 1.
@@ -102,7 +102,7 @@ func advance(rig,dt:float,world_motion:Vector3,player=null) -> void:
 		var foot:=sk.find_bone(label+"Foot")
 		var xf:=sk.get_bone_global_pose(foot)
 		xf.basis=Basis(delta.y,side*-.072)*Basis(delta.x,roll_off[j])*xf.basis
-		sk.set_bone_global_pose(foot,xf)
+		rig.turn_joint(foot,xf.basis)
 		var here:=sk.to_global(xf.origin)
 		max_error=maxf(max_error,here.distance_to(rig.to_global(goals[j])))
 		if steady[j]:max_drift=maxf(max_drift,here.distance_to(last_foot[j]))
@@ -113,4 +113,4 @@ func advance(rig,dt:float,world_motion:Vector3,player=null) -> void:
 		var chest:=sk.find_bone("Chest")
 		var c:=sk.get_bone_global_pose(chest)
 		c.basis=Basis(delta.y,-.077*stride*roll)*Basis(delta.x,-.065*stride)*c.basis
-		sk.set_bone_global_pose(chest,c)
+		rig.turn_joint(chest,c.basis)

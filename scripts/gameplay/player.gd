@@ -51,11 +51,12 @@ func turn(delta: Vector2) -> void:
 func update_camera(dt: float) -> void:
 	eye.rotation.x=pitch
 	var local_offset:=Vector3.ZERO
+	var interior:=collision_mask==32
 	if third_person:
-		local_offset=Vector3(.65,.61,3.50)
+		local_offset=Vector3(.23,.24,1.49) if interior else Vector3(.65,.61,3.50)
 		var from:=eye.global_position
 		var to:=eye.to_global(local_offset)
-		var hit:=trace(from,to)
+		var hit:=trace(from,to,collision_mask)
 		if not hit.is_empty():
 			local_offset *= maxf(.04,(from.distance_to(hit.position)-.20)/from.distance_to(to))
 	camera.position=local_offset
@@ -63,7 +64,7 @@ func update_camera(dt: float) -> void:
 	if third_person:
 		var forward:=-eye.global_basis.z
 		var focus:=eye.global_position+forward*42.
-		var target_hit:=trace(eye.global_position,focus,11)
+		var target_hit:=trace(eye.global_position,focus,32 if interior else 11)
 		if not target_hit.is_empty():
 			focus=target_hit.position
 		camera.look_at(focus,Vector3.UP)

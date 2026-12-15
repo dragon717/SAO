@@ -135,7 +135,7 @@ def release_port(port):
 
 def start_desktop():
     mode = sys.argv[2:]
-    if mode not in ([], ["--glass-lab"], ["--sorcery-lab"]):
+    if mode not in ([], ["--sorcery-lab"]):
         raise ValueError("未知的本地试玩入口。")
     port = int(os.environ.get("SAO_LAUNCH_PORT", "46172"))
     if not 1024 <= port <= 65535:

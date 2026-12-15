@@ -23,9 +23,12 @@ ENGINE = Path(os.environ.get("GODOT_BIN") or BUNDLE)
 MODES = {
     "views": ("tests/meadow_views.gd", "menu.png", 60),
     "orbit": ("tests/orbit.gd", " errors 0", 30),
+    "details": ("tests/guest_details.gd", "Guest details verified", 30),
     "portrait": ("tests/portrait.gd", "portrait checks, 0 failed", 60),
     "palm": ("tests/palm_movie.gd", "palm checks, 0 failed", 60),
     "space": ("tests/spring.gd", "spring checks, 0 failed", 60),
+    "arrival": ("tests/arrival.gd", "arrival checks, 0 failed", 30),
+    "interface": ("tests/glass_controls.gd", "interface checks, 0 failed", 60),
     "pelage": ("tests/coat_orbit.gd", "paired coat frames, 0 failed", 30),
     "swords": ("tests/sword_movie.gd", "sword checks, 0 failed", 60),
     "strength": ("tests/cloudbreak.gd", "cloudbreak checks, 0 failed", 60),
@@ -90,7 +93,7 @@ def render(options):
         listener.listen(1)
         port = listener.getsockname()[1]
         threading.Thread(target=drain, args=(listener,), daemon=True).start()
-        method = "mobile" if options.mobile or options.mode == "space" else "forward_plus"
+        method = "mobile" if options.mobile or options.mode in ("space","arrival") else "forward_plus"
         # This backend renders into a CAMetalLayer. Its required nonzero window
         # token is local to the capture host, not another application's window.
         command = [str(ENGINE), "--embedded", "--editor-pid", str(os.getpid()), "--wid", "1",

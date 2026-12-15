@@ -1,12 +1,18 @@
 shader_type sky;
 uniform sampler2D mural : filter_linear_mipmap, repeat_disable;
 uniform bool linear_output=false;
+uniform bool castle_palette=false;
+uniform sampler2D castle_clouds : source_color, filter_linear_mipmap, repeat_disable;
+uniform float drift=0.;
+uniform float rain_cover=0.;
 uniform float maritime=0.;
 uniform float clearing=0.;
 uniform float stratosphere=0.;
 uniform float evening=0.;
 uniform float eclipse=0.;
 uniform vec3 spell_filter=vec3(.49,.43,.69);
+
+#include "res://shaders/howl_sky.gdshaderinc"
 
 void sky(){
 	float h=clamp(EYEDIR.y,0.,1.);
@@ -46,5 +52,27 @@ void sky(){
 		clear=mix(clear,night,stratosphere);
 	}
 	if(linear_output){ clear=pow(max(clear,vec3(0.)),vec3(2.2)); }
+	if(castle_palette && stratosphere<.001){
+		// HowlsCastle sky.ts uses a mirrored horizontal repeat and bottom-up UVs.
+		float a=atan(-EYEDIR.x,-EYEDIR.z+.00001);
+		float alt=max(0.,asin(clamp(EYEDIR.y,-1.,1.)));
+		float x=.5+(a-.89)*.63662+drift*.00165;
+		vec2 uv=vec2(1.-abs(mod(x,2.)-1.),1.-(alt*1.56+.017));
+		vec3 c=textureLod(castle_clouds,uv,.25).rgb;
+		c=mix(c,vec3(.066,.32,.74),smoothstep(.57,.94,alt));
+		c=mix(c,vec3(.56,.78,.90),1.-smoothstep(-.06,.035,EYEDIR.y));
+		float lit=smoothstep(.39,1.,c.r);
+		float low=exp(-alt*4.);
+		vec3 warm=mix(vec3(.205,.24,.55),vec3(1.,.55,.32),low);
+		vec3 pink=mix(vec3(.99,.49,.50),vec3(1.,.9,.55),low);
+		c=mix(c,mix(warm,pink,lit)*(.4+c.g*.74),evening);
+		float radius=distance(EYEDIR,normalize(vec3(-.934,.24,-.36)));
+		c+=vec3(1.,.81,.45)*evening*(.8*exp(-radius*4.)+.78*(1.-smoothstep(.026,.029,radius)));
+		c=mix(c,vec3(.37,.49,.59)*(.6+.5*c.g),rain_cover*.9);
+		clear=mix(c,clear,clearing);
+	}
+	if(voyage>.001 && stratosphere<.001 && maritime<.001){
+		clear=mix(clear,late_summer(EYEDIR,drift,day_rail,clear,rain_cover),voyage*(1.-clearing));
+	}
 	COLOR=mix(clear,clear*spell_filter+spell_filter*.035,eclipse);
 }

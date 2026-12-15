@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/howl_weather.gdshaderinc"
 #include "res://shaders/stream_light.gdshaderinc"
 uniform sampler2D heat : filter_linear,repeat_disable,hint_default_black;
 uniform sampler2D field : filter_linear, repeat_disable;
@@ -38,6 +39,7 @@ void fragment(){
 		float spark=smoothstep(.52,.736,grain+.12*sin(world_time*6.+wp.z*3.));
 		EMISSION=vec3(.31,.035,.006)*glow*glow+vec3(1.16,.172,.016)*spark*glow;
 	}
+	if(voyage_light.w>=0.)base=field_palette(base,wp);
 	float soaked=1.-state.a;
 	ALBEDO=mix(base,base*vec3(.51,.65,.74),soaked);
 	ROUGHNESS=mix(.95,.23,soaked);

@@ -1,9 +1,12 @@
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-SAO world ready at 2194 ms; world setup 387 ms
+SAO world ready at 2624 ms; world setup 443 ms
 PASS  Title loads the complete meadow
+PASS  No lens test on the title
 PASS  Enter starts the sandbox
 PASS  Round System icon opens its detail panel
+PASS  Lens preview is in System
+PASS  Menu cancels the link picture and sound
 PASS  System sound row toggles audio
 PASS  Reset opens the confirmation and keeps the world paused
 PASS  Red cancel button returns to the system menu
@@ -43,6 +46,8 @@ PASS  Cross the timber bridge to the far bank
 PASS  Humanoid rig exposes 53 bones and all 52 facial shapes
 PASS  Facial performance weights are remapped on the actual mesh
 PASS  Equipment follows the hand bone and layered animation is active
+PASS  A destination click only arms the transfer
+PASS  Declining keeps the location list and world intact
 PASS  Transfer submenu opens the 25 m arena and player stands on stone
 PASS  Arena crystal starts its own trial
 PASS  Return restores the meadow and arrival position
@@ -52,4 +57,4 @@ PASS  Guide returns to the opening menu
 PASS  Profile title bar drags the window by the mouse delta
 PASS  Moving the profile leaves the central menu fixed
 PASS  Lens thickness follows fractional slider positions continuously
-51 checks, 0 failed
+56 checks, 0 failed

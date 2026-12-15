@@ -92,32 +92,10 @@ func disturb(land,p:Vector3,power:float,radius:=.32) -> bool:
 func _integrate() -> void:
 	var first:=maxi(1,row_start-2)
 	var last:=mini(L-2,row_end+2)
-	var start:=L
-	var end:=-1
-	for row in range(first,last+1):
-		for i in range(row*W+1,row*W+W-1):
-			if wet[i]==0 or blocked[i]!=0: continue
-			curvature[i]=(h[i-1]+h[i+1]+h[i-W]+h[i+W]-4.*h[i])/(CELL*CELL)
-	for row in range(first,last+1):
-		var moving:=false
-		for i in range(row*W+1,row*W+W-1):
-			if wet[i]==0 or blocked[i]!=0: continue
-			var lap:=curvature[i]
-			var fourth:=(curvature[i-1]+curvature[i+1]+curvature[i-W]+curvature[i+W]-4.*lap)/(CELL*CELL)
-			v[i]=(v[i]+STEP*(SPEED*SPEED*lap-tension*fourth))*.948
-			h[i]=clampf(h[i]+v[i]*STEP,-.11,.11)
-			# Retire sub-pixel motion below 0.06 mm and 1.2 mm/s.
-			if absf(h[i])>.00006 or absf(v[i])>.0012: moving=true
-		if moving:
-			start=mini(start,row)
-			end=row
-		else:
-			for i in range(row*W,row*W+W):
-				h[i]=0.
-				v[i]=0.
-				curvature[i]=0.
-	row_start=start
-	row_end=end
+	var active:=preload("res://scripts/world/capillary.gd").integrate(
+		h,v,curvature,wet,blocked,W,L,first,last,CELL,STEP,SPEED,tension,.948,.11)
+	row_start=active.x
+	row_end=active.y
 
 func advance(dt:float) -> void:
 	noise_strength=move_toward(noise_strength,0.,dt*.54)

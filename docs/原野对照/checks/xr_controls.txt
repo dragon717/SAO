@@ -1,6 +1,6 @@
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-SAO world ready at 2854 ms; world setup 455 ms
+SAO world ready at 2321 ms; world setup 403 ms
 PASS  XR rig accepts an initialized interface
 PASS  HUD lives on the spatial panel
 PASS  Title follows a turned head before entering

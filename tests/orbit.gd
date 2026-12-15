@@ -67,6 +67,7 @@ func run() -> void:
 	game.hud.hide()
 	game.player.first_hand.hide()
 	if now:
+		if "arrival" in game:game.arrival.finish(game)
 		game.flight.opening=1.
 		game.flight.bird.hide()
 		game.land.weather_time=3.
@@ -93,7 +94,9 @@ func run() -> void:
 		await orbit("ember",game.flight.bird.position+Vector3.UP*.062,.442,.018,0.,42.)
 		game.flight.bird.hide()
 		await orbit("grove",guests.sprites[1].position+Vector3.UP*.11,.89,.648,0.,43.)
+		for item in guests.sprites.slice(3):item.visible=item==guests.sprites[6]
 		await orbit("dust",guests.sprites[6].position+Vector3.UP*.041,.47,.146,0.,41.)
+		for item in guests.sprites.slice(3):item.show()
 	if which.is_empty() or "hero" in which:
 		game.player.set_view(true)
 		camera.current=true

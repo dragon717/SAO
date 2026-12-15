@@ -1,3 +1,5 @@
+2026-12-13 · 开场和菜单增量检查见 开场与菜单.txt 和 影片.csv。下文保存同日较早一次验收的原始记录。
+
 2026-12-13 · 运行资产、影片范围请求与本地资料核对
 local document links 232
 Verified HTTP ranges and hashes for 28 films 14750 frames

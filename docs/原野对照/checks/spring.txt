@@ -1,10 +1,12 @@
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-SAO world ready at 2427 ms; world setup 375 ms
+SAO world ready at 2268 ms; world setup 405 ms
 PASS  XR setup
 PASS  Headset title opens directly on real growing ground
 PASS  Looping music plays on arrival
-PASS  Optional arrival shows only shoots and bird over passthrough
+PASS  The title starts in passthrough without an extra click
+PASS  User can opt into the virtual view from the title
+PASS  Passthrough returns to the same clearing
 PASS  Arrival never instantiates an invisible room trial
 PASS  The right palm catches a bird
 PASS  The feet settle onto the measured palm
@@ -29,4 +31,4 @@ PASS  No river physics in MR
 PASS  System transparency uses no captured real-world image
 PASS  Returning restores the meadow and the gift
 PASS  Explicit reset clears the gift
-28 spring checks, 0 failed
+30 spring checks, 0 failed

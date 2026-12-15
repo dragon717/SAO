@@ -2,6 +2,325 @@ window.REELS = [
  {
   "group": "actor",
   "cat": "角色实机",
+  "id": "linkStart",
+  "name": "连接原野 · 脚下到远山",
+  "file": "film/角色/连接原野·沉浸开场.mp4",
+  "seconds": 15.6,
+  "start": 0,
+  "fps": 30,
+  "poster": "角色/边界来客.jpg",
+  "plate": "角色/从脚边到原野.jpg",
+  "detail": "Mac 上用模拟头部追踪驱动 Mobile 渲染。黑色区域留给系统合成现实背景。两群煤球跑近，确认后接入原野，地名留在空中。",
+  "assets": [
+   "scripts/world/meadow_arrival.gd",
+   "shaders/arrival_ground.gdshader",
+   "art/characters/dust_guest.glb",
+   "scripts/world/world_link.gd",
+   "shaders/link_start.gdshader",
+   "art/sound/link_start.wav",
+   "scripts/world/field_words.gd"
+  ],
+  "segments": [
+   [
+    "脚下",
+    0.16
+   ],
+   [
+    "第一拨",
+    1.77
+   ],
+   [
+    "第二拨",
+    3.94
+   ],
+   [
+    "确认",
+    7.27
+   ],
+   [
+    "光束",
+    8.3
+   ],
+   [
+    "白线",
+    9.96
+   ],
+   [
+    "着色",
+    11.03
+   ],
+   [
+    "立体字",
+    12.93
+   ]
+  ],
+  "links": [
+   [
+    "光束",
+    "fig/角色/蓝色光束.jpg"
+   ],
+   [
+    "白线",
+    "fig/角色/白线原野.jpg"
+   ],
+   [
+    "地名",
+    "fig/角色/原野立体字.jpg"
+   ],
+   [
+    "检查记录",
+    "checks/开场与菜单.txt"
+   ]
+  ],
+  "score": false
+ },
+ {
+  "group": "actor",
+  "cat": "角色实机",
+  "id": "menuRoute",
+  "name": "浮空菜单 · 返回设置",
+  "file": "film/角色/系统设置与试映.mp4",
+  "seconds": 10,
+  "start": 0,
+  "fps": 60,
+  "poster": "角色/系统设置.jpg",
+  "plate": "角色/玻璃与菜单.jpg",
+  "detail": "从标题页直接进入，打开浮空菜单，点齿轮进入 System。试映只在这里出现。调整厚度后返回原分类。对照图上排是桌面，下排是模拟头显。",
+  "assets": [
+   "scripts/ui/interface.gd",
+   "scripts/ui/glass_layer.gd",
+   "shaders/liquid_field.gdshaderinc",
+   "shaders/liquid_spatial.gdshader",
+   "shaders/liquid_passthrough.gdshader",
+   "scripts/xr/meadow_xr.gd",
+   "scripts/xr/hand_interaction.gd"
+  ],
+  "segments": [
+   [
+    "标题",
+    0.67
+   ],
+   [
+    "进入",
+    1.45
+   ],
+   [
+    "个人",
+    2.8
+   ],
+   [
+    "设置",
+    4.53
+   ],
+   [
+    "折射",
+    6.58
+   ],
+   [
+    "返回",
+    9.26
+   ]
+  ],
+  "links": [
+   [
+    "标题",
+    "fig/角色/标题页.jpg"
+   ],
+   [
+    "设置入口",
+    "fig/角色/设置入口.jpg"
+   ],
+   [
+    "空间菜单",
+    "fig/角色/空间设置.jpg"
+   ],
+   [
+    "折射",
+    "fig/角色/厚底透镜.jpg"
+   ],
+   [
+    "检查记录",
+    "checks/开场与菜单.txt"
+   ]
+  ],
+  "score": false
+ },
+ {
+  "group": "actor",
+  "cat": "角色实机",
+  "id": "skirt",
+  "name": "裙摆与扫帚 · 环拍对照",
+  "file": "film/角色/裙摆与扫帚.mp4",
+  "seconds": 8,
+  "start": 0,
+  "fps": 30,
+  "poster": "角色/裙摆与扫帚新.jpg",
+  "plate": "角色/裙摆与扫帚.jpg",
+  "detail": "左为修改前，右为修改后。同机位环绕一圈，最后两秒改变高度。后摆在木杆上方拱起，左右布片随着转弯分开再回落。",
+  "assets": [
+   "art/characters/broom_guest.glb",
+   "scripts/world/visitors.gd",
+   "shaders/guests.gdshader",
+   "art/music/ford.mp3"
+  ],
+  "segments": [
+   [
+    "起点",
+    0
+   ],
+   [
+    "90°",
+    1.5
+   ],
+   [
+    "180°",
+    3
+   ],
+   [
+    "270°",
+    4.5
+   ],
+   [
+    "360°",
+    6
+   ],
+   [
+    "后侧接触",
+    7.23
+   ]
+  ],
+  "links": [
+   [
+    "三处对照",
+    "fig/角色/来客修改.jpg"
+   ],
+   [
+    "检查记录",
+    "checks/开场与菜单.txt"
+   ]
+  ],
+  "score": true,
+  "pairedGuests": true
+ },
+ {
+  "group": "actor",
+  "cat": "角色实机",
+  "id": "soot",
+  "name": "煤球绒毛 · 环拍对照",
+  "file": "film/角色/煤球绒毛.mp4",
+  "seconds": 8,
+  "start": 0,
+  "fps": 30,
+  "poster": "角色/煤球绒毛新.jpg",
+  "plate": "角色/煤球绒毛.jpg",
+  "detail": "左为修改前，右为修改后。同机位环绕一圈，最后两秒改变高度。从侧面转到顶面，看轮廓和毛根分布。",
+  "assets": [
+   "art/characters/dust_guest.glb",
+   "scripts/world/visitors.gd",
+   "shaders/guests.gdshader",
+   "art/music/ford.mp3"
+  ],
+  "segments": [
+   [
+    "起点",
+    0
+   ],
+   [
+    "90°",
+    1.5
+   ],
+   [
+    "180°",
+    3
+   ],
+   [
+    "270°",
+    4.5
+   ],
+   [
+    "360°",
+    6
+   ],
+   [
+    "俯视",
+    7.23
+   ]
+  ],
+  "links": [
+   [
+    "三处对照",
+    "fig/角色/来客修改.jpg"
+   ],
+   [
+    "检查记录",
+    "checks/开场与菜单.txt"
+   ]
+  ],
+  "score": true,
+  "pairedGuests": true
+ },
+ {
+  "group": "actor",
+  "cat": "角色实机",
+  "id": "hearthFace",
+  "name": "火焰与表情 · 环拍对照",
+  "file": "film/角色/火焰与表情.mp4",
+  "seconds": 8,
+  "start": 0,
+  "fps": 30,
+  "poster": "角色/火焰与表情新.jpg",
+  "plate": "角色/火焰与表情.jpg",
+  "detail": "左为修改前，右为修改后。同机位环绕一圈，最后两秒改变高度。看眼周轮廓和连成一体的焰心，最后从下面看底部。",
+  "assets": [
+   "art/characters/ember_guest.glb",
+   "scripts/world/visitors.gd",
+   "shaders/guests.gdshader",
+   "scripts/gameplay/lantern_flight.gd",
+   "shaders/palm_ember.gdshader",
+   "art/music/ford.mp3"
+  ],
+  "segments": [
+   [
+    "起点",
+    0
+   ],
+   [
+    "90°",
+    1.5
+   ],
+   [
+    "180°",
+    3
+   ],
+   [
+    "270°",
+    4.5
+   ],
+   [
+    "360°",
+    6
+   ],
+   [
+    "底部",
+    7.23
+   ]
+  ],
+  "links": [
+   [
+    "三处对照",
+    "fig/角色/来客修改.jpg"
+   ],
+   [
+    "检查记录",
+    "checks/开场与菜单.txt"
+   ]
+  ],
+  "score": true,
+  "pairedGuests": true
+ },
+ {
+  "group": "actor",
+  "cat": "角色实机",
   "id": "evening",
   "name": "掌心 · 夕光",
   "file": "film/角色/掌心·夕光.mp4",

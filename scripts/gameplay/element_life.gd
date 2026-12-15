@@ -98,6 +98,7 @@ func hit(game,slot:int,at:Vector3,radius:float,amount:float,hot:=false) -> void:
 			Arts.GROWTH:
 				s=Vector4(0.,0.,1.,1.)
 			Arts.WIND,Arts.TORNADO:
+				if guests and i==3 and s.y<.55:guests.gust(at,amount)
 				damage=1. if s.y>.6 else (.14+.19*amount if slot==Arts.WIND else .09)
 				if hot: s.x=1.
 				s.z*=.5

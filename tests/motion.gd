@@ -68,6 +68,8 @@ func run() -> void:
 			if not k:
 				game.reset_meadow()
 				game.hud.show()
+				game.menu()
+				game.hud.select_category(4)
 				game.open_glass_lab()
 			game.hud.glass.thickness=.12+.86*pow(sin(u*PI),2.)
 			game.move_glass_view(u*6.)

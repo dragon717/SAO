@@ -46,12 +46,12 @@ func run() -> void:
 		camera.look_at(Vector3(.8,2.15,-4))
 		await shot("field")
 		game.hud.show()
+		game.menu()
+		game.hud.select_category(4)
 		game.open_glass_lab()
 		game.hud.glass.thickness=.78
 		await shot("glass")
 		game.close_glass_lab()
-		game.menu()
-		game.hud.select_category(4)
 		for i in 35: await process_frame
 		await shot("menu")
 	quit()
