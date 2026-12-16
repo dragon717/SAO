@@ -4,6 +4,12 @@ shader_type spatial;
 uniform sampler2D heat : filter_linear,repeat_disable,hint_default_black;
 uniform sampler2D field : filter_linear, repeat_disable;
 uniform sampler2D bank_contact : filter_linear_mipmap, repeat_disable;
+uniform bool first_floor_light=false;
+uniform sampler2DArray soil_skin : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2DArray soil_bump : filter_linear_mipmap,repeat_enable;
+uniform int pasture_layer=0;
+uniform int trail_layer=0;
+uniform float relief_strength=.81;
 varying vec3 wp;
 void vertex(){wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -20,6 +26,18 @@ void fragment(){
 	vec3 bed=mix(vec3(.11,.22,.17),vec3(.4,.45,.24),n);
 	float green=smoothstep(.02,.97,COLOR.r+(n-.5)*.52);
 	base=mix(mix(sand,bed,COLOR.b),base,green);
+	if(first_floor_light && voyage_light.w<.0){
+		vec3 lawn=vec3(wp.xz/2.51,float(pasture_layer));
+		vec3 stones=vec3(wp.xz/2.5,float(trail_layer));
+		vec3 turf=texture(soil_skin,lawn).rgb*vec3(.84,1.39,.67);
+		vec3 dirt=texture(soil_skin,stones).rgb*vec3(1.17,1.12,1.01);
+		vec3 scan=mix(turf,dirt,trail)*(.851+.433*noise2(wp.xz*.281));
+		base=mix(base*vec3(1.,.762,.717),scan,.712*green);
+		vec2 xy=mix(texture(soil_bump,lawn).xy,texture(soil_bump,stones).xy,trail)*2.-1.;
+		vec3 world=(INV_VIEW_MATRIX*vec4(NORMAL,0.)).xyz;
+		float weight=green*relief_strength*(1.-smoothstep(15.,47.,distance(wp,CAMERA_POSITION_WORLD)));
+		NORMAL=normalize((VIEW_MATRIX*vec4(normalize(world+vec3(xy.x,.0,-xy.y)*weight),0.)).xyz);
+	}
 	vec4 state=texture(field,(wp.xz+64.)/128.);
 	base=mix(base,vec3(.083,.064,.052),state.r*.96);
 	base=mix(base,vec3(.65,.83,.89),state.g*.86);

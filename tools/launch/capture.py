@@ -45,6 +45,13 @@ MODES = {
     "doorway": ("tests/doorway.gd", "door checks, 0 failed", 60),
     "fur": ("tools/art/bake_fur.gd", "Coats baked", 60),
     "bake": ("tools/art/bake_meadow.gd", "Meadow bake result 0", 60),
+    "aincrad": ("tests/aincrad_views.gd", "Aincrad views complete", 60),
+    "aincrad-cost": ("tests/aincrad_cost.gd", "Aincrad load analysis complete", 60),
+    "aincrad-probe": ("tools/art/aincrad/bake_reflection.gd", "Court probe 0", 60),
+    "aincrad-match": ("tests/aincrad_match.gd", "Aincrad calibration complete", 60),
+    "aincrad-scenery": ("tools/art/aincrad/bake_city.gd", "Aincrad bake ", 60),
+    "aincrad-clouds": ("tools/art/aincrad/bake_clouds.gd", "Cloud volume 0", 60),
+    "aincrad-ground": ("tools/art/aincrad/bake_floor.gd", "Floor bake 0", 60),
 }
 
 

@@ -398,7 +398,7 @@ func _title() -> void:
 		handle("welcome",frame)
 		glass.pane(frame,36.)
 		_text(Vector2(75,154),"艾恩葛朗特    /    01",22,GOLD)
-		_text(Vector2(71,254),"风见原野",65,IVORY)
+		_text(Vector2(71,254),game.home_title,59 if game.home_title.length()>4 else 65,IVORY)
 		_line(Vector2(78,292),Vector2(383,292),Color(GOLD,.55))
 		_text(Vector2(78,331),"伸手接住"+game.flight.companion_name,25,IVORY)
 		_text(Vector2(78,367),"轻抬手掌，放它飞走",21,IVORY)
@@ -406,7 +406,7 @@ func _title() -> void:
 			_button(Rect2(62,397,160,53),"arrival_room","预览全景" if game.xr.arrival_room else "现实背景")
 		_button(Rect2(233,397,160,53),"quick","直接进入")
 		if game.status_time>0.: _center(Vector2(636,660),game.status,18,IVORY)
-		_button(Rect2(62,465,331,56),"begin","连接原野    LINK START",true)
+		_button(Rect2(62,465,331,56),"begin",game.connect_label+"    LINK START",true)
 		_button(Rect2(62,527,331,46),"book","剑技手册")
 		_button(Rect2(62,581,331,49),"tour","操作教程")
 		return
@@ -419,11 +419,11 @@ func _title() -> void:
 	_line(Vector2(58,114),Vector2(421,114),Color(GOLD,.39))
 	_diamond(Vector2(426,114),3,GOLD,true)
 	_text(Vector2(60,218),"A I N C R A D    /    F L O O R   0 1",13,GOLD,small)
-	_text(Vector2(53,307),"风见原野",73,IVORY,serif)
-	_text(Vector2(60,348),"Windward Meadow",29,Color("#d1e2d8"),serif)
+	_text(Vector2(53,307),game.home_title,63 if game.home_title.length()>4 else 73,IVORY,serif)
+	_text(Vector2(60,348),game.home_caption,29,Color("#d1e2d8"),serif)
 	_line(Vector2(61,383),Vector2(99,383),GOLD,2)
 	_text(Vector2(60,418),"艾恩葛朗特第一层",17,MIST)
-	_button(Rect2(60,470,320,51),"begin","连接原野    LINK START",true)
+	_button(Rect2(60,470,320,51),"begin",game.connect_label+"    LINK START",true)
 	_button(Rect2(60,536,320,45),"book","剑技手册")
 	_button(Rect2(60,591,148,40),"tour","操作教程")
 	_button(Rect2(218,591,162,40),"quick","直接进入")
@@ -604,7 +604,7 @@ func select_category(index: int) -> void:
 
 func _menu() -> void:
 	if pending_destination!="":
-		var destination:String={"meadow":"风见原野","coast":"风见海岸","arena":"回廊竞技场","room":"现实空间"}[pending_destination]
+		var destination:String={"meadow":game.home_region,"coast":"风见海岸","arena":"回廊竞技场","room":"现实空间"}[pending_destination]
 		_dialog("转移至"+destination+"？","transfer_yes","transfer_no")
 		return
 	if not pending_item.is_empty():
@@ -683,7 +683,7 @@ func _menu() -> void:
 					_text(Vector2(x+12,409),"向河面松开 H  ·  送春",16,TYPE)
 			if item_page=="places":
 				if detail_sheet(Rect2(879,211,300,330),"Transfer"):
-					_row(Rect2(895,292,268,47),"world","回廊竞技场" if game.place=="meadow" else "风见原野")
+					_row(Rect2(895,292,268,47),"world","回廊竞技场" if game.place=="meadow" else game.home_region)
 					if game.place!="coast":
 						_row(Rect2(895,345,268,47),"coast","风见海岸 · 海上列车")
 					else:
@@ -696,7 +696,7 @@ func _menu() -> void:
 					if game.near_crystal() and not game.trial.active() and not game.time_stopped:
 						_row(Rect2(895,378,268,42),"trial","接受试炼")
 					else:
-						_text(Vector2(899,402),"讨伐中" if game.trial.active() else "靠近青色水晶接受委托",15,TYPE)
+						_text(Vector2(899,402),"讨伐中" if game.trial.active() else game.trial_hint if game.place=="meadow" else "靠近青色水晶接受委托",15,TYPE)
 		4:
 			_row(Rect2(x,223,275,40),"sound","声音    "+("关" if game.sound.muted else "开"))
 			if game.xr_active():
@@ -780,7 +780,7 @@ func advance_tour(direction:int) -> void:
 	queue_redraw()
 
 func _tour() -> void:
-	var hints:=["右键下划或 Esc 唤出菜单。","在 Self 的 Items 中选武器，按绿勾装备。","靠近青色水晶，打开 Quest 接受讨伐。","Quest 的地区转移可往返原野和浮空竞技场。"]
+	var hints:=["右键下划或 Esc 唤出菜单。","在 Self 的 Items 中选武器，按绿勾装备。",game.trial_tour,"在 Quest 的地区转移可往返"+game.home_region+"和竞技场。"]
 	if game.xr_active():
 		hints[0]=_input_hint("","左手下划开菜单，上划拉出法术栏。","L2 开菜单，摇杆选项，R2 确认。")
 		hints[1]=_input_hint("","捏住法术拖到右手，松开装备。","R3 切换下一法术，L3 打开法术栏。")
@@ -814,7 +814,7 @@ func _palette() -> void:
 
 func _loading() -> void:
 	glass.pane(Rect2(415,295,450,134),21.)
-	_center(Vector2(640,352),"风见原野",32,IVORY)
+	_center(Vector2(640,352),game.home_title,32,IVORY)
 	_center(Vector2(640,392),game.loading_detail,18,IVORY)
 
 func _glass_lab() -> void:
@@ -861,7 +861,7 @@ func _techniques() -> void:
 		if idx in range(7): info=game.dance.BOOK[idx][1]
 		elif idx==7: info=Arts.LIST[Arts.CLEAVE][3]
 	_center(Vector2(640,514),info,16,IVORY)
-	_row(Rect2(222,551,185,45),"begin","返回原野")
+	_row(Rect2(222,551,185,45),"begin","返回"+game.home_region)
 	_row(Rect2(879,551,186,45),"book","十种魔法")
 
 func _book() -> void:
@@ -944,7 +944,7 @@ func _play() -> void:
 			var frame:=Rect2(431,291,418,138)
 			glass.pane(frame,37.)
 			_center(Vector2(640,337),"L I N K    S T A R T",21,IVORY)
-			_center(Vector2(640,373),"Kirito    ·    第一层    /    风见原野",16,IVORY)
+			_center(Vector2(640,373),"Kirito    ·    第一层    /    "+game.home_region,16,IVORY)
 			_line(Vector2(473,397),Vector2(807,397),Color(SILVER,.57),2.)
 			_line(Vector2(473,397),Vector2(473+334*smoothstep(.01,.88,t),397),Color("#b7faff"),3.)
 		return

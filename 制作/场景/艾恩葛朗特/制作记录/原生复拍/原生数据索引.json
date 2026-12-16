@@ -1,0 +1,3646 @@
+{
+  "sha256": "5d10ec8c31340b113e411a39d9141ce2896924002b71861de091ff9208b993fe",
+  "files": {
+    "library/billow.u8": {
+      "shots": [
+        12,
+        13,
+        14
+      ],
+      "bytes": 8388608,
+      "sha256": "1702aaa444ac7276c576cdb4d25193b5c39cc24d83905e261af8b928586e215c"
+    },
+    "library/fantasy-bard-character0.jpeg": {
+      "shots": [
+        7
+      ],
+      "bytes": 250700,
+      "sha256": "5f6b26498afec11c8baa0cbf224f7b8c946dc27d51bed3351921e7667e6c1cb7"
+    },
+    "library/fantasy-bard-character1.jpeg": {
+      "shots": [
+        7
+      ],
+      "bytes": 210003,
+      "sha256": "ef0f7ee4aee35d2be8d3bb84b74acf213336faf2a83d00c544dfd09c4d27b3b5"
+    },
+    "library/fantasy-bard-character2.jpeg": {
+      "shots": [
+        7
+      ],
+      "bytes": 197359,
+      "sha256": "1cfe639142d3e279c9395a9d1100c88636dde7c7b211fc780ae96ec54f28f300"
+    },
+    "library/female-knight-in-armor0.jpeg": {
+      "shots": [
+        3,
+        4,
+        7
+      ],
+      "bytes": 417475,
+      "sha256": "3dd00449c7008849c588d2caeb7ea777eb17a589337dc57b8a59583d7129676a"
+    },
+    "library/female-knight-in-armor1.jpeg": {
+      "shots": [
+        3,
+        4,
+        7
+      ],
+      "bytes": 371083,
+      "sha256": "53fd87cb1d6d219a7da8d3e2feb22e9bedce79ad774b7ff5055016d61a1c0f8b"
+    },
+    "library/female-knight-in-armor2.jpeg": {
+      "shots": [
+        3,
+        4,
+        7
+      ],
+      "bytes": 639759,
+      "sha256": "258caf16d5b72faebd764ef8efd9ee971c001b7da6d9eadf3ea7640024dd1f71"
+    },
+    "library/medieval-archer-character0.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 345694,
+      "sha256": "1f829d2b4f19deb1d87cd69e2a9365e8a96b474bb7603fb3eed6f3bde1611f81"
+    },
+    "library/medieval-archer-character1.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 286869,
+      "sha256": "2dd5aa4b77b4ba9e6c4c6daf03696974f95c2abf41a31853ea7db207a853565c"
+    },
+    "library/medieval-archer-character2.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 261271,
+      "sha256": "34f138bf5cf9d4214a594f63f7fbc6bdcebb1afe7dd4bef548535d592c77df8f"
+    },
+    "library/medieval-innkeeper-character0.jpeg": {
+      "shots": [
+        3,
+        6,
+        7
+      ],
+      "bytes": 296891,
+      "sha256": "4a4fa21f58c6190e54a425bcd0b1f15a518c8c2fa40094d14370ebd42c49e489"
+    },
+    "library/medieval-innkeeper-character1.jpeg": {
+      "shots": [
+        3,
+        6,
+        7
+      ],
+      "bytes": 226539,
+      "sha256": "8cf32a4b53aa829bff770685a84fa33551c0947e497de4925a50ee75d01fb59f"
+    },
+    "library/medieval-innkeeper-character2.jpeg": {
+      "shots": [
+        3,
+        6,
+        7
+      ],
+      "bytes": 272664,
+      "sha256": "d1b863c129d9db9dd0089a5b3bd1444d1371ecc00571ca0d93c7e706566907d9"
+    },
+    "library/medieval-merchant-character0.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 293975,
+      "sha256": "c9e8b08a8f915c958f65fb860b032adac10d2982a7330c0797249727b1fa5c1c"
+    },
+    "library/medieval-merchant-character1.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 222717,
+      "sha256": "ef374cec91eaca747608eeb18ab2de4fa2e4fd0311471f4144f9a7fafef36aa3"
+    },
+    "library/medieval-merchant-character2.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 212550,
+      "sha256": "9ea604ab205a58e5521312bd1be28f181a83ca6738bdcdfba216b04d63498969"
+    },
+    "library/medieval-monk-in-brown-robe0.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 531885,
+      "sha256": "3b308ac467444f2fe4b9007e178b9255d731716779f9f902eda500e2847e548e"
+    },
+    "library/medieval-monk-in-brown-robe1.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 332167,
+      "sha256": "fd602b401aa7678b0a1f465fa7d0f1d62a36c168bccc04de8219d3923502423b"
+    },
+    "library/medieval-monk-in-brown-robe2.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 726396,
+      "sha256": "9e6ba8c7a4a33ee7e4e6809da5b53e1e166eb9a048868b21daabfb62fe5b6c0f"
+    },
+    "library/medieval-peasant-farmer0.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 388670,
+      "sha256": "b77a5378d8a531dc4b5c48327a78912f33d7cadb858c117fd5bc85ccb45fb2bc"
+    },
+    "library/medieval-peasant-farmer1.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 283775,
+      "sha256": "3fa09b49ab0e97b0b0985257868a882dc5000c16004051d768950db79824a1aa"
+    },
+    "library/medieval-peasant-farmer2.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 346255,
+      "sha256": "806ad7590a0bb3155059744f4d7bbca41ddd4d71f3b2656ce78b4396427d2429"
+    },
+    "library/medieval-peasant-woman0.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 422212,
+      "sha256": "debecb397eb3a534d7d4d93191672e03e2e2237d851958e92d3c4045152713d4"
+    },
+    "library/medieval-peasant-woman1.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 285461,
+      "sha256": "82ae2d2c85891d0bbda4ca8993828f2083f0b4a4bc7c7c5573df09d28e7bb2b3"
+    },
+    "library/medieval-peasant-woman2.jpeg": {
+      "shots": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 529505,
+      "sha256": "37194031fa6798435390fcc7a87f84993fc1cd7065985eca0d9136eee7e7946b"
+    },
+    "library/water.u8": {
+      "shots": [
+        12,
+        13,
+        14
+      ],
+      "bytes": 117964800,
+      "sha256": "5c9e404e89361e8b3c1fc972cb1d15d9e7c83e257a51688741c4ece4b908cd58"
+    },
+    "optical/forest4/animation.npz": {
+      "shots": [
+        9
+      ],
+      "bytes": 205294,
+      "sha256": "058caf3365eb2e1384e72378da2d14d119e60594f96d23861860618cb5a93351"
+    },
+    "optical/forest4/attributes.bin": {
+      "shots": [
+        9
+      ],
+      "bytes": 215706456,
+      "sha256": "f72dc0bcb658c5680df337f865931687b5de408e78f8a045d8cda52a26544eeb"
+    },
+    "optical/forest4/indices.bin": {
+      "shots": [
+        9
+      ],
+      "bytes": 35951076,
+      "sha256": "7f9722b8b6fb9894f3295eb515d9f6cc660d7172f4d6a89b7e05fb2a404e2d46"
+    },
+    "optical/forest4/morph.bin": {
+      "shots": [
+        9
+      ],
+      "bytes": 21953784,
+      "sha256": "f7d1101ad2790d5a543a33ed55c18896fc6405cbc93a4dda9de8a7d23e537628"
+    },
+    "optical/forest4/scene.json": {
+      "shots": [
+        9
+      ],
+      "bytes": 97609,
+      "sha256": "1bf50728c30922c71048ebff94ef9e54ac15bbed363b4958ac18d19beeeecaf8"
+    },
+    "optical/forest4/xyz.bin": {
+      "shots": [
+        9
+      ],
+      "bytes": 28280388,
+      "sha256": "3fd21ebea1ffe47a230b55270bc0d89af44e81350c3493f501ba7e2e74cdbb00"
+    },
+    "optical/grass4/animation.npz": {
+      "shots": [
+        8
+      ],
+      "bytes": 2117582,
+      "sha256": "8b8b79d9a1582cb35f26b936d2ed3e4ec110a26d8c0b0dbe9cc1940d1716575c"
+    },
+    "optical/grass4/attributes.bin": {
+      "shots": [
+        8
+      ],
+      "bytes": 227263176,
+      "sha256": "038c65d661cf3af4823c258a547052f94e9143c23c632fa633413e99f48c102e"
+    },
+    "optical/grass4/indices.bin": {
+      "shots": [
+        8
+      ],
+      "bytes": 37877196,
+      "sha256": "88e3ed41741bdf4b0ccff9bed0101a3a3fc27392cffeb0ed112c2c15de185c10"
+    },
+    "optical/grass4/morph.bin": {
+      "shots": [
+        8
+      ],
+      "bytes": 57220104,
+      "sha256": "b4509bc3cbbe75772ebf1d4aa199762f9242b6a5d206f12328636da344b94d41"
+    },
+    "optical/grass4/scene.json": {
+      "shots": [
+        8
+      ],
+      "bytes": 378842,
+      "sha256": "404858dd31309be335513da1099d62b24f92a6bc411d2996038b1e493b0c6067"
+    },
+    "optical/grass4/xyz.bin": {
+      "shots": [
+        8
+      ],
+      "bytes": 32260392,
+      "sha256": "8fb50e9c819754b59bf11f1a6a43838c201a6359574a6c605c5bc4c75da76cef"
+    },
+    "optical/hall4/animation.npz": {
+      "shots": [
+        4
+      ],
+      "bytes": 472338,
+      "sha256": "b9f27f1e771ec9614d131d92dab33f174372eb20c0af8d14f771c7fcf05933ed"
+    },
+    "optical/hall4/attributes.bin": {
+      "shots": [
+        4
+      ],
+      "bytes": 264355992,
+      "sha256": "fc8a412049eb25274e4a99051271c1060b8ff7d91a59a46eb20fcf50ebd45f5a"
+    },
+    "optical/hall4/indices.bin": {
+      "shots": [
+        4
+      ],
+      "bytes": 44059332,
+      "sha256": "bbd96649ecba3b96f1ad55f679c743ad9f0a4151a5930b681ef43c663b841a1d"
+    },
+    "optical/hall4/morph.bin": {
+      "shots": [
+        4
+      ],
+      "bytes": 102904260,
+      "sha256": "6f9c06e5b42be38ac61577513bf234d3a68e08b6f113163d2a0a9e6de968477f"
+    },
+    "optical/hall4/scene.json": {
+      "shots": [
+        4
+      ],
+      "bytes": 62742,
+      "sha256": "00697178d29a707d42c43d8609be8361d342fd559258c82cdbf68c8bf8b7fac5"
+    },
+    "optical/hall4/xyz.bin": {
+      "shots": [
+        4
+      ],
+      "bytes": 35688036,
+      "sha256": "eb8f3de6b1ada0d1bf80ba16620f2b02e1c95c735b243aca1ccaa5d93cc70e08"
+    },
+    "optical/maze4/animation.npz": {
+      "shots": [
+        11
+      ],
+      "bytes": 281134,
+      "sha256": "e2184870ff2cc7685f742ebfd45035239bc27b0defcec2609f4a17e91e1e314e"
+    },
+    "optical/maze4/attributes.bin": {
+      "shots": [
+        11
+      ],
+      "bytes": 115879104,
+      "sha256": "16728ad8339def6eb9a5a75e4fa87b0ab24e5f106bff2df710928a8e564f050a"
+    },
+    "optical/maze4/indices.bin": {
+      "shots": [
+        11
+      ],
+      "bytes": 19313184,
+      "sha256": "fa8438279af6086692d4c131e6ad5a0fc733c9abb6585688701dd20f05e47554"
+    },
+    "optical/maze4/morph.bin": {
+      "shots": [
+        11
+      ],
+      "bytes": 121632,
+      "sha256": "e10d0ed6bf3ea6e765d2a644df35214d874bc4042ebc8f1a8c9b9b493489c390"
+    },
+    "optical/maze4/scene.json": {
+      "shots": [
+        11
+      ],
+      "bytes": 120622,
+      "sha256": "e38c219a10e3b8f7e495d7613034ad4323b2332627cbb51d8f8ad67ac9071914"
+    },
+    "optical/maze4/xyz.bin": {
+      "shots": [
+        11
+      ],
+      "bytes": 12620940,
+      "sha256": "e31ae70e0070b34e2b9f163fd7859588c206bb8c4a374a4ede1180b5f27b1cc1"
+    },
+    "optical/plaza4/animation.npz": {
+      "shots": [
+        3
+      ],
+      "bytes": 1533678,
+      "sha256": "18379306f58265d446bd305037367821a7dbd37757a6003ac2ca77b28582bd1c"
+    },
+    "optical/plaza4/attributes.bin": {
+      "shots": [
+        3
+      ],
+      "bytes": 487893672,
+      "sha256": "4c40743cc6b3c81c5712d18265da628478ca0f5050cacc33aa3788b2658cf177"
+    },
+    "optical/plaza4/indices.bin": {
+      "shots": [
+        3
+      ],
+      "bytes": 81315612,
+      "sha256": "c53a4060700be7afad8a4fc0d62f9486c60ef8467cfb227a064bbe50c8bbbd3e"
+    },
+    "optical/plaza4/morph.bin": {
+      "shots": [
+        3
+      ],
+      "bytes": 124385652,
+      "sha256": "828e35f9a0010e7a729c95fe241b809e92dd215dcaef344f4db5c430e8b84d9f"
+    },
+    "optical/plaza4/scene.json": {
+      "shots": [
+        3
+      ],
+      "bytes": 132563,
+      "sha256": "2305f0de7f3a404cd1773fc90a8b1f2e76c758b227cde137b2ed40b52deebd81"
+    },
+    "optical/plaza4/xyz.bin": {
+      "shots": [
+        3
+      ],
+      "bytes": 58077072,
+      "sha256": "f31060882f480d613214c2554c5063193056b07bb68d87326900be8d50369683"
+    },
+    "optical/shop9/animation.npz": {
+      "shots": [
+        5
+      ],
+      "bytes": 167054,
+      "sha256": "1d250768b9b4601f50ab9a2b88bc2c605d8020383d4b67ab9b5b3b73b4870609"
+    },
+    "optical/shop9/attributes.bin": {
+      "shots": [
+        5
+      ],
+      "bytes": 174907872,
+      "sha256": "194485716a0dc2e9d28db22bd2d2179ec6d49a8c859d318d2b35930b2b3dd58f"
+    },
+    "optical/shop9/indices.bin": {
+      "shots": [
+        5
+      ],
+      "bytes": 29151312,
+      "sha256": "2b89793467609f2a9e82dc9291fc83879ce2394ff38b8bb6b435b80c2ee3dfa2"
+    },
+    "optical/shop9/morph.bin": {
+      "shots": [
+        5
+      ],
+      "bytes": 1116360,
+      "sha256": "6ca902fa3fac5dc9600fe458aea7d9f7dc83ba2497cf6f3859d5c125d013a8b5"
+    },
+    "optical/shop9/scene.json": {
+      "shots": [
+        5
+      ],
+      "bytes": 76511,
+      "sha256": "5c469da58c1681175a425720a4e7297b347a2d07bcee26a1f82a7c1cd1b5e8b3"
+    },
+    "optical/shop9/xyz.bin": {
+      "shots": [
+        5
+      ],
+      "bytes": 18274608,
+      "sha256": "8324aad48fc02afb041901eef70376052df847a3d5096f4773e5d7a64928a2e3"
+    },
+    "optical/shoreN/animation.npz": {
+      "shots": [
+        10
+      ],
+      "bytes": 613254,
+      "sha256": "998877cf31349ba069f5647d4dbc9b237c7bedfd7c06e70e5cc97616d48cb51a"
+    },
+    "optical/shoreN/attributes.bin": {
+      "shots": [
+        10
+      ],
+      "bytes": 350745768,
+      "sha256": "459278f802c1bef3a31e136dd52c561d880ea845b376c1903af1b99300a50226"
+    },
+    "optical/shoreN/indices.bin": {
+      "shots": [
+        10
+      ],
+      "bytes": 58457628,
+      "sha256": "80144106caf997698c09689cc3df8c54e7d47696ffe034b303d9ed1f63bb82da"
+    },
+    "optical/shoreN/morph.bin": {
+      "shots": [
+        10
+      ],
+      "bytes": 51622152,
+      "sha256": "350b83f0ef02618e2f044a8635c533a6125f0d2013ce82340c5140877bf9d5d9"
+    },
+    "optical/shoreN/scene.json": {
+      "shots": [
+        10
+      ],
+      "bytes": 286121,
+      "sha256": "0fadc664d8026b28d85beebbece54eec815c845200963058dac6772a940c6d54"
+    },
+    "optical/shoreN/xyz.bin": {
+      "shots": [
+        10
+      ],
+      "bytes": 44571768,
+      "sha256": "7cc1bf0a27870b5c1da136ef4787d8f4cf58dce61da1b017194f2a3573683800"
+    },
+    "optical/sun4/attributes.bin": {
+      "shots": [
+        12,
+        13,
+        14
+      ],
+      "bytes": 224142120,
+      "sha256": "18aa9aa20304776955dbfb21098caeec10a254c9e1b580b2f1a18638104132c0"
+    },
+    "optical/sun4/geometry.json": {
+      "shots": [
+        12,
+        13,
+        14
+      ],
+      "bytes": 44526,
+      "sha256": "527b2dd3cf4bc66a14794ec0b62a9aed2b7928ed23c2c74076b9080ef55307d0"
+    },
+    "optical/sun4/lenses.json": {
+      "shots": [
+        12,
+        13,
+        14
+      ],
+      "bytes": 531320,
+      "sha256": "b0044be007c8ad012be63a59abfd0a6f8e2d49da85fd0451178047520e85598b"
+    },
+    "optical/sun4/lights.json": {
+      "shots": [
+        12,
+        13,
+        14
+      ],
+      "bytes": 204834,
+      "sha256": "7e97508106048d8204a6188c06b720885bdc587dc47e5eab3d1b647382c888e1"
+    },
+    "optical/sun4/vertices.bin": {
+      "shots": [
+        12,
+        13,
+        14
+      ],
+      "bytes": 112071060,
+      "sha256": "975c2abefbb528b0584472ff053f88e57fe8a7597b9d08117e3a28a8bba16c40"
+    },
+    "optical/town4/animation.npz": {
+      "shots": [
+        7
+      ],
+      "bytes": 1340010,
+      "sha256": "8922550a9d2cf806b974cdfb08e8fb7d30397b58f5066051aa57a5840590c743"
+    },
+    "optical/town4/attributes.bin": {
+      "shots": [
+        7
+      ],
+      "bytes": 508283712,
+      "sha256": "9e8c4e1202cc4dea10328ff3ed0accbb8909e1c21a971d731225e78c4dbf5022"
+    },
+    "optical/town4/indices.bin": {
+      "shots": [
+        7
+      ],
+      "bytes": 84713952,
+      "sha256": "138bf12d10c54364483a89c716ab6ea4448f6c06a9bfa38f4e2576746b1a53cd"
+    },
+    "optical/town4/morph.bin": {
+      "shots": [
+        7
+      ],
+      "bytes": 130465176,
+      "sha256": "3faad7055dc8d262336682e244a6247608bc088588c387baa256f734f3c35033"
+    },
+    "optical/town4/scene.json": {
+      "shots": [
+        7
+      ],
+      "bytes": 215612,
+      "sha256": "6dca8445d9ad9b657f77bdd0959e963fb652869ec495fcc93b6165b63eff36b5"
+    },
+    "optical/town4/xyz.bin": {
+      "shots": [
+        7
+      ],
+      "bytes": 60299832,
+      "sha256": "b77b36c88ba8e89126845cc20a4d9bce8bc2fda31cc234d931b9a016acaa1c8f"
+    },
+    "optical/walk4/animation.npz": {
+      "shots": [
+        6
+      ],
+      "bytes": 494174,
+      "sha256": "ab761a37d7ad68e688257543ffd096063ab120618f3e507f962d5a4ada2d37d4"
+    },
+    "optical/walk4/attributes.bin": {
+      "shots": [
+        6
+      ],
+      "bytes": 234523800,
+      "sha256": "b3806f937d6e198a3910dffca945efcd9b435af57fd040e526d07dd1e59c98ba"
+    },
+    "optical/walk4/indices.bin": {
+      "shots": [
+        6
+      ],
+      "bytes": 39087300,
+      "sha256": "3d76b6380cfb852e3d7779f47d075138cad76147d2aca643906149551409244b"
+    },
+    "optical/walk4/morph.bin": {
+      "shots": [
+        6
+      ],
+      "bytes": 62561880,
+      "sha256": "ba860889787e5ba712ba53827f8dc95dad9d9876828a832b284828cc5158e068"
+    },
+    "optical/walk4/scene.json": {
+      "shots": [
+        6
+      ],
+      "bytes": 77722,
+      "sha256": "f321ce5af43114ac86bd8e30e8c8f5a1d74c775e3ffa7f3ab7e0add0d47c470d"
+    },
+    "optical/walk4/xyz.bin": {
+      "shots": [
+        6
+      ],
+      "bytes": 26893116,
+      "sha256": "4a03ce1c6464b798827ca7e6f94371685ea05a38370df50516912b1a1f7df846"
+    },
+    "sources/aerial_grass_rock/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 2624635,
+      "sha256": "1a2ddfa4652adbe00447b940c40019d46f4b88245bc1b341cdf622c2110b7bc5"
+    },
+    "sources/aerial_grass_rock/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 530342,
+      "sha256": "402db9334208ac6b505e4aa955ee9564d04073e5507b49adfc84282c26181dc8"
+    },
+    "sources/aerial_grass_rock/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 1495844,
+      "sha256": "fc0fff40e3378f2f54d225db6e3e566a8563bb2c143eef0f09b543c9d4698776"
+    },
+    "sources/aerial_grass_rock/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 3799025,
+      "sha256": "c6aa14b042ce243f93a6ca807f46a085711c23ad316b104578e92df7770ee285"
+    },
+    "sources/aerial_ground_rock/Diffuse.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 2522323,
+      "sha256": "59edc1ec86af84e37641a69e55f064158205a2a94850d8fb1e79a3ab55dc01d1"
+    },
+    "sources/aerial_ground_rock/Displacement.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 377928,
+      "sha256": "f1a7d916403f3a34419fb023be07d7bc391ca695ea10a10fa7e7f997aaa3906d"
+    },
+    "sources/aerial_ground_rock/Rough.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 1598716,
+      "sha256": "067441cce716bffaca538149bab30ae5c1cd021ca4fa3e5851e6d193b7dcf88b"
+    },
+    "sources/aerial_ground_rock/nor_gl.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 2486280,
+      "sha256": "d0631588edfa3cf9710ba8bf34c2911b7abda133c4f4de88d5e9ad2ead5b2505"
+    },
+    "sources/aerial_mud_1/Diffuse.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 2098395,
+      "sha256": "dfa848f458fa6fa3a938033a9721811a2f3d64d178612a65edcd6480b5484cdf"
+    },
+    "sources/aerial_mud_1/Displacement.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 638507,
+      "sha256": "82cb0ac3fac7b82d5daeb86899520d1ee53f80235ab6c7432e219d9d33b10785"
+    },
+    "sources/aerial_mud_1/Rough.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 1298038,
+      "sha256": "fe7b301db58b80d95ae0ccfea345ce90cbd37070c98cf8f3a2c36bfc139c1f08"
+    },
+    "sources/aerial_mud_1/nor_gl.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 3006827,
+      "sha256": "72c4e990ce9925087edc4813deac63564f3e8516b020cb8a25d8e75fff96fd12"
+    },
+    "sources/aerial_rocks_01/Diffuse.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 2968327,
+      "sha256": "25edb78d0c3daf52d44bbd076c74ef53865fc4cd386a922736cb167313420a7b"
+    },
+    "sources/aerial_rocks_01/Displacement.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 470212,
+      "sha256": "970eec4ff162c3d4148bdbfe785d86594f813fd70d47e9fab03290f82a7ba31b"
+    },
+    "sources/aerial_rocks_01/Rough.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 1620356,
+      "sha256": "bf1a72b6ae9ef32b4bab4fbabae09d2eb5f22c3a23f6c5ce40712b0c2fe8ea27"
+    },
+    "sources/aerial_rocks_01/nor_gl.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 5309052,
+      "sha256": "570650b9c9bc26b541cbd09754ab6a6b3d198bb44ae964e3877f262d3c96567d"
+    },
+    "sources/boulder_01/textures/boulder_01_arm_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 659386,
+      "sha256": "c57187c5746b6be913fa53846cb44ff78743e7ca5000f131c9627b99563c2b87"
+    },
+    "sources/boulder_01/textures/boulder_01_diff_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 987467,
+      "sha256": "c38f0e918f6dc16b8d386ba3cdd89805c78320c119a1ceec85856f82b09a65b8"
+    },
+    "sources/boulder_01/textures/boulder_01_nor_gl_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 1183552,
+      "sha256": "0810cf6e89d89bb6eb065b4d2e2855288f5dcbd2c15c6e40ab90d462021b50aa"
+    },
+    "sources/celandine_01/cutout.png": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "bytes": 296498,
+      "sha256": "60c2b1387a71376b118de49e6354fbb82762a6ada0c01e5a2205b1502a1bc76c"
+    },
+    "sources/celandine_01/textures/celandine_01_arm_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "bytes": 382047,
+      "sha256": "c04ac3ed56abfbb5193d59016c5b680ca3e53130518084e69c805f2edc1ad6e7"
+    },
+    "sources/celandine_01/textures/celandine_01_diff_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "bytes": 398468,
+      "sha256": "d21558d8d101fd6601d620018f9efd2878b559666099aac3ab05df17da833b5f"
+    },
+    "sources/celandine_01/textures/celandine_01_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "bytes": 410515,
+      "sha256": "060fc4533ce82b9f9c9e86362920ba1a1934ba5a670bdd77aa803622ceec34ff"
+    },
+    "sources/ceramic_vase_02/textures/ceramic_vase_02_diff_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 98894,
+      "sha256": "12320e404c744095945b164293e522baadb6a0b393648f5908bfea2903f7fcc0"
+    },
+    "sources/ceramic_vase_02/textures/ceramic_vase_02_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 164130,
+      "sha256": "29fc2dc6f236d29d403367517249a32c87eb7ce4b70d79ba9ee22d7571eb153f"
+    },
+    "sources/ceramic_vase_02/textures/ceramic_vase_02_rough_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 190645,
+      "sha256": "137ffbd61551654d94aebfd5f0b18fe9d85ed5c1515d32cca65c9db62fccd01b"
+    },
+    "sources/clay_roof_tiles_02/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 3459427,
+      "sha256": "570e1878985993bf81433d785b4fa2d4ab9f6d32447706193089b11ff0851731"
+    },
+    "sources/clay_roof_tiles_02/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 1011709,
+      "sha256": "9e289eef96763ea7f7034cb3d1997adf7f84c692dd76edbaf9512aaf35fce3b0"
+    },
+    "sources/clay_roof_tiles_02/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 1392056,
+      "sha256": "a70d571203b80f763a6bcd4463330d8e2a5480ee6e29b559d1a05f1a61d5a81e"
+    },
+    "sources/clay_roof_tiles_02/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 3526539,
+      "sha256": "762e2f18ba063fe3c587955be9f8a0a6e8e75cee4057e188970d1ec70a880194"
+    },
+    "sources/cobblestone_floor_08/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 2289909,
+      "sha256": "9aaf7db7f660f03d0c5c129c11e83caa828fb8bca63f8cd5154d450ffc4c340f"
+    },
+    "sources/cobblestone_floor_08/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 537774,
+      "sha256": "503cf1444d98526e4105b065112c36258c0063e0fa0a86c573c29f45eecebe88"
+    },
+    "sources/cobblestone_floor_08/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 1657928,
+      "sha256": "3bc645ec45543c704fe1042f7b81f9bad4f88a8567760c4898c82bc2a134e093"
+    },
+    "sources/cobblestone_floor_08/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 3948187,
+      "sha256": "42dd5fc2da4a858f9c076c9ac5002857a1c064f8f4c4ffb12fafecffb84e96cc"
+    },
+    "sources/dandelion_01/cutout.png": {
+      "shots": [
+        8,
+        9
+      ],
+      "bytes": 130962,
+      "sha256": "8fa462009b79d58741ba058418cd0ac7e9ec61b049b601f1351179204256c8eb"
+    },
+    "sources/dandelion_01/textures/dandelion_01_arm_1k.jpg": {
+      "shots": [
+        8,
+        9
+      ],
+      "bytes": 448489,
+      "sha256": "dad70c20756581fd795548f52a23580d94a2af538664dbbfe64e66a76e4eebb6"
+    },
+    "sources/dandelion_01/textures/dandelion_01_diff_1k.jpg": {
+      "shots": [
+        8,
+        9
+      ],
+      "bytes": 470035,
+      "sha256": "17e49d535dfce890e539038a80eaa77d90dab5f1781350266dd8f736ee7370d6"
+    },
+    "sources/dandelion_01/textures/dandelion_01_nor_gl_1k.jpg": {
+      "shots": [
+        8,
+        9
+      ],
+      "bytes": 495857,
+      "sha256": "fd69513a4803145f634b5ace49fed8709e454b3026d060687071757a72c33250"
+    },
+    "sources/dead_tree_trunk_02/textures/dead_tree_trunk_02_arm_1k.jpg": {
+      "shots": [
+        9,
+        10
+      ],
+      "bytes": 805609,
+      "sha256": "ea15561ce36572ebd0db3c997f70d68a76d4bcbfef7efb4f91c8fd3b5f766e62"
+    },
+    "sources/dead_tree_trunk_02/textures/dead_tree_trunk_02_diff_1k.jpg": {
+      "shots": [
+        9,
+        10
+      ],
+      "bytes": 932059,
+      "sha256": "fac23e81ab5639dcde93db605e5dd94c65e0aa2b1fb4a303f37de9afbb9af5b4"
+    },
+    "sources/dead_tree_trunk_02/textures/dead_tree_trunk_02_nor_gl_1k.jpg": {
+      "shots": [
+        9,
+        10
+      ],
+      "bytes": 1192056,
+      "sha256": "9b26c29b89afced0ddb91dbe6f917e59038bed5ba6076dfceb8d1b4b00ca04f7"
+    },
+    "sources/fern_02/cutout.png": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        9,
+        10
+      ],
+      "bytes": 114589,
+      "sha256": "ea3c64284c7ebdeedf484d2d816eae92825ec526140c3bb83859ddc7a64001f9"
+    },
+    "sources/fern_02/textures/fern_02_arm_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        9,
+        10
+      ],
+      "bytes": 280359,
+      "sha256": "ebfb5d76ce9cbdaec20bcd22dce9b755f0b1b8650ef29ca13555e3e6961025d7"
+    },
+    "sources/fern_02/textures/fern_02_diff_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        9,
+        10
+      ],
+      "bytes": 315705,
+      "sha256": "a828a6e7b4c01c826911e2eac4b3afc7457dab7b3b392a31c681ed88b7d50029"
+    },
+    "sources/fern_02/textures/fern_02_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        9,
+        10
+      ],
+      "bytes": 367222,
+      "sha256": "45bce132c6e96a0864bc89ab5da51361ab3f4afa83a6669ae499ab5ca811f621"
+    },
+    "sources/fir_sapling_medium/cutout.png": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 371026,
+      "sha256": "3f399629337e7ac3af27a01b08ffb9c0d60224a9dd374a1427761a5c2eea9d6e"
+    },
+    "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_arm_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 789264,
+      "sha256": "95d4e9e62cd309fbc38a175e2306379c76c062425b09c0fb72c5b7356a719123"
+    },
+    "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 776567,
+      "sha256": "a5d25150ba1bee10008c039f98aa3c73b4477a404d6715c511ca9b5b0f4a9077"
+    },
+    "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 1137533,
+      "sha256": "6a570ab53ab2249ecdfa93e7d3b9a8a2cb1a8ad391400e5a64c708914779b2c3"
+    },
+    "sources/fir_sapling_medium/textures/fir_sapling_medium_twigs_arm_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 407309,
+      "sha256": "d66c81fc073ee7ea97a76b6da2399769f16944e50ef0e007f09c95619f597c79"
+    },
+    "sources/fir_sapling_medium/textures/fir_sapling_medium_twigs_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 297200,
+      "sha256": "db1113d37d68d960b84eb14ce67a4022d02bf10d6f0c078d689063f6296eaa1d"
+    },
+    "sources/fir_sapling_medium/textures/fir_sapling_medium_twigs_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 472604,
+      "sha256": "d470dc39b1d02bbeba06feb0ad818680ef3c24623b4db597270301a5fb8c9369"
+    },
+    "sources/flower_gazania/textures/flower_gazania_arm_1k.jpg": {
+      "shots": [
+        8
+      ],
+      "bytes": 670914,
+      "sha256": "80800dca73ad66b8c51b089db771b7a15c9e57dfd959e0da5cde434b3d8151b4"
+    },
+    "sources/flower_gazania/textures/flower_gazania_diff_1k.jpg": {
+      "shots": [
+        8
+      ],
+      "bytes": 435784,
+      "sha256": "9d3022ebe7bfe0493a3e46aad87ea4746ea51df8c8b3e19294f1bb718a3147bb"
+    },
+    "sources/flower_gazania/textures/flower_gazania_nor_gl_1k.jpg": {
+      "shots": [
+        8
+      ],
+      "bytes": 874324,
+      "sha256": "802d0f9234ccd778c537b3b5ea3714f219d73a80ab794ea77271ab47dbbc9789"
+    },
+    "sources/food_apple_01/textures/food_apple_01_diff_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 183791,
+      "sha256": "b7fc17cfb5013958167bbc089ea4d1c193fb1c61ea4f3c974a9894ed9ba82e8a"
+    },
+    "sources/food_apple_01/textures/food_apple_01_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 63513,
+      "sha256": "c81b1e51ce7e789b65bfde2f046dcb5ba5773b5c6be3e572313be0600c51721b"
+    },
+    "sources/food_apple_01/textures/food_apple_01_rough_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 53123,
+      "sha256": "2e5a503af38df7b570b0e81cc9563125f0913b466e01140d4e24ea5ebdbec587"
+    },
+    "sources/food_pomegranate_01/textures/food_pomegranate_01_diff_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 164205,
+      "sha256": "b5223d9988b083d850404faf995a23c607ecbcc6ddefed341f67d20fc4a495aa"
+    },
+    "sources/food_pomegranate_01/textures/food_pomegranate_01_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 93096,
+      "sha256": "1e040ab1af8c27f390eaf70d0dbef973554df31ecac6395375f1aed9d2d64df9"
+    },
+    "sources/food_pomegranate_01/textures/food_pomegranate_01_rough_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 154956,
+      "sha256": "9d7de886f101623d0d5beec5067734eed455a760445d27fbc7cdf4c7a9704898"
+    },
+    "sources/forest_ground_04/Diffuse.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 4529321,
+      "sha256": "24b8aaf4c8547305d80b0e029ec365219ab1b90748d4ca5651bdc9e75bfde5e6"
+    },
+    "sources/forest_ground_04/Displacement.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 696276,
+      "sha256": "2ab943aedc87e4f258db43365c65d9cb834923c85817bc8fc8262397014a35a5"
+    },
+    "sources/forest_ground_04/Rough.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 2509805,
+      "sha256": "24194662948424c323c75e0918461ad9d38bc0a275022000144f248b3efb4119"
+    },
+    "sources/forest_ground_04/nor_gl.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 5288849,
+      "sha256": "b37ac799ed410976541e0011c246fca254e74eaa3f096ae7a7d74178db5a6d9b"
+    },
+    "sources/forest_leaves_02/Diffuse.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 1668009,
+      "sha256": "9c38b2b151a0415457a6914966422cfca5a546c94674442e5395e0b1e908a196"
+    },
+    "sources/forest_leaves_02/Displacement.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 332158,
+      "sha256": "0e3e244b3e3cfd4910762515e7d723b50abe1c7b72b456b3e39e9029eeb5defe"
+    },
+    "sources/forest_leaves_02/Rough.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 723748,
+      "sha256": "ed2dd60a10242640b1738760015cfae85c8526a79dbf5da563fdffdf30828eae"
+    },
+    "sources/forest_leaves_02/nor_gl.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 2323898,
+      "sha256": "af0346114834c347a8d6a138f6ea16a97b0bec8d6e4db32c24f1c7e482163235"
+    },
+    "sources/grass_ground/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 3787330,
+      "sha256": "4272bddc71a7fa659d1deeb13a9df8c42e68a5ac8cde7523187e4a081e028258"
+    },
+    "sources/grass_ground/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 2667246,
+      "sha256": "7871dd774df740647f16341196f60b6680c69f8073046ae9129f4a319685f2db"
+    },
+    "sources/grass_ground/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 1525000,
+      "sha256": "afaed95537e894b8054db38c81712a6d9504b05b560274526621d91d5a95fbe7"
+    },
+    "sources/grass_ground/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 5968024,
+      "sha256": "effa95c06af273c974476d9a74a234668a1c9292f60fffb4fa40348d638ee7f3"
+    },
+    "sources/grass_medium_01/cutout.png": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "bytes": 648718,
+      "sha256": "711a8e49af758d6a6ce1f610db858899a27be19da6d1866bd35c13bc7b8ffeff"
+    },
+    "sources/grass_medium_01/textures/grass_medium_01_arm_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "bytes": 679518,
+      "sha256": "9a3a30f72bc02f4398967c5b08f2d20cce30bd423a2613b42a727034296fa3ae"
+    },
+    "sources/grass_medium_01/textures/grass_medium_01_diff_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "bytes": 395673,
+      "sha256": "71495bd6a11fddcab0aaff38246fea1a7b802a705483f1c7cbca53955daa8050"
+    },
+    "sources/grass_medium_01/textures/grass_medium_01_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "bytes": 956166,
+      "sha256": "cae298d3d1d7ff7c7e210ad8ac772b96706e356f9315a6b04fde373ce01ccf1e"
+    },
+    "sources/island_tree_01/cutout.png": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 57438,
+      "sha256": "f4341f147988dbe6b58d9ca841a8f0e4bcff25bc40d05f9877da82006d489c39"
+    },
+    "sources/island_tree_01/textures/island_tree_01_arm_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 727403,
+      "sha256": "bf972dff0fbc71f146b4c02103fc3596477a49a9eff46b87b13c89b7b90d18ca"
+    },
+    "sources/island_tree_01/textures/island_tree_01_branches_arm_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 484806,
+      "sha256": "9e3f82263247ce4f619692cea4c4f6fe9936ff465a86623481849062642c7d05"
+    },
+    "sources/island_tree_01/textures/island_tree_01_branches_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 528304,
+      "sha256": "bee5ec22196e9e31ad0c95a5a9b4636571cc0124d5bb27a92f1e307d289cc60d"
+    },
+    "sources/island_tree_01/textures/island_tree_01_branches_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 819101,
+      "sha256": "2d67393ba76a0f49cf965fa0c99d8c16268e71e87b1203d35539bfdb971a514e"
+    },
+    "sources/island_tree_01/textures/island_tree_01_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 791327,
+      "sha256": "51bff9a3a6ed7d89ff4c73f01708b7267ed8d7a82b0cb12343741894f708218f"
+    },
+    "sources/island_tree_01/textures/island_tree_01_leaves_arm_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 489476,
+      "sha256": "90da3a072dbcb052715b1313b9dbc69a4aa8a09a31a4b3868411a2bb51d72037"
+    },
+    "sources/island_tree_01/textures/island_tree_01_leaves_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 191886,
+      "sha256": "f56d762a1507754752abf164cc12acbc1e87ce87fa609ac44b98a1b0037c89d8"
+    },
+    "sources/island_tree_01/textures/island_tree_01_leaves_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 379443,
+      "sha256": "07ba461c0c95da4e49a42981766bdb6191d4c3c4d815796c082266dcc3cecdb8"
+    },
+    "sources/island_tree_01/textures/island_tree_01_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 1207134,
+      "sha256": "ca22e428e1b1ebac47b2fc67ec355700c8779d6628d2fc6c3ebae9002988f63e"
+    },
+    "sources/island_tree_02/cutout.png": {
+      "shots": [
+        10
+      ],
+      "bytes": 57438,
+      "sha256": "f4341f147988dbe6b58d9ca841a8f0e4bcff25bc40d05f9877da82006d489c39"
+    },
+    "sources/island_tree_02/textures/island_tree_02_arm_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 688305,
+      "sha256": "ada61dd4fad023e699b6314b8b76590017b301719bf74ffc9e20b95893ed62b6"
+    },
+    "sources/island_tree_02/textures/island_tree_02_branches_arm_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 484806,
+      "sha256": "9e3f82263247ce4f619692cea4c4f6fe9936ff465a86623481849062642c7d05"
+    },
+    "sources/island_tree_02/textures/island_tree_02_branches_diff_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 528304,
+      "sha256": "bee5ec22196e9e31ad0c95a5a9b4636571cc0124d5bb27a92f1e307d289cc60d"
+    },
+    "sources/island_tree_02/textures/island_tree_02_branches_nor_gl_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 819101,
+      "sha256": "2d67393ba76a0f49cf965fa0c99d8c16268e71e87b1203d35539bfdb971a514e"
+    },
+    "sources/island_tree_02/textures/island_tree_02_diff_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 738738,
+      "sha256": "8fc20397ab5d514c119d7a025868414d78e436138d3867a4b7ba12334a72ec3a"
+    },
+    "sources/island_tree_02/textures/island_tree_02_leaves_arm_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 489476,
+      "sha256": "90da3a072dbcb052715b1313b9dbc69a4aa8a09a31a4b3868411a2bb51d72037"
+    },
+    "sources/island_tree_02/textures/island_tree_02_leaves_diff_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 191886,
+      "sha256": "f56d762a1507754752abf164cc12acbc1e87ce87fa609ac44b98a1b0037c89d8"
+    },
+    "sources/island_tree_02/textures/island_tree_02_leaves_nor_gl_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 379443,
+      "sha256": "07ba461c0c95da4e49a42981766bdb6191d4c3c4d815796c082266dcc3cecdb8"
+    },
+    "sources/island_tree_02/textures/island_tree_02_nor_gl_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 1157226,
+      "sha256": "1580d5a42d02f4ede51bfb03972ab0aef3d8acafbd3692276879171007bb70ec"
+    },
+    "sources/jolcham_oak_bark_01/Diffuse.jpg": {
+      "shots": [
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 7512396,
+      "sha256": "2eb8d1e79a64827ad70b20bc80bec2171494a442310099ac88d15970a46e6c5f"
+    },
+    "sources/jolcham_oak_bark_01/Displacement.jpg": {
+      "shots": [
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 2652494,
+      "sha256": "42ef3801d43309a15f69c3c6c515d8577eb14763e367c204e1663cd0894e809f"
+    },
+    "sources/jolcham_oak_bark_01/Rough.jpg": {
+      "shots": [
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 3347715,
+      "sha256": "831efb4bfef79ee43270f99e0c0428b2723c34725341ca4357b102102b1d0eec"
+    },
+    "sources/jolcham_oak_bark_01/nor_gl.jpg": {
+      "shots": [
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 10334471,
+      "sha256": "f0c17caeafb7aad681e7a376e754ed1593a6bf61acc0bc71a45d9850f29e2ae3"
+    },
+    "sources/jug_01/textures/jug_01_arm_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 578188,
+      "sha256": "ca3559de912341bf0661ea89d2b33c8b804344124e1f0ba65f1d34cd2859f947"
+    },
+    "sources/jug_01/textures/jug_01_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 423757,
+      "sha256": "c716b455f46c1fa06745383f4237bb587a196c919e0af8b19fe207db192b74e4"
+    },
+    "sources/jug_01/textures/jug_01_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 86094,
+      "sha256": "f06aef6c2cbb434beee5323ce28b30c9f03bbc72bc1bfe291f6a2db926e027d7"
+    },
+    "sources/kloofendal_38d_partly_cloudy_puresky/sky.hdr": {
+      "shots": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 20462635,
+      "sha256": "257fa01e23f33197156c4d69234a89111b143f747c8f1a356846256b747d150e"
+    },
+    "sources/leaf_scattered_gravel/Diffuse.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 3713229,
+      "sha256": "f81bd1e3b2395ea7c08c7afaf8646d98b6dd1eed588fe0569230f37da69fbd36"
+    },
+    "sources/leaf_scattered_gravel/Displacement.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 1583993,
+      "sha256": "9dd8e6187dcd9f2bd99115fa07900ce7372c9a3e5093ce1bb12b24591cd0419f"
+    },
+    "sources/leaf_scattered_gravel/Rough.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 2438034,
+      "sha256": "f2ef61e44cc32583d3e5d4b8e23a48c50caa851206d6f28a05201606027a0496"
+    },
+    "sources/leaf_scattered_gravel/nor_gl.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 5327258,
+      "sha256": "68e43b0a8a09aa9f55b0786255d5757e4a843d04955f4fe4b9fcedc5066392c8"
+    },
+    "sources/leafy_grass/Diffuse.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 4766204,
+      "sha256": "8e1c6d21365d4b89bc5a35ab664da98a78dbc3ab9ba6100474881c8619a5b113"
+    },
+    "sources/leafy_grass/Displacement.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 2545281,
+      "sha256": "de34be0f135a3c92fe6e55cca9501a4cc40e02e84de9cc4c7fefded1da5bd3f3"
+    },
+    "sources/leafy_grass/Rough.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 2274652,
+      "sha256": "34e1733bf4064b6950a575ff57e78c8b7ff71b63749eb48a49221bd65de6fb4f"
+    },
+    "sources/leafy_grass/nor_gl.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 6047262,
+      "sha256": "df0cf0ce96e653f033e5b934d5b12995464bda027aa53bd12e329be889aa9f45"
+    },
+    "sources/medieval_blocks_02/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 2668806,
+      "sha256": "71036b29cc236f06dcc89f246d8ef4218a553e78ae0dee125e655cd32190ff69"
+    },
+    "sources/medieval_blocks_02/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 480152,
+      "sha256": "703f490559ebfaaf4b118bc8468d7b69f201d22e96a1ca5f84e59cb5f7e1f6ba"
+    },
+    "sources/medieval_blocks_02/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 880494,
+      "sha256": "b4a0d32f88416ca91b7a3edb41b75982a58247a002480796ecfa34a2618ccedc"
+    },
+    "sources/medieval_blocks_02/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 4108235,
+      "sha256": "958b59a1cdb345fd816e54b17914267286e62ff2f03cfeea06d415a85b1ec6eb"
+    },
+    "sources/medieval_blocks_03/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 3839924,
+      "sha256": "63cc2220ed9e72c8dda620474c10fc26657552c5309c77c114b5ac725edfb902"
+    },
+    "sources/medieval_blocks_03/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 49508,
+      "sha256": "bd583b73aa9c496f0d8012c2d6acaa704d6acce912d7de1d5af723bbeffa9942"
+    },
+    "sources/medieval_blocks_03/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 1865375,
+      "sha256": "6d84d13c65a63e968aaa3f77f7e06d8866f1323698a56ef3ca6d88a7b99d5c08"
+    },
+    "sources/medieval_blocks_03/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 5073770,
+      "sha256": "16c8a4e4828752992725a57b2b69d32021f15dbc3548bced3f786a03e40cf5fe"
+    },
+    "sources/medieval_wall_02/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        12,
+        13,
+        14
+      ],
+      "bytes": 3089917,
+      "sha256": "0e8a24e36cd10da57b69f71874816ff77671c5909424e99ebda196515a23829d"
+    },
+    "sources/medieval_wall_02/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        12,
+        13,
+        14
+      ],
+      "bytes": 1167002,
+      "sha256": "c76f7dbd296f642ebb8050f8ebe43e734d4b36b97bd58c3e2e94530c19147518"
+    },
+    "sources/medieval_wall_02/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        12,
+        13,
+        14
+      ],
+      "bytes": 1956084,
+      "sha256": "649cdc5765f540e3b8b8dbdbd29831d9a3af709335423e0f117d5635febd525a"
+    },
+    "sources/medieval_wall_02/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        12,
+        13,
+        14
+      ],
+      "bytes": 4513527,
+      "sha256": "d0ba0bb6e41d6601d0e9d5eb04310fbcb2903e1e12b986e4514e7c89396e719c"
+    },
+    "sources/medieval_wood/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 3034644,
+      "sha256": "90f32ac00dcd02df8fcad16ea80801a1c0014842eb077b5fe1b9496a1ae55413"
+    },
+    "sources/medieval_wood/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 500173,
+      "sha256": "114c48bf434cbc9220af02cc79e9c4e4bdd82eabfad9c70960b0137329033493"
+    },
+    "sources/medieval_wood/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 1358722,
+      "sha256": "1354a7af595ce39464523fa3fe3d99222ebcbb29a9bcfd5e091d72190f2e3da0"
+    },
+    "sources/medieval_wood/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 2928634,
+      "sha256": "499b784619a59b140155120a51e3b9ac24a88d8cc15fa186706b521f39f61a56"
+    },
+    "sources/monastery_stone_floor/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 3021140,
+      "sha256": "aa12137fff1728bbbfe98b30480e33a34cba3b5c096575702c1d66939214e14a"
+    },
+    "sources/monastery_stone_floor/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 847251,
+      "sha256": "164d97eb875ba7500f3d03f571d0187619cdd8ddfa2abad6851b04be83ff337e"
+    },
+    "sources/monastery_stone_floor/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 1744682,
+      "sha256": "61f87f8049b21153b6db25fdcd184c4297642ada2e31c07db03f6810c9f952c3"
+    },
+    "sources/monastery_stone_floor/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 4248820,
+      "sha256": "8f3e131a9d6d9c3a95c872173393830f7c1de389cd60d4878b2211058d706d2c"
+    },
+    "sources/moss_01/cutout.png": {
+      "shots": [
+        9
+      ],
+      "bytes": 85174,
+      "sha256": "00da5c2d0164338c2330587737ff65cefb5575de0c7019ae20bd6f60976608c0"
+    },
+    "sources/moss_01/textures/moss_01_arm_1k.jpg": {
+      "shots": [
+        9
+      ],
+      "bytes": 336140,
+      "sha256": "0cf0aabfc370a51e7d330ae01e63ca380f88a9bb0fcfa94730374476183a12cf"
+    },
+    "sources/moss_01/textures/moss_01_diff_1k.jpg": {
+      "shots": [
+        9
+      ],
+      "bytes": 170297,
+      "sha256": "7c8d0794dd9db0a82f668a276896818d195c644cfed35f0fbf984a3260e70e50"
+    },
+    "sources/moss_01/textures/moss_01_nor_gl_1k.jpg": {
+      "shots": [
+        9
+      ],
+      "bytes": 388925,
+      "sha256": "531d6bea634ac956d87b176a89740f229ec7e8137a6413e290bab640c6a8b0ec"
+    },
+    "sources/mossy_rock/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 4535360,
+      "sha256": "98ecbd1d19953433f5909b79958992b1da2b45addbee772d1d4c27287f368499"
+    },
+    "sources/mossy_rock/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 644550,
+      "sha256": "cc9a0ef96a0912c93fc8447f9a702a00fe3c442c36ed5999dbac5f7013ac5dde"
+    },
+    "sources/mossy_rock/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 3205806,
+      "sha256": "341c4f85e9b350738d30e82e616177316cc5fcbc3e8b5ee9777db47dfc5e6b7a"
+    },
+    "sources/mossy_rock/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 4033031,
+      "sha256": "78c05b52eb78617fcce4fde7a9ac4872a9725fb2d13aff33248cbdb9c6330563"
+    },
+    "sources/mossy_stone_wall/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 3808852,
+      "sha256": "4c41e62e3c6b0af73b89bd3c9c46c55f3723a36789475d3ff76fe112d89d45e2"
+    },
+    "sources/mossy_stone_wall/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 1352880,
+      "sha256": "d2fbf7e2b3c19f046e9fa827596818ab1fd429f00b58d364205711d078b54022"
+    },
+    "sources/mossy_stone_wall/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 1901225,
+      "sha256": "ecb8c608fdcea5a21bfd9ad553dbb6b0a74c7d2cdd5f8a3a16e9e83b18126c42"
+    },
+    "sources/mossy_stone_wall/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 5143278,
+      "sha256": "5b0bc44304093ebb2307d91fe6f7f7b0c4af1ccbd84025a8c36c97da981be5cb"
+    },
+    "sources/namaqualand_cliff_01/textures/namaqualand_cliff_01_arm_1k.jpg": {
+      "shots": [
+        8,
+        10,
+        11
+      ],
+      "bytes": 683173,
+      "sha256": "42accffb1ad7d9a4faa8caada34427220ed3d90bf65eafcdd1bbed420d8dae2a"
+    },
+    "sources/namaqualand_cliff_01/textures/namaqualand_cliff_01_diff_1k.jpg": {
+      "shots": [
+        8,
+        10,
+        11
+      ],
+      "bytes": 702723,
+      "sha256": "188303dfc45530c2ed4d73be4b3c4fb3257c5fdbae9bc32a60af3688bf58162d"
+    },
+    "sources/namaqualand_cliff_01/textures/namaqualand_cliff_01_nor_gl_1k.jpg": {
+      "shots": [
+        8,
+        10,
+        11
+      ],
+      "bytes": 975864,
+      "sha256": "0a7f41c277c963a4300a83fe63adf2f7b74642e6285ea7c7db159b8e9a184a4d"
+    },
+    "sources/namaqualand_stones_01/textures/namaqualand_stones_01_arm_1k.jpg": {
+      "shots": [
+        9
+      ],
+      "bytes": 694449,
+      "sha256": "03fe5cc74dd04f81ba52dc0b0be236bd825d9f811b20c0622ec71296e33ffca7"
+    },
+    "sources/namaqualand_stones_01/textures/namaqualand_stones_01_diff_1k.jpg": {
+      "shots": [
+        9
+      ],
+      "bytes": 761118,
+      "sha256": "d7e5de69810c991fd71df0edd0d2c40408b906ab72a7263ca02ea8118d75ce74"
+    },
+    "sources/namaqualand_stones_01/textures/namaqualand_stones_01_nor_gl_1k.jpg": {
+      "shots": [
+        9
+      ],
+      "bytes": 1091306,
+      "sha256": "94dd39818d510b6db680866eec82ffb1afafb4058c521b2722e906042576f842"
+    },
+    "sources/old_stone_wall_02/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 3485051,
+      "sha256": "e0f2d3a63ab21a33a88dbc58cf53a165d5c908ab8c18caf3aef709f25a925c07"
+    },
+    "sources/old_stone_wall_02/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 761729,
+      "sha256": "4f2aa6d35d82fadece6e32ed25be867a0d13831cfd57058d0b6c34bd08562cc3"
+    },
+    "sources/old_stone_wall_02/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 859183,
+      "sha256": "59cc58af7591ec1f9aa598277b6a7a9d23ef48d92be7c4260a90acbc5d86e871"
+    },
+    "sources/old_stone_wall_02/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 4419099,
+      "sha256": "1d48b89ad413e1f3b1fb3a5941d0b8fcbd896930aa289a6373013305d2814d66"
+    },
+    "sources/pine_roots/textures/pine_roots_a_arm_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 883065,
+      "sha256": "68b28af436b6fd20a77a13b5b04de8ade25133b2ae2709c7a96dad38553ff20a"
+    },
+    "sources/pine_roots/textures/pine_roots_a_diff_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 770614,
+      "sha256": "0643bbc16321929246a6bdc40000795a54c2b40c2327afe4915fe602b49f15c7"
+    },
+    "sources/pine_roots/textures/pine_roots_a_nor_gl_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 1345180,
+      "sha256": "c42d77a9eafd6492cdeb4ea1ce8847f03ffaef0e1d65a6b2f362717c90c5d429"
+    },
+    "sources/pine_roots/textures/pine_roots_b_arm_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 869488,
+      "sha256": "9a3b614f71cebb75306e8a5c2bff1e3852e882c272e7067caf244985c8c7d8bd"
+    },
+    "sources/pine_roots/textures/pine_roots_b_diff_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 751988,
+      "sha256": "86e369ce696deed54e6d1638d7fbab7558dc78e27e6c97102c10a32a48bed569"
+    },
+    "sources/pine_roots/textures/pine_roots_b_nor_gl_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 1324029,
+      "sha256": "c948c41b50837a5a9030d4a3238b2db08b6fe740bc3f9df6164006a36d9a9bb6"
+    },
+    "sources/pine_sapling_small/cutout.png": {
+      "shots": [
+        10
+      ],
+      "bytes": 159896,
+      "sha256": "b875969b9df9f9cbf56dca4e2809d8ed1916f5172f173b0389f050c834c5cbed"
+    },
+    "sources/pine_sapling_small/textures/pine_sapling_small_bark_arm_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 801278,
+      "sha256": "336a4680cd571b6076b67afee2310b290b8900d9d126eb39ec1ae92e95be2ea9"
+    },
+    "sources/pine_sapling_small/textures/pine_sapling_small_bark_diff_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 725265,
+      "sha256": "5c76836b01c3536fa0e24207b67bf4f3315b53ebe2b4ecc6f08dfcf3f8d74929"
+    },
+    "sources/pine_sapling_small/textures/pine_sapling_small_bark_nor_gl_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 1016849,
+      "sha256": "05c46455531781b6cf18cae0648cf627f60ee942adaa8bcbfd1592fc2506a9e0"
+    },
+    "sources/pine_sapling_small/textures/pine_sapling_small_twig_arm_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 394056,
+      "sha256": "2eb0aa44124b5a4ae9401e00b23b3c916f4c3f421616ce1bb932f248fc061288"
+    },
+    "sources/pine_sapling_small/textures/pine_sapling_small_twig_diff_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 477942,
+      "sha256": "54af7d6fb664b5a38bcb118b557bc50e01e86ec54d6f1a573c3e32c649a53362"
+    },
+    "sources/pine_sapling_small/textures/pine_sapling_small_twig_nor_gl_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 692711,
+      "sha256": "76af87821d7ff00e25768d5d97a449394fe64a21ae55d099da7f5ed46d9098c8"
+    },
+    "sources/poly_wool_herringbone/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 3650614,
+      "sha256": "ca21de8e2e7f43178f8290361bfb2271eb264af0d2887c7c93e76a113ff3cc64"
+    },
+    "sources/poly_wool_herringbone/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 2870580,
+      "sha256": "2d4eab1072b770717e78ce01906f9f6d547df0543f9996aa4da7139cc5cca095"
+    },
+    "sources/poly_wool_herringbone/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 3674893,
+      "sha256": "8678dfb7f474440c12a5f317fe01802dd1aabbb205a6c947bb044ade72294fa7"
+    },
+    "sources/poly_wool_herringbone/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 4048573,
+      "sha256": "bd68cd14cafdb033dccb80ff8aff2600317e66ef11eb37ef7f224e420075f1fd"
+    },
+    "sources/qwantani_late_afternoon_puresky/sky.hdr": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        12,
+        13,
+        14
+      ],
+      "bytes": 17745266,
+      "sha256": "d820fa7a84732f69641655dcbea33b01ff78e6a4833ee3ca6f3bc938a0c09bb7"
+    },
+    "sources/rock_face_02/textures/rock_face_02_arm_1k.jpg": {
+      "shots": [
+        9
+      ],
+      "bytes": 820389,
+      "sha256": "0f3f64b9f56e3c5cecbb99e45d8fa0d4cbf025d4455439d1c5f6672a408365ee"
+    },
+    "sources/rock_face_02/textures/rock_face_02_diff_1k.jpg": {
+      "shots": [
+        9
+      ],
+      "bytes": 920193,
+      "sha256": "d777f2c9b598773c2143751c34913cf5eef0ae392af31fb73c28b98afab6fb7b"
+    },
+    "sources/rock_face_02/textures/rock_face_02_nor_gl_1k.jpg": {
+      "shots": [
+        9
+      ],
+      "bytes": 1082942,
+      "sha256": "a9dc200810f5488395fdc928b5a9441c007c33047d0375d946f33dcd2ff1c853"
+    },
+    "sources/rock_moss_set_01/textures/rock_moss_set_01_diff_1k.jpg": {
+      "shots": [
+        8,
+        9,
+        10
+      ],
+      "bytes": 168099,
+      "sha256": "40cea65d8aa4ee73a93b04af19963834d061eee9779c3fc2c1cba76eef812ccc"
+    },
+    "sources/rock_moss_set_01/textures/rock_moss_set_01_nor_gl_1k.jpg": {
+      "shots": [
+        8,
+        9,
+        10
+      ],
+      "bytes": 209975,
+      "sha256": "eb4aad3f207f1dc5b624d74ae240372171626a66912bd71adf7bd3e518181d6e"
+    },
+    "sources/rock_moss_set_01/textures/rock_moss_set_01_rough_1k.jpg": {
+      "shots": [
+        8,
+        9,
+        10
+      ],
+      "bytes": 82624,
+      "sha256": "4d6ec46623abd8e2cdb855f59c7ce31873ad61b36b60e4de579e9e776a497c6b"
+    },
+    "sources/rock_moss_set_02/textures/rock_moss_set_02_diff_1k.jpg": {
+      "shots": [
+        9,
+        10
+      ],
+      "bytes": 194307,
+      "sha256": "91dd2cc77d5198b067d77e5bdb3fa8ee7b8950aeff5aec2c1ccaddb76dcca481"
+    },
+    "sources/rock_moss_set_02/textures/rock_moss_set_02_nor_gl_1k.jpg": {
+      "shots": [
+        9,
+        10
+      ],
+      "bytes": 273527,
+      "sha256": "dd2503789089fb72ef469efd14364d393e769c0de8781a251475cac7e0b6f51d"
+    },
+    "sources/rock_moss_set_02/textures/rock_moss_set_02_rough_1k.jpg": {
+      "shots": [
+        9,
+        10
+      ],
+      "bytes": 146226,
+      "sha256": "12252219a98a560940359973e83af831abdcfab0ead3f0a2a7b135a0143105f1"
+    },
+    "sources/rock_pitted_mossy/Diffuse.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        12,
+        13,
+        14
+      ],
+      "bytes": 4272323,
+      "sha256": "938e557db1ff4d67569e4bfef0c1afbd8539beb44fa281b14294faf12cead5f9"
+    },
+    "sources/rock_pitted_mossy/Displacement.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        12,
+        13,
+        14
+      ],
+      "bytes": 725941,
+      "sha256": "3f4a24db51bc87f3c03ccef2c341314b94a8d2f08cb03378e50c54ab6b30b22e"
+    },
+    "sources/rock_pitted_mossy/Rough.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        12,
+        13,
+        14
+      ],
+      "bytes": 2542167,
+      "sha256": "2127d7db21d0456f24f49824d1e8f611b2e45e0ef784e579c443e52892fb5ebe"
+    },
+    "sources/rock_pitted_mossy/nor_gl.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7,
+        12,
+        13,
+        14
+      ],
+      "bytes": 4510263,
+      "sha256": "bab1d93c70140f8ef54766a2da15e58fe9cd62b91b4427aee4e8b3142923aee3"
+    },
+    "sources/roof_slates_02/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 1838933,
+      "sha256": "5be7e739997e9f5560b07ee42f335d7ad70213359d48cbffc9c04ad129e9a2c4"
+    },
+    "sources/roof_slates_02/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 510235,
+      "sha256": "d52ed3632a3336fe18c6b55807bc7fbecb4472ff9afeff98f9f1a4a37eb5fe17"
+    },
+    "sources/roof_slates_02/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 1126001,
+      "sha256": "641b51370745e7e990c93542716bf46219e7415808a4cea999bb3f0683ec01bf"
+    },
+    "sources/roof_slates_02/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 2919261,
+      "sha256": "4ff2618aa5f2eac52f728b8b4f7e715d87c410719effc66eb6f528378ef9f49e"
+    },
+    "sources/rough_linen/Diffuse.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 3607181,
+      "sha256": "e71016e08dfebea1dd4e8a2a675e3b617a889a782af782f1abb795906f4db1b4"
+    },
+    "sources/rough_linen/Displacement.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 2906011,
+      "sha256": "7d3764a5d574432b701b12bb047826de768a47200f7e70bf9430a6404a5f3688"
+    },
+    "sources/rough_linen/Rough.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 4655974,
+      "sha256": "48400d48fa203882bf5d984d5beb2f95edb1550309924601c018f2c4f3f80731"
+    },
+    "sources/rough_linen/nor_gl.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 3849356,
+      "sha256": "c5733ad50cfe0f90c546f3d4076590c1c78a4fd1a83c967cc9c92dc8175b99e6"
+    },
+    "sources/rough_plaster_brick_04/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 2816186,
+      "sha256": "ac66672681bc5db8ae8c41da79145d2458c84a21eeea11814efa9a29ae55eee7"
+    },
+    "sources/rough_plaster_brick_04/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 471017,
+      "sha256": "ce6b73f4acf9e8e9e6099559a464bd2136959cbe159369f9c7d75a4381f3dd91"
+    },
+    "sources/rough_plaster_brick_04/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 1540648,
+      "sha256": "41caf8f1443704e3010f6e13b83ada06656f24ad9817b9ba74eaa8e662bac90c"
+    },
+    "sources/rough_plaster_brick_04/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 3916821,
+      "sha256": "fb064ea2970d4f9186064958f409c6cc26cc82078bcaf1c3ac3bb3a7e7aa9598"
+    },
+    "sources/rusty_metal_02/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 1952454,
+      "sha256": "4c887dd400ed8a5964377c65e20654262307d6888443eae85feb80cc6e72287a"
+    },
+    "sources/rusty_metal_02/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 704302,
+      "sha256": "55bc2a20c5d0c49e203613faac765b3b6a2ec4e3f7864b367031647f6ae58f88"
+    },
+    "sources/rusty_metal_02/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 411581,
+      "sha256": "1d0748dfe7754d8b18c1dea5a2dff2da30848787d35abeb916c34b804decca3a"
+    },
+    "sources/rusty_metal_02/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 1307478,
+      "sha256": "a7aa9c3e4b6859c723c8e9dc5b96d7ed6eed863271358a91641c727555da75ce"
+    },
+    "sources/sandstone_blocks_05/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 2302231,
+      "sha256": "46c0be03ddf94e2eee4cc4ce3aa5526dedfcb85f41e78ea95017640164596602"
+    },
+    "sources/sandstone_blocks_05/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 475957,
+      "sha256": "c4e60d253d9a9c6a0b164636728cabb4b53baabde5ea3de850c4d9a8eb70ec14"
+    },
+    "sources/sandstone_blocks_05/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 803972,
+      "sha256": "b610b74693219169f970fba609376ab8a449c2e3b515d5ec3d2269fe080bcf33"
+    },
+    "sources/sandstone_blocks_05/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14
+      ],
+      "bytes": 4187323,
+      "sha256": "df63ca75c87476f8ba0c6a3fab3fb841d590da2e5877a753815f20e1f091da1e"
+    },
+    "sources/shrub_02/cutout.png": {
+      "shots": [
+        3,
+        4,
+        7,
+        8,
+        9,
+        10
+      ],
+      "bytes": 91741,
+      "sha256": "5c2c31bac311051db77443e1780078403c2df0a832c40fe6ed7bcd982695cdf0"
+    },
+    "sources/shrub_02/textures/shrub_02_arm_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        7,
+        8,
+        9,
+        10
+      ],
+      "bytes": 313715,
+      "sha256": "7186bf604d5c02f873aef6de2346cc06b6fa48f47d054edbef36d2c3772c0890"
+    },
+    "sources/shrub_02/textures/shrub_02_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        7,
+        8,
+        9,
+        10
+      ],
+      "bytes": 395120,
+      "sha256": "9956eff294034d70516d867e9668428a23d782feb3d4c34061dce5e44bacd5a8"
+    },
+    "sources/shrub_02/textures/shrub_02_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        7,
+        8,
+        9,
+        10
+      ],
+      "bytes": 490815,
+      "sha256": "54c24e433365d5410223b7ebd2b33042b80831f80976e10768114db5ef6911d7"
+    },
+    "sources/stony_dirt_path/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 4722246,
+      "sha256": "9c35b98628c17382b3a494ae15f17f95410edcaaac2e5922e50e5878f98d4a20"
+    },
+    "sources/stony_dirt_path/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 2109557,
+      "sha256": "27cc3a009eeead0489283589fa92744f3153440a10ec1caa69135d252dc395c3"
+    },
+    "sources/stony_dirt_path/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 1876917,
+      "sha256": "2b9507b060ef9031bd94e97efc6bf876d88583d31bc0a25cb3d16aa8c4bd31c9"
+    },
+    "sources/stony_dirt_path/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 5855159,
+      "sha256": "6e0ee32808d6ae091cbfb23f6024ab4c7148495d23ae0baf39d0e7ee1f3269d9"
+    },
+    "sources/tree_small_02/cutout.png": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 264711,
+      "sha256": "4f143e2dda8a6a572f427ac378b92255d21761e4611de0d26e21816c01aa533b"
+    },
+    "sources/tree_small_02/textures/tree_small_02_arm_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 708242,
+      "sha256": "891c5a1bb124292984b01558e9f2b0302d27d2fa3ccf9dfc6c34f9ea4ca24e6c"
+    },
+    "sources/tree_small_02/textures/tree_small_02_branch_arm_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 375732,
+      "sha256": "8968b46d76c67da09ebbf4eed04b8123c9e0ddf5b55d123968b35b32aa76d27a"
+    },
+    "sources/tree_small_02/textures/tree_small_02_branch_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 449977,
+      "sha256": "a71b768e330c0c6cca097e30314f6b4e842ef724a1370f6aab14b4434eec64cb"
+    },
+    "sources/tree_small_02/textures/tree_small_02_branch_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 581596,
+      "sha256": "a2efae9e7fede259601188cd5cb7e561fc502bd87e04d862a9532b2d8e647a62"
+    },
+    "sources/tree_small_02/textures/tree_small_02_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 863246,
+      "sha256": "4e0093f407b3a1120a36de49a48ebe5a465a9a9b77e361c7a3e66866e115e404"
+    },
+    "sources/tree_small_02/textures/tree_small_02_leaves_arm_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 633698,
+      "sha256": "71f81374daf5a8f3e6eb2c694264a1769fdb0bea508178e4105618eecea83c3e"
+    },
+    "sources/tree_small_02/textures/tree_small_02_leaves_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 340003,
+      "sha256": "261e7d7a5ac7d2e16ea8823ff8510be8f3f615999724232994039ad2885e5c36"
+    },
+    "sources/tree_small_02/textures/tree_small_02_leaves_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 681604,
+      "sha256": "8c72e04fb23e16ae1df79c01385a638473d1dd4dede3d51e83d70153c129f09b"
+    },
+    "sources/tree_small_02/textures/tree_small_02_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bytes": 1228646,
+      "sha256": "9c83be074c950ea1b94c732c0c0291b53b9ba357f932d378bafe3ca3b4418871"
+    },
+    "sources/tree_stump_01/textures/tree_stump_01_arm_1k.jpg": {
+      "shots": [
+        9
+      ],
+      "bytes": 825646,
+      "sha256": "d845cd6ab45288c546267d059ebe1f8a737e174330fe9375e5f99e753f2f95d8"
+    },
+    "sources/tree_stump_01/textures/tree_stump_01_diff_1k.jpg": {
+      "shots": [
+        9
+      ],
+      "bytes": 907451,
+      "sha256": "781ebe420ac4d84f2e44b9e9937a596e3d5d90711d978a1392f8bf3771b5bf31"
+    },
+    "sources/tree_stump_01/textures/tree_stump_01_nor_gl_1k.jpg": {
+      "shots": [
+        9
+      ],
+      "bytes": 1238404,
+      "sha256": "425117514b0386bb6df41cb64a61a624d2596472e05777483d4021b3285e3ceb"
+    },
+    "sources/tree_stump_02/textures/tree_stump_02_arm_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 796214,
+      "sha256": "d009168a1e043b9b980dd23a1699805d8888b8fe9cc79455f809a4e58d18b96b"
+    },
+    "sources/tree_stump_02/textures/tree_stump_02_diff_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 901605,
+      "sha256": "318dbe92494887d137607144ef20bc170cbda1796dad15364ecf40683a79b8a2"
+    },
+    "sources/tree_stump_02/textures/tree_stump_02_nor_gl_1k.jpg": {
+      "shots": [
+        10
+      ],
+      "bytes": 1334839,
+      "sha256": "24c07761bbdfd43b5342690b4f8dd7fc0773f9e4b966dd310bb77fa5c5ede77a"
+    },
+    "sources/weathered_brown_planks/Diffuse.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 911358,
+      "sha256": "070ebc4c56a6729ca73a791f7cd3bab7670eb03bfa9ac0218864a554228bcc30"
+    },
+    "sources/weathered_brown_planks/Displacement.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 374197,
+      "sha256": "4c6777538f4c84a60ad5f6ff80c32f50844d214820fffbeedf5931ba0ce739b4"
+    },
+    "sources/weathered_brown_planks/Rough.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 944154,
+      "sha256": "6897855d0e2758b612fd8cf478aed01b4992d856987a8b4951e5758a48003df2"
+    },
+    "sources/weathered_brown_planks/nor_gl.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11
+      ],
+      "bytes": 1029733,
+      "sha256": "1c4882afd62de8da66b6e0730894e1a08db1e0cdd2370bd8bce77a6935d8812b"
+    },
+    "sources/wicker_basket_01/textures/wicker_basket_01_arm_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 874111,
+      "sha256": "5150638cbcd8f1bc07b76af3b60b31a4c5e7d38ce66ac8906b9c3192f3283b9a"
+    },
+    "sources/wicker_basket_01/textures/wicker_basket_01_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 679110,
+      "sha256": "15156c7855d5642f6bb594edfad5bcdcfe11f87f3e109956cb9e8fdb15fef921"
+    },
+    "sources/wicker_basket_01/textures/wicker_basket_01_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 549218,
+      "sha256": "d06024a37ef330d05bf128b8488f72769af05e72d266ffbc810d7f09ea2b32f9"
+    },
+    "sources/wine_barrel_01/textures/wine_barrel_01_arm_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 172531,
+      "sha256": "be658e1389dbe8669e847b8fc7df8affdce46d6582f01ac701555b6446a40b9d"
+    },
+    "sources/wine_barrel_01/textures/wine_barrel_01_diff_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 195980,
+      "sha256": "6bea25b4fadda0636b6b7e46e0cc15153eda21ef62c823d5ee2e06a5a7589214"
+    },
+    "sources/wine_barrel_01/textures/wine_barrel_01_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 163587,
+      "sha256": "86cdb0729b44d1687c75d895e6d0ef650f7580d70f3bcb52bce6fedc5fd79b6f"
+    },
+    "sources/wooden_barrels_01/textures/wooden_barrels_01_barrel01_arm_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 852652,
+      "sha256": "35e34115f7657cadce27422730e936418a30e23397fb5c126591dff711acbf4b"
+    },
+    "sources/wooden_barrels_01/textures/wooden_barrels_01_barrel01_diff_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 605063,
+      "sha256": "639e616e8d69acaadbf69725bb3d13f07a28fdff6c6b15e1d7f0574336564c72"
+    },
+    "sources/wooden_barrels_01/textures/wooden_barrels_01_barrel01_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 538634,
+      "sha256": "3dfa658b4a38a711887c9e4a492a319b20e2a821e4e08435368f98fe0c78a1b8"
+    },
+    "sources/wooden_bowl_01/textures/wooden_bowl_01_arm_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 451613,
+      "sha256": "206e84e320ebc4eb538a1509d3a59cfce5feb96596f7cae3700382d1a0790c81"
+    },
+    "sources/wooden_bowl_01/textures/wooden_bowl_01_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 450565,
+      "sha256": "7c33269d85411cf905d5bb53d95bd148c174b26a3cfb86ee58a26735123098b1"
+    },
+    "sources/wooden_bowl_01/textures/wooden_bowl_01_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 597196,
+      "sha256": "f25955450f21c80e8db34b4621ceec3778199f73c8d5c3350367640cac8cc214"
+    },
+    "sources/wooden_bucket_02/textures/wooden_bucket_02_arm_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 875674,
+      "sha256": "4873fc1f3cda8a0e49f254861b1a6761bc9d8f192509e7f9b2163fdc84d7e86d"
+    },
+    "sources/wooden_bucket_02/textures/wooden_bucket_02_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 648386,
+      "sha256": "473693e53010cf87e0800037c39d8a5843351888b907c213e775bf1c10aac559"
+    },
+    "sources/wooden_bucket_02/textures/wooden_bucket_02_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 756137,
+      "sha256": "206d606d5ce5d27fcc13e5a0c34e338d7841f6f26a3dd3f3a4f9d45644da45be"
+    },
+    "sources/wooden_crate_01/textures/wooden_crate_01_arm_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 776699,
+      "sha256": "cd0b031c3924905e16ffd78ead062c2cc274148c4104d09635310097738b4679"
+    },
+    "sources/wooden_crate_01/textures/wooden_crate_01_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 711292,
+      "sha256": "16653f4abaf4c1d9bca94bde3bd8c54d0ea9a5298d1648abcf57de1f7ecc34cc"
+    },
+    "sources/wooden_crate_01/textures/wooden_crate_01_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 594076,
+      "sha256": "f4ea44c7dc1686123d337039cb713d74e8a2dbc6d1bd2beeac276d06f5df3fab"
+    },
+    "sources/wooden_crate_02/textures/wooden_crate_02_arm_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 819577,
+      "sha256": "a76af97005a66fe8c7cdcabf20174f06813e6a6d5cd9502157c93a57f3c89d5a"
+    },
+    "sources/wooden_crate_02/textures/wooden_crate_02_diff_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 716110,
+      "sha256": "a6e57123110d2899af9493c22b1918174f1c96c707e7126ac67738d98ee10c07"
+    },
+    "sources/wooden_crate_02/textures/wooden_crate_02_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 546319,
+      "sha256": "59342f730c9f336950f796ef5e4c3b8c794ce5adbd54d98a2ecb679a7e4ae5e8"
+    },
+    "sources/wooden_lantern_01/textures/wooden_lantern_01_arm_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 842111,
+      "sha256": "6bbe63887f60d20445df75dcaef75653b86cb47fe9e139baab717de542cab429"
+    },
+    "sources/wooden_lantern_01/textures/wooden_lantern_01_diff_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 712250,
+      "sha256": "5a346e7e3335e9502eb4e25178d16ba29ae49786b75853d7bd36b386edf7a30d"
+    },
+    "sources/wooden_lantern_01/textures/wooden_lantern_01_glass_arm_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 561615,
+      "sha256": "2d549dde55d65c690872f148581d81b3468100e8a0eb22847f31273e47d8f1fb"
+    },
+    "sources/wooden_lantern_01/textures/wooden_lantern_01_glass_diff_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 410747,
+      "sha256": "1bfced8c9470ea01e73085439e8cee0c44c8ee8199b806a22cc4f2434ae2f151"
+    },
+    "sources/wooden_lantern_01/textures/wooden_lantern_01_glass_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 216436,
+      "sha256": "0aaab86f76172aeb7ccfa5f5c7f047f616726e6b3ce6636e162caf633f173c0a"
+    },
+    "sources/wooden_lantern_01/textures/wooden_lantern_01_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "bytes": 747945,
+      "sha256": "06a7d3bb7342b5aa96d8c22d46883153df8948b59cab26e19f0e91ba82dba9ef"
+    },
+    "sources/wooden_stool_01/textures/wooden_stool_01_diff_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 233863,
+      "sha256": "cb5c7ec2e27f5ad2ced7791da5e2cc9f1d03ab2c6ffbb63df8256dc271869206"
+    },
+    "sources/wooden_stool_01/textures/wooden_stool_01_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 230812,
+      "sha256": "10b587d76b74e752f15d03d2c4725cddb439b174dcddae2444e1534de61d77dc"
+    },
+    "sources/wooden_stool_01/textures/wooden_stool_01_rough_1k.jpg": {
+      "shots": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bytes": 203406,
+      "sha256": "23b43e05961731de864e4902a14c614b33d804fd91821c284fa90a8d2ca23fe1"
+    },
+    "sources/yellow_onion/textures/yellow_onion_arm_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        7
+      ],
+      "bytes": 492495,
+      "sha256": "77398ea7072602555a86510bfe37a7427a22932efc13de799c6fe2bbe62d2b8d"
+    },
+    "sources/yellow_onion/textures/yellow_onion_diff_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        7
+      ],
+      "bytes": 455175,
+      "sha256": "ad28b9926c9190398f1006fcf0b89c44255eb41aee5d52391a41ad5fc0f13e80"
+    },
+    "sources/yellow_onion/textures/yellow_onion_nor_gl_1k.jpg": {
+      "shots": [
+        3,
+        5,
+        7
+      ],
+      "bytes": 715114,
+      "sha256": "f471dbeb82baaf3d743f28a254ed94587f83bd6131f03e656655c6d48717f137"
+    }
+  }
+}

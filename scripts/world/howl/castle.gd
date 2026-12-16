@@ -31,6 +31,7 @@ var cruise:=1.
 var pilot:=false
 var observing:=false
 var keys:Dictionary={}
+var field_take:=preload("res://scripts/world/howl/field_take.gd").new()
 var orbit:=0.
 var tilt:=.06
 var distance:=36.5
@@ -51,6 +52,7 @@ var stage:int:
 	get:return flight.stage
 
 func _exit_tree():
+	field_take.stop(self)
 	cabin.space.finish_loading()
 	hull.finish_loading()
 
@@ -80,6 +82,8 @@ func setup(game):
 		var size:Vector3=game.ruins.dimensions[i]
 		var r:=Rect2(p.x-size.x*.5,p.z-size.z*.5,size.x,size.z)
 		buildings[group]=r if not buildings.has(group) else buildings[group].merge(r)
+	add_child(field_take)
+	field_take.plant(game,self)
 	grasp.setup(self)
 	cabin.seam.mount(game)
 	for mat in game.land.animated:
@@ -131,6 +135,7 @@ func engage(game,drive:bool):
 	game.status_time=0.
 
 func release(game):
+	field_take.stop(self)
 	if spell.cast>=0. and spell.cast<.4:spell.cancel()
 	if not engaged():return
 	if grasp.state in [Grasp.Step.WAIT,Grasp.Step.APPROACH]:grasp.abort()
@@ -208,11 +213,14 @@ func input(game,event:InputEvent) -> bool:
 			return true
 		return false
 	if event is InputEventMouseMotion:
-		if event.relative.length()>1.:see_claw=false
+		if event.relative.length()>1.:
+			field_take.stop(self)
+			see_claw=false
 		follow=false
 		orbit-=event.relative.x*.004
 		tilt=clampf(tilt+event.relative.y*.003,-.5,1.36)
 	elif event is InputEventMouseButton and event.pressed:
+		field_take.stop(self)
 		if event.button_index==MOUSE_BUTTON_LEFT and pilot:spell.request(game)
 		elif event.button_index==MOUSE_BUTTON_RIGHT:spell.salute(game)
 		elif event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
@@ -224,7 +232,12 @@ func input(game,event:InputEvent) -> bool:
 			keys.erase(key)
 			return true
 		keys[key]=true
+		if key!=KEY_I and key not in [KEY_W,KEY_A,KEY_S,KEY_D,KEY_Q,KEY_Z,KEY_B,KEY_SHIFT,KEY_SPACE]:field_take.stop(self)
 		match key:
+			KEY_I:
+				if not game.xr_active():
+					if field_take.active:field_take.stop(self)
+					else:field_take.begin(self)
 			KEY_ESCAPE,KEY_C:release(game)
 			KEY_P:game.menu()
 			KEY_M:game.sound.muted=not game.sound.muted
@@ -415,6 +428,7 @@ func pose(game,dt:float):
 			orbit=lerp_angle(orbit,yaw-PI*.5,1.-exp(-dt*3.))
 			tilt=lerpf(tilt,.24,1.-exp(-dt*3.))
 		camera_pose(dt)
+	field_take.update_field(game,self,dt)
 	hull.detail(dt,get_viewport().get_camera_3d(),not game.xr_active() and not OS.has_feature("mobile"),game.flight.evening,game.rite.rain)
 	effects.update(self,dt,game.flight.evening)
 
@@ -427,6 +441,7 @@ func capture() -> Dictionary:
 	return frame
 
 func restore(game,frame:Dictionary):
+	field_take.stop(self)
 	if frame.is_empty():return
 	if cabin.active():cabin.before_transfer(game)
 	for key in STATE:set(key,frame[key])

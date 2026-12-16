@@ -1,0 +1,841 @@
+{
+  "1": {
+    "name": "01 · 接入 / Glass",
+    "shot": 1,
+    "from": 1,
+    "to": 108,
+    "range_s": [
+      0,
+      4.5
+    ],
+    "stage": "entry",
+    "renderer": "Blender EEVEE",
+    "frame_rate": 24,
+    "width": 3840,
+    "height": 2160,
+    "color": "AgX · Medium High Contrast / sRGB",
+    "settings": {
+      "shutter_source": "逐帧机位.csv",
+      "saved_scene_eevee_samples": 32
+    },
+    "focal_mm": [
+      5.2791996,
+      52.4877853
+    ],
+    "effective_fstop": [
+      4.5999999,
+      10.0229092
+    ],
+    "scene_ev": [
+      -0.28,
+      -0.06
+    ],
+    "print_ev": [
+      -0.28,
+      -0.06
+    ],
+    "shutter_s": [
+      0.0156427,
+      0.0187917
+    ]
+  },
+  "2": {
+    "name": "02 · 穿越 / Phase",
+    "shot": 2,
+    "from": 109,
+    "to": 180,
+    "range_s": [
+      4.5,
+      7.5
+    ],
+    "stage": "entry",
+    "renderer": "Blender EEVEE",
+    "frame_rate": 24,
+    "width": 3840,
+    "height": 2160,
+    "color": "AgX · Medium High Contrast / sRGB",
+    "settings": {
+      "shutter_source": "逐帧机位.csv",
+      "saved_scene_eevee_samples": 32
+    },
+    "focal_mm": [
+      3.8977365,
+      4.9926357
+    ],
+    "effective_fstop": [
+      4.0999999,
+      14.2128
+    ],
+    "scene_ev": [
+      -0.58,
+      -0.0740651
+    ],
+    "print_ev": [
+      -0.58,
+      -0.0740651
+    ],
+    "shutter_s": [
+      0.0067917,
+      0.0201667
+    ]
+  },
+  "3": {
+    "name": "03 · 转移门广场 / Threshold",
+    "shot": 3,
+    "from": 181,
+    "to": 396,
+    "range_s": [
+      7.5,
+      16.5
+    ],
+    "stage": "forum",
+    "renderer": "Metal · floor",
+    "frame_rate": 24,
+    "width": 3840,
+    "height": 2160,
+    "color": "AgX · Medium High Contrast / sRGB",
+    "settings": {
+      "density": 0.000984,
+      "sky": 1.067,
+      "bounce": 1.234,
+      "fill": 0.134,
+      "clean": 0.937,
+      "exposure": 0.26,
+      "shutter": 0.416,
+      "width": 3840,
+      "samples": 3,
+      "steps": 1,
+      "maps": 1024,
+      "band": 216,
+      "glare": 0.106,
+      "fstop": 1.37
+    },
+    "key_to_sun": [
+      0.9332836270332336,
+      -0.14621305465698242,
+      0.3280295133590698
+    ],
+    "sky_gain": 0.816255,
+    "density": 0.000984,
+    "shutter_fraction": 0.416,
+    "focal_mm": [
+      24.999999,
+      33.5445699
+    ],
+    "effective_fstop": [
+      1.0356105,
+      2.9951741
+    ],
+    "scene_ev": [
+      0.06,
+      7.11
+    ],
+    "print_ev": [
+      0.32,
+      7.37
+    ],
+    "shutter_s": [
+      0.0173333,
+      0.0173333
+    ]
+  },
+  "4": {
+    "name": "04 · 黑铁宫 / North Walk",
+    "shot": 4,
+    "from": 397,
+    "to": 540,
+    "range_s": [
+      16.5,
+      22.5
+    ],
+    "stage": "forum",
+    "renderer": "Metal · floor",
+    "frame_rate": 24,
+    "width": 3840,
+    "height": 2160,
+    "color": "AgX · Medium High Contrast / sRGB",
+    "settings": {
+      "density": 0.000847,
+      "sky": 1.19,
+      "bounce": 1.249,
+      "fill": 0.168,
+      "clean": 0.938,
+      "exposure": 0.484,
+      "shutter": 0.437,
+      "width": 3840,
+      "samples": 3,
+      "steps": 1,
+      "maps": 1024,
+      "band": 216,
+      "glare": 0.122,
+      "fstop": 1.23
+    },
+    "key_to_sun": [
+      0.9332836270332336,
+      -0.14621305465698242,
+      0.3280295133590698
+    ],
+    "sky_gain": 0.91035,
+    "density": 0.000847,
+    "shutter_fraction": 0.437,
+    "focal_mm": [
+      22.397816,
+      23.3999996
+    ],
+    "effective_fstop": [
+      2.764228,
+      4.5528453
+    ],
+    "scene_ev": [
+      0.06,
+      0.06
+    ],
+    "print_ev": [
+      0.544,
+      0.544
+    ],
+    "shutter_s": [
+      0.0182083,
+      0.0182083
+    ]
+  },
+  "5": {
+    "name": "05 · 拂晓市集 / Pears",
+    "shot": 5,
+    "from": 541,
+    "to": 684,
+    "range_s": [
+      22.5,
+      28.5
+    ],
+    "stage": "forum",
+    "renderer": "Metal · floor",
+    "frame_rate": 24,
+    "width": 3840,
+    "height": 2160,
+    "color": "AgX · Medium High Contrast / sRGB",
+    "settings": {
+      "sky": 1.066,
+      "fill": 0.201,
+      "bounce": 1.304,
+      "practicals": 0.751,
+      "exposure": 0.918,
+      "clean": 0.857,
+      "glare": 0.103,
+      "shutter": 0.331,
+      "fstop": 0.929,
+      "width": 3840,
+      "samples": 5,
+      "steps": 1,
+      "maps": 1024,
+      "band": 216
+    },
+    "high_sample_range": {
+      "first_frame": 541,
+      "last_frame": 544,
+      "samples": 44,
+      "pose_steps": 2,
+      "clean": 0.593
+    },
+    "key_to_sun": [
+      0.9332836270332336,
+      -0.14621305465698242,
+      0.3280295133590698
+    ],
+    "sky_gain": 0.81549,
+    "density": 0.00119,
+    "shutter_fraction": 0.331,
+    "focal_mm": [
+      51.9117062,
+      53.9999983
+    ],
+    "effective_fstop": [
+      5.2529599,
+      6.2753169
+    ],
+    "scene_ev": [
+      0.06,
+      0.06
+    ],
+    "print_ev": [
+      0.978,
+      0.978
+    ],
+    "shutter_s": [
+      0.0137917,
+      0.0137917
+    ]
+  },
+  "6": {
+    "name": "06 · 东街 / Under the eaves",
+    "shot": 6,
+    "from": 685,
+    "to": 840,
+    "range_s": [
+      28.5,
+      35
+    ],
+    "stage": "forum",
+    "renderer": "Metal · floor",
+    "frame_rate": 24,
+    "width": 3840,
+    "height": 2160,
+    "color": "AgX · Medium High Contrast / sRGB",
+    "settings": {
+      "density": 0.00131,
+      "sky": 1.24,
+      "bounce": 1.37,
+      "fill": 0.227,
+      "clean": 0.922,
+      "exposure": 0.615,
+      "shutter": 0.409,
+      "width": 3840,
+      "samples": 4,
+      "steps": 1,
+      "maps": 1024,
+      "band": 216,
+      "glare": 0.111,
+      "fstop": 1.42
+    },
+    "key_to_sun": [
+      0.9332836270332336,
+      -0.14621305465698242,
+      0.3280295133590698
+    ],
+    "sky_gain": 0.9486,
+    "density": 0.00131,
+    "shutter_fraction": 0.409,
+    "focal_mm": [
+      28.0607538,
+      31.0000009
+    ],
+    "effective_fstop": [
+      2.2806522,
+      2.7538827
+    ],
+    "scene_ev": [
+      0.06,
+      0.06
+    ],
+    "print_ev": [
+      0.675,
+      0.675
+    ],
+    "shutter_s": [
+      0.0170417,
+      0.0170417
+    ]
+  },
+  "7": {
+    "name": "07 · 南缘 / City of Beginnings",
+    "shot": 7,
+    "from": 841,
+    "to": 996,
+    "range_s": [
+      35,
+      41.5
+    ],
+    "stage": "forum",
+    "renderer": "Metal · floor",
+    "frame_rate": 24,
+    "width": 3840,
+    "height": 2160,
+    "color": "AgX · Medium High Contrast / sRGB",
+    "settings": {
+      "density": 0.000893,
+      "sky": 0.938,
+      "bounce": 1.113,
+      "fill": 0.162,
+      "clean": 0.928,
+      "exposure": 0.192,
+      "shutter": 0.379,
+      "width": 3840,
+      "samples": 3,
+      "steps": 1,
+      "maps": 1024,
+      "band": 216,
+      "glare": 0.106,
+      "fstop": 1.24
+    },
+    "key_to_sun": [
+      0.9332836270332336,
+      -0.14621305465698242,
+      0.3280295133590698
+    ],
+    "sky_gain": 0.7175699999999999,
+    "density": 0.000893,
+    "shutter_fraction": 0.379,
+    "focal_mm": [
+      32.0,
+      37.9999991
+    ],
+    "effective_fstop": [
+      4.1129033,
+      6.4516129
+    ],
+    "scene_ev": [
+      0.06,
+      0.06
+    ],
+    "print_ev": [
+      0.252,
+      0.252
+    ],
+    "shutter_s": [
+      0.0157917,
+      0.0157917
+    ]
+  },
+  "8": {
+    "name": "08 · 浅草 / Dew",
+    "shot": 8,
+    "from": 997,
+    "to": 1152,
+    "range_s": [
+      41.5,
+      48
+    ],
+    "stage": "prairie",
+    "renderer": "Metal · floor",
+    "frame_rate": 24,
+    "width": 3840,
+    "height": 2160,
+    "color": "AgX · Medium High Contrast / sRGB",
+    "settings": {
+      "clean": 0.911,
+      "fill": 0.186,
+      "bounce": 1.14,
+      "exposure": 0.34,
+      "density": 0.00089,
+      "shutter": 0.393,
+      "width": 3840,
+      "samples": 3,
+      "steps": 1,
+      "maps": 1024,
+      "band": 216,
+      "glare": 0.107,
+      "fstop": 1.05,
+      "shelter": true
+    },
+    "high_sample_range": {
+      "first_frame": 997,
+      "last_frame": 1046,
+      "samples": 36,
+      "pose_steps": 3,
+      "clean": 0.661
+    },
+    "key_to_sun": [
+      0.9218739867210388,
+      -0.2088777720928192,
+      0.32637155055999756
+    ],
+    "sky_gain": 0.78476,
+    "density": 0.00089,
+    "shutter_fraction": 0.393,
+    "focal_mm": [
+      30.773446,
+      50.9999988
+    ],
+    "effective_fstop": [
+      3.9047619,
+      6.4401683
+    ],
+    "scene_ev": [
+      0.15,
+      0.15
+    ],
+    "print_ev": [
+      0.49,
+      0.49
+    ],
+    "shutter_s": [
+      0.016375,
+      0.016375
+    ]
+  },
+  "9": {
+    "name": "09 · 遗迹 / On the road",
+    "shot": 9,
+    "from": 1153,
+    "to": 1320,
+    "range_s": [
+      48,
+      55
+    ],
+    "stage": "prairie",
+    "renderer": "Metal · floor",
+    "frame_rate": 24,
+    "width": 3840,
+    "height": 2160,
+    "color": "AgX · Medium High Contrast / sRGB",
+    "settings": {
+      "clean": 0.951,
+      "fill": 0.172,
+      "sky": 1.203,
+      "bounce": 1.187,
+      "exposure": 0.62,
+      "density": 0.000871,
+      "shutter": 0.422,
+      "width": 3840,
+      "samples": 3,
+      "steps": 1,
+      "maps": 1024,
+      "band": 216,
+      "glare": 0.115,
+      "fstop": 1.26
+    },
+    "key_to_sun": [
+      0.9218739867210388,
+      -0.2088777720928192,
+      0.32637155055999756
+    ],
+    "sky_gain": 1.026159,
+    "density": 0.000871,
+    "shutter_fraction": 0.422,
+    "focal_mm": [
+      26.8616109,
+      29.0200131
+    ],
+    "effective_fstop": [
+      3.1746031,
+      4.2063499
+    ],
+    "scene_ev": [
+      0.15,
+      0.15
+    ],
+    "print_ev": [
+      0.77,
+      0.77
+    ],
+    "shutter_s": [
+      0.0175833,
+      0.0175833
+    ]
+  },
+  "10": {
+    "name": "10 · 湖区 / Silver water",
+    "shot": 10,
+    "from": 1321,
+    "to": 1476,
+    "range_s": [
+      55,
+      61.5
+    ],
+    "stage": "prairie",
+    "renderer": "Metal · floor",
+    "frame_rate": 24,
+    "width": 3840,
+    "height": 2160,
+    "color": "AgX · Medium High Contrast / sRGB",
+    "settings": {
+      "clean": 0.931,
+      "fill": 0.163,
+      "sky": 1.094,
+      "bounce": 1.156,
+      "exposure": 0.344,
+      "density": 0.000597,
+      "shutter": 0.322,
+      "glare": 0.106,
+      "fstop": 1.064,
+      "width": 3840,
+      "samples": 4,
+      "steps": 1,
+      "maps": 1024,
+      "band": 216
+    },
+    "key_to_sun": [
+      0.9218739867210388,
+      -0.2088777720928192,
+      0.32637155055999756
+    ],
+    "sky_gain": 0.9331820000000001,
+    "density": 0.000597,
+    "shutter_fraction": 0.322,
+    "focal_mm": [
+      31.9832004,
+      34.9999981
+    ],
+    "effective_fstop": [
+      5.2631576,
+      6.6729312
+    ],
+    "scene_ev": [
+      0.15,
+      0.15
+    ],
+    "print_ev": [
+      0.494,
+      0.494
+    ],
+    "shutter_s": [
+      0.0134167,
+      0.0134167
+    ]
+  },
+  "11": {
+    "name": "11 · 迷宫区 / The ascent",
+    "shot": 11,
+    "from": 1477,
+    "to": 1620,
+    "range_s": [
+      61.5,
+      67.5
+    ],
+    "stage": "prairie",
+    "renderer": "Metal · floor",
+    "frame_rate": 24,
+    "width": 3840,
+    "height": 2160,
+    "color": "AgX · Medium High Contrast / sRGB",
+    "settings": {
+      "clean": 0.923,
+      "fill": 0.174,
+      "sky": 1.13,
+      "bounce": 1.149,
+      "exposure": 0.57,
+      "density": 0.00048,
+      "shutter": 0.414,
+      "width": 3840,
+      "samples": 4,
+      "steps": 1,
+      "maps": 1024,
+      "band": 216,
+      "glare": 0.098,
+      "fstop": 1.07,
+      "shelter": true
+    },
+    "key_to_sun": [
+      0.9218739867210388,
+      -0.2088777720928192,
+      0.32637155055999756
+    ],
+    "sky_gain": 0.9638899999999999,
+    "density": 0.00048,
+    "shutter_fraction": 0.414,
+    "focal_mm": [
+      25.9999993,
+      33.9999982
+    ],
+    "effective_fstop": [
+      5.8878505,
+      6.2862131
+    ],
+    "scene_ev": [
+      0.15,
+      0.15
+    ],
+    "print_ev": [
+      0.72,
+      0.72
+    ],
+    "shutter_s": [
+      0.01725,
+      0.01725
+    ]
+  },
+  "12": {
+    "name": "12 · 仰视 / The lip",
+    "shot": 12,
+    "from": 1621,
+    "to": 1764,
+    "range_s": [
+      67.5,
+      73.5
+    ],
+    "stage": "tower",
+    "renderer": "Metal · exterior",
+    "frame_rate": 24,
+    "width": 3840,
+    "height": 2160,
+    "color": "AgX · Medium High Contrast / sRGB",
+    "settings": {
+      "width": 3840,
+      "samples": 42,
+      "bounces": 61,
+      "maps": 1024,
+      "sky": 0.798,
+      "fill": 0.105,
+      "control": [
+        0.447,
+        0.000818,
+        0.672,
+        0.863
+      ],
+      "grade": [
+        3.17,
+        0.957,
+        0.831,
+        0.161
+      ],
+      "exposure": -0.219,
+      "glare": 0.131,
+      "psf": 0.987,
+      "resume": true
+    },
+    "key_to_sun": [
+      0.7412122488021851,
+      0.5855026245117188,
+      0.32831552624702454
+    ],
+    "sky_gain": 0.798,
+    "density": 0.000818,
+    "shutter_fraction": 0.479999989,
+    "focal_mm": [
+      23.5,
+      25.3999996
+    ],
+    "effective_fstop": [
+      7.0999979,
+      7.100002
+    ],
+    "scene_ev": [
+      0.0,
+      0.0
+    ],
+    "print_ev": [
+      -0.219,
+      -0.219
+    ],
+    "shutter_s": [
+      0.02,
+      0.02
+    ]
+  },
+  "13": {
+    "name": "13 · 百层 / Aincrad",
+    "shot": 13,
+    "from": 1765,
+    "to": 1968,
+    "range_s": [
+      73.5,
+      82
+    ],
+    "stage": "tower",
+    "renderer": "Metal · exterior",
+    "frame_rate": 24,
+    "width": 3840,
+    "height": 2160,
+    "color": "AgX · Medium High Contrast / sRGB",
+    "settings": {
+      "width": 3840,
+      "samples": 42,
+      "bounces": 61,
+      "maps": 1024,
+      "sky": 0.798,
+      "fill": 0.105,
+      "control": [
+        0.447,
+        0.000818,
+        0.672,
+        0.863
+      ],
+      "grade": [
+        3.17,
+        0.957,
+        0.831,
+        0.161
+      ],
+      "exposure": -0.219,
+      "glare": 0.131,
+      "psf": 0.987,
+      "resume": true
+    },
+    "key_to_sun": [
+      0.7412122488021851,
+      0.5855026245117188,
+      0.32831552624702454
+    ],
+    "sky_gain": 0.798,
+    "density": 0.000818,
+    "shutter_fraction": 0.479999989,
+    "focal_mm": [
+      25.1000004,
+      29.6000004
+    ],
+    "effective_fstop": [
+      7.099998,
+      7.1000018
+    ],
+    "scene_ev": [
+      0.0,
+      0.0
+    ],
+    "print_ev": [
+      -0.219,
+      -0.219
+    ],
+    "shutter_s": [
+      0.02,
+      0.02
+    ]
+  },
+  "14": {
+    "name": "14 · 俯瞰 / Above the crown",
+    "shot": 14,
+    "from": 1969,
+    "to": 2160,
+    "range_s": [
+      82,
+      90
+    ],
+    "stage": "tower",
+    "renderer": "Metal · exterior",
+    "frame_rate": 24,
+    "width": 3840,
+    "height": 2160,
+    "color": "AgX · Medium High Contrast / sRGB",
+    "settings": {
+      "width": 3840,
+      "samples": 42,
+      "bounces": 61,
+      "maps": 1024,
+      "sky": 0.798,
+      "fill": 0.105,
+      "control": [
+        0.447,
+        0.000818,
+        0.672,
+        0.863
+      ],
+      "grade": [
+        3.17,
+        0.957,
+        0.831,
+        0.161
+      ],
+      "exposure": -0.219,
+      "glare": 0.131,
+      "psf": 0.987,
+      "resume": true
+    },
+    "key_to_sun": [
+      0.7412122488021851,
+      0.5855026245117188,
+      0.32831552624702454
+    ],
+    "sky_gain": 0.798,
+    "density": 0.000818,
+    "shutter_fraction": 0.479999989,
+    "focal_mm": [
+      22.2999992,
+      24.0
+    ],
+    "effective_fstop": [
+      6.7000002,
+      7.1349494
+    ],
+    "scene_ev": [
+      0.0,
+      0.0
+    ],
+    "print_ev": [
+      -0.219,
+      -0.219
+    ],
+    "shutter_s": [
+      0.02,
+      0.02
+    ]
+  }
+}

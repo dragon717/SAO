@@ -1,0 +1,344 @@
+{
+  "streams": [
+    {
+      "index": 0,
+      "codec_name": "hevc",
+      "codec_long_name": "H.265 / HEVC (High Efficiency Video Coding)",
+      "profile": "Main 10",
+      "codec_type": "video",
+      "codec_tag_string": "hvc1",
+      "codec_tag": "0x31637668",
+      "width": 3840,
+      "height": 2160,
+      "coded_width": 3840,
+      "coded_height": 2160,
+      "has_b_frames": 0,
+      "sample_aspect_ratio": "1:1",
+      "display_aspect_ratio": "16:9",
+      "pix_fmt": "yuv420p10le",
+      "level": 183,
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709",
+      "chroma_location": "left",
+      "field_order": "progressive",
+      "refs": 1,
+      "view_ids_available": "",
+      "view_pos_available": "",
+      "id": "0x1",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "time_base": "1/24000",
+      "start_pts": 0,
+      "start_time": "0.000000",
+      "duration_ts": 2160000,
+      "duration": "90.000000",
+      "bit_rate": "53893437",
+      "nb_frames": "2160",
+      "extradata_size": 111,
+      "extradata_hash": "SHA256:edc6f4a0863669eee7109bc90f7adcf34c0940bbd77f32cc4b42a4364f8131ea",
+      "disposition": {
+        "default": 1,
+        "dub": 0,
+        "original": 0,
+        "comment": 0,
+        "lyrics": 0,
+        "karaoke": 0,
+        "forced": 0,
+        "hearing_impaired": 0,
+        "visual_impaired": 0,
+        "clean_effects": 0,
+        "attached_pic": 0,
+        "timed_thumbnails": 0,
+        "non_diegetic": 0,
+        "captions": 0,
+        "descriptions": 0,
+        "metadata": 0,
+        "dependent": 0,
+        "still_image": 0,
+        "multilayer": 0
+      },
+      "tags": {
+        "language": "und",
+        "handler_name": "VideoHandler",
+        "vendor_id": "[0][0][0][0]",
+        "encoder": "Lavc62.11.100 hevc_videotoolbox"
+      }
+    },
+    {
+      "index": 1,
+      "codec_name": "aac",
+      "codec_long_name": "AAC (Advanced Audio Coding)",
+      "profile": "LC",
+      "codec_type": "audio",
+      "codec_tag_string": "mp4a",
+      "codec_tag": "0x6134706d",
+      "sample_fmt": "fltp",
+      "sample_rate": "48000",
+      "channels": 2,
+      "channel_layout": "stereo",
+      "bits_per_sample": 0,
+      "initial_padding": 0,
+      "id": "0x2",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "time_base": "1/48000",
+      "start_pts": 0,
+      "start_time": "0.000000",
+      "duration_ts": 4320000,
+      "duration": "90.000000",
+      "bit_rate": "315597",
+      "nb_frames": "4220",
+      "extradata_size": 5,
+      "extradata_hash": "SHA256:b3108813350006ef07740046fab14af9c374938867d16db02fe1a8baa5e72f10",
+      "disposition": {
+        "default": 1,
+        "dub": 0,
+        "original": 0,
+        "comment": 0,
+        "lyrics": 0,
+        "karaoke": 0,
+        "forced": 0,
+        "hearing_impaired": 0,
+        "visual_impaired": 0,
+        "clean_effects": 0,
+        "attached_pic": 0,
+        "timed_thumbnails": 0,
+        "non_diegetic": 0,
+        "captions": 0,
+        "descriptions": 0,
+        "metadata": 0,
+        "dependent": 0,
+        "still_image": 0,
+        "multilayer": 0
+      },
+      "tags": {
+        "language": "und",
+        "handler_name": "SoundHandler",
+        "vendor_id": "[0][0][0][0]"
+      }
+    },
+    {
+      "index": 2,
+      "codec_name": "bin_data",
+      "codec_long_name": "binary data",
+      "codec_type": "data",
+      "codec_tag_string": "text",
+      "codec_tag": "0x74786574",
+      "id": "0x3",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "time_base": "1/1000",
+      "start_pts": 0,
+      "start_time": "0.000000",
+      "duration_ts": 90000,
+      "duration": "90.000000",
+      "bit_rate": "34",
+      "nb_frames": "14",
+      "extradata_size": 63,
+      "extradata_hash": "SHA256:016bbab8fd6c80627bf9a04ab2864f7dd3c030e04477bf82b265acd6c7f7a7a0",
+      "disposition": {
+        "default": 0,
+        "dub": 0,
+        "original": 0,
+        "comment": 0,
+        "lyrics": 0,
+        "karaoke": 0,
+        "forced": 0,
+        "hearing_impaired": 0,
+        "visual_impaired": 0,
+        "clean_effects": 0,
+        "attached_pic": 0,
+        "timed_thumbnails": 0,
+        "non_diegetic": 0,
+        "captions": 0,
+        "descriptions": 0,
+        "metadata": 0,
+        "dependent": 0,
+        "still_image": 0,
+        "multilayer": 0
+      },
+      "tags": {
+        "language": "eng",
+        "handler_name": "SubtitleHandler"
+      }
+    }
+  ],
+  "chapters": [
+    {
+      "id": 0,
+      "time_base": "1/1000",
+      "start": 0,
+      "start_time": "0.000000",
+      "end": 4500,
+      "end_time": "4.500000",
+      "tags": {
+        "title": "01 · 接入"
+      }
+    },
+    {
+      "id": 1,
+      "time_base": "1/1000",
+      "start": 4500,
+      "start_time": "4.500000",
+      "end": 7500,
+      "end_time": "7.500000",
+      "tags": {
+        "title": "02 · 穿越"
+      }
+    },
+    {
+      "id": 2,
+      "time_base": "1/1000",
+      "start": 7500,
+      "start_time": "7.500000",
+      "end": 16500,
+      "end_time": "16.500000",
+      "tags": {
+        "title": "03 · 转移门广场"
+      }
+    },
+    {
+      "id": 3,
+      "time_base": "1/1000",
+      "start": 16500,
+      "start_time": "16.500000",
+      "end": 22500,
+      "end_time": "22.500000",
+      "tags": {
+        "title": "04 · 黑铁宫"
+      }
+    },
+    {
+      "id": 4,
+      "time_base": "1/1000",
+      "start": 22500,
+      "start_time": "22.500000",
+      "end": 28500,
+      "end_time": "28.500000",
+      "tags": {
+        "title": "05 · 拂晓市集"
+      }
+    },
+    {
+      "id": 5,
+      "time_base": "1/1000",
+      "start": 28500,
+      "start_time": "28.500000",
+      "end": 35000,
+      "end_time": "35.000000",
+      "tags": {
+        "title": "06 · 东街"
+      }
+    },
+    {
+      "id": 6,
+      "time_base": "1/1000",
+      "start": 35000,
+      "start_time": "35.000000",
+      "end": 41500,
+      "end_time": "41.500000",
+      "tags": {
+        "title": "07 · 南缘"
+      }
+    },
+    {
+      "id": 7,
+      "time_base": "1/1000",
+      "start": 41500,
+      "start_time": "41.500000",
+      "end": 48000,
+      "end_time": "48.000000",
+      "tags": {
+        "title": "08 · 浅草"
+      }
+    },
+    {
+      "id": 8,
+      "time_base": "1/1000",
+      "start": 48000,
+      "start_time": "48.000000",
+      "end": 55000,
+      "end_time": "55.000000",
+      "tags": {
+        "title": "09 · 遗迹"
+      }
+    },
+    {
+      "id": 9,
+      "time_base": "1/1000",
+      "start": 55000,
+      "start_time": "55.000000",
+      "end": 61500,
+      "end_time": "61.500000",
+      "tags": {
+        "title": "10 · 湖区"
+      }
+    },
+    {
+      "id": 10,
+      "time_base": "1/1000",
+      "start": 61500,
+      "start_time": "61.500000",
+      "end": 67500,
+      "end_time": "67.500000",
+      "tags": {
+        "title": "11 · 迷宫区"
+      }
+    },
+    {
+      "id": 11,
+      "time_base": "1/1000",
+      "start": 67500,
+      "start_time": "67.500000",
+      "end": 73500,
+      "end_time": "73.500000",
+      "tags": {
+        "title": "12 · 仰视"
+      }
+    },
+    {
+      "id": 12,
+      "time_base": "1/1000",
+      "start": 73500,
+      "start_time": "73.500000",
+      "end": 82000,
+      "end_time": "82.000000",
+      "tags": {
+        "title": "13 · 百层"
+      }
+    },
+    {
+      "id": 13,
+      "time_base": "1/1000",
+      "start": 82000,
+      "start_time": "82.000000",
+      "end": 90000,
+      "end_time": "90.000000",
+      "tags": {
+        "title": "14 · 俯瞰"
+      }
+    }
+  ],
+  "format": {
+    "filename": "艾恩葛朗特·潜行.mp4",
+    "nb_streams": 3,
+    "nb_programs": 0,
+    "nb_stream_groups": 0,
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "format_long_name": "QuickTime / MOV",
+    "start_time": "0.000000",
+    "duration": "90.000000",
+    "size": "609900907",
+    "bit_rate": "54213413",
+    "probe_score": 100,
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2mp41",
+      "title": "艾恩葛朗特 · 潜行",
+      "encoder": "Lavf62.3.100"
+    }
+  }
+}

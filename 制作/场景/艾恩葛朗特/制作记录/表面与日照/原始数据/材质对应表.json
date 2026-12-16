@@ -1,0 +1,6143 @@
+[
+  {
+    "stage": "entry",
+    "name": "Anodised",
+    "slots": 5,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.052860647,
+      0.063010018,
+      0.072271851
+    ],
+    "roughness": 0.5,
+    "metallic": 0.82,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Arc gold",
+    "slots": 5,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      1.0,
+      0.417885071,
+      0.122138772
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 3.0,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Black anodise",
+    "slots": 19,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.02518686,
+      0.033104767,
+      0.042311411
+    ],
+    "roughness": 0.5,
+    "metallic": 0.762,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Brushed",
+    "slots": 12,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.230740049,
+      0.2195262,
+      0.20863687
+    ],
+    "roughness": 0.5,
+    "metallic": 0.91,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Burnished",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.37123768,
+      0.212230757,
+      0.088655586
+    ],
+    "roughness": 0.5,
+    "metallic": 0.84,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Carbon",
+    "slots": 27,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.009134059,
+      0.015996293,
+      0.024157632
+    ],
+    "roughness": 0.5,
+    "metallic": 0.53,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Cathode",
+    "slots": 3,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.030713444,
+      0.2158605,
+      0.520995573
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 1.0,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Cerakote",
+    "slots": 4,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.022173885,
+      0.027320892,
+      0.031896033
+    ],
+    "roughness": 0.5,
+    "metallic": 0.73,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Ceramic · ferrules",
+    "slots": 13,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.462077,
+      0.514917665,
+      0.462077
+    ],
+    "roughness": 0.5,
+    "metallic": 0.06,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Desk",
+    "slots": 1,
+    "source": "weathered_brown_planks",
+    "layer": 12,
+    "albedo": [
+      0.34,
+      0.24,
+      0.205
+    ],
+    "roughness": 0.73,
+    "metallic": 0.0,
+    "normal": 0.72,
+    "size": [
+      1.52,
+      1.52
+    ],
+    "glow": null,
+    "types": [],
+    "maps": [
+      "sources/weathered_brown_planks/Diffuse.jpg",
+      "sources/weathered_brown_planks/Rough.jpg",
+      "sources/weathered_brown_planks/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "entry",
+    "name": "Die",
+    "slots": 2,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.318546778,
+      0.822785754,
+      1.0
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 1.0,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Ebonite",
+    "slots": 4,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.020288563,
+      0.020288563,
+      0.02121901
+    ],
+    "roughness": 0.5,
+    "metallic": 0.08,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Enamel · burnt sienna",
+    "slots": 16,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.201556254,
+      0.030713444,
+      0.012286488
+    ],
+    "roughness": 0.5,
+    "metallic": 0.109,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Gas",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.262250658,
+      0.737910409,
+      0.955973353
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 11.0,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Gilt",
+    "slots": 11,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.539479489,
+      0.309468923,
+      0.088655586
+    ],
+    "roughness": 0.5,
+    "metallic": 0.79,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Inside the instrument",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Iris matte",
+    "slots": 13,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.034339807,
+      0.052860647,
+      0.070360096
+    ],
+    "roughness": 0.5,
+    "metallic": 0.166,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Japan black",
+    "slots": 4,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.005181517,
+      0.006048833,
+      0.007499032
+    ],
+    "roughness": 0.5,
+    "metallic": 0.47,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Lettering",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.73046074,
+      0.651405637,
+      0.48514994
+    ],
+    "roughness": 0.5,
+    "metallic": 0.32,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Magnesium fluoride",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Numeral",
+    "slots": 10,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.665387298,
+      0.571124829,
+      0.37123768
+    ],
+    "roughness": 0.5,
+    "metallic": 0.21,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Opal diffuser",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Optical brass",
+    "slots": 19,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.55834039,
+      0.262250658,
+      0.082282707
+    ],
+    "roughness": 0.5,
+    "metallic": 0.79,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Pilot",
+    "slots": 14,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.262250658,
+      0.799102738,
+      1.0
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 6.0,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Pitch",
+    "slots": 16,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.010960094,
+      0.010960094,
+      0.009134059
+    ],
+    "roughness": 0.790000021,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Rubber",
+    "slots": 28,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.029556834,
+      0.02842604,
+      0.027320892
+    ],
+    "roughness": 0.5,
+    "metallic": 0.08,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Sheath",
+    "slots": 10,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.042311411,
+      0.152926152,
+      0.187820772
+    ],
+    "roughness": 0.5,
+    "metallic": 0.61,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Silica",
+    "slots": 2,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.132868322,
+      0.13563333,
+      0.119538428
+    ],
+    "roughness": 0.569999993,
+    "metallic": 0.09,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Sleeve",
+    "slots": 39,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.19461783,
+      0.242281122,
+      0.258182853
+    ],
+    "roughness": 0.5,
+    "metallic": 0.82,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Sodium",
+    "slots": 2,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      1.0,
+      0.318546778,
+      0.06847817
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 6.8,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Spall",
+    "slots": 11,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.327778098,
+      0.55834039,
+      0.715693501
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 0.91,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "entry",
+    "name": "Transmit",
+    "slots": 5,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      1.0,
+      0.879622397,
+      0.564711506
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 5.0,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Amber lancet",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.417885071,
+      0.155926464,
+      0.033104767
+    ],
+    "roughness": 0.5,
+    "metallic": 0.51,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Apple · russet lamina",
+    "slots": 14,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.938685728,
+      0.913098652,
+      0.701101892
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "叶脉"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Apple · twig",
+    "slots": 19,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.783537792,
+      0.610495571,
+      0.356400144
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "果蒂"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Aqua beryl",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.087,
+      0.59,
+      0.77
+    ],
+    "roughness": 0.12,
+    "metallic": 0.39,
+    "normal": null,
+    "size": null,
+    "glow": 0.82,
+    "types": [
+      "转移水晶"
+    ],
+    "maps": [
+      "library/square.exr"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Aril · blush",
+    "slots": 2,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.783537792,
+      0.048171824,
+      0.023153366
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "石榴籽"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Aril · garnet",
+    "slots": 2,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.177888416,
+      0.008023193,
+      0.012286488
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "石榴籽"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Aril · ruby",
+    "slots": 2,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.49102085,
+      0.008568126,
+      0.015208514
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "石榴籽"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Ashlar",
+    "slots": 178,
+    "source": "sandstone_blocks_05",
+    "layer": 14,
+    "albedo": [
+      0.89,
+      0.856,
+      0.819
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "normal": 0.73,
+    "size": [
+      3.176,
+      3.176
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/sandstone_blocks_05/Diffuse.jpg",
+      "sources/sandstone_blocks_05/Rough.jpg",
+      "sources/sandstone_blocks_05/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Atmosphere · floor two underside",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.26,
+      0.342,
+      0.409
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "上层楼板"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Bark",
+    "slots": 2236,
+    "source": "jolcham_oak_bark_01",
+    "layer": 58,
+    "albedo": [
+      0.75,
+      0.66,
+      0.54
+    ],
+    "roughness": 0.89,
+    "metallic": 0.0,
+    "normal": 0.86,
+    "size": [
+      1.04,
+      2.1
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/jolcham_oak_bark_01/Diffuse.jpg",
+      "sources/jolcham_oak_bark_01/Rough.jpg",
+      "sources/jolcham_oak_bark_01/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Basalt",
+    "slots": 501,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.038204372,
+      0.046665086,
+      0.054480276
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Black iron",
+    "slots": 45,
+    "source": "medieval_blocks_03",
+    "layer": 2,
+    "albedo": [
+      0.245,
+      0.283,
+      0.341
+    ],
+    "roughness": 0.62,
+    "metallic": 0.48,
+    "normal": 0.84,
+    "size": [
+      3.23,
+      3.23
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/medieval_blocks_03/Diffuse.jpg",
+      "sources/medieval_blocks_03/Rough.jpg",
+      "sources/medieval_blocks_03/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Blocks",
+    "slots": 1099,
+    "source": "medieval_blocks_03",
+    "layer": 2,
+    "albedo": [
+      1.39,
+      1.35,
+      1.33
+    ],
+    "roughness": 0.87,
+    "metallic": 0.0,
+    "normal": 0.8,
+    "size": [
+      2.43,
+      2.43
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/medieval_blocks_03/Diffuse.jpg",
+      "sources/medieval_blocks_03/Displacement.jpg",
+      "sources/medieval_blocks_03/Rough.jpg",
+      "sources/medieval_blocks_03/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Board · front edge",
+    "slots": 1,
+    "source": "weathered_brown_planks",
+    "layer": 12,
+    "albedo": [
+      0.937,
+      0.851,
+      0.759
+    ],
+    "roughness": 0.884,
+    "metallic": 0.0,
+    "normal": 0.973,
+    "size": [
+      1.326,
+      1.326
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/weathered_brown_planks/Diffuse.jpg",
+      "sources/weathered_brown_planks/Rough.jpg",
+      "sources/weathered_brown_planks/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Brass",
+    "slots": 551,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.29177065,
+      0.162029376,
+      0.072271851
+    ],
+    "roughness": 0.5,
+    "metallic": 0.73,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Brick",
+    "slots": 909,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.396755231,
+      0.111932428,
+      0.040915197
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Canvas",
+    "slots": 48,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.82,
+      0.78,
+      0.68
+    ],
+    "roughness": 0.78,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "织物"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Costume · fantasy-bard-character",
+    "slots": 2,
+    "source": "fantasy-bard-character",
+    "layer": 52,
+    "albedo": [
+      0.91,
+      0.86,
+      0.74
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "衣料与皮肤"
+    ],
+    "maps": [
+      "library/fantasy-bard-character0.jpeg",
+      "library/fantasy-bard-character1.jpeg",
+      "library/fantasy-bard-character2.jpeg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Costume · female-knight-in-armor",
+    "slots": 9,
+    "source": "female-knight-in-armor",
+    "layer": 48,
+    "albedo": [
+      0.91,
+      0.86,
+      0.74
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "衣料与皮肤"
+    ],
+    "maps": [
+      "library/female-knight-in-armor0.jpeg",
+      "library/female-knight-in-armor1.jpeg",
+      "library/female-knight-in-armor2.jpeg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Costume · medieval-archer-character",
+    "slots": 31,
+    "source": "medieval-archer-character",
+    "layer": 47,
+    "albedo": [
+      0.91,
+      0.86,
+      0.74
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "衣料与皮肤"
+    ],
+    "maps": [
+      "library/medieval-archer-character0.jpeg",
+      "library/medieval-archer-character1.jpeg",
+      "library/medieval-archer-character2.jpeg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Costume · medieval-innkeeper-character",
+    "slots": 9,
+    "source": "medieval-innkeeper-character",
+    "layer": 51,
+    "albedo": [
+      0.91,
+      0.86,
+      0.74
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "衣料与皮肤"
+    ],
+    "maps": [
+      "library/medieval-innkeeper-character0.jpeg",
+      "library/medieval-innkeeper-character1.jpeg",
+      "library/medieval-innkeeper-character2.jpeg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Costume · medieval-merchant-character",
+    "slots": 18,
+    "source": "medieval-merchant-character",
+    "layer": 49,
+    "albedo": [
+      0.91,
+      0.86,
+      0.74
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "衣料与皮肤"
+    ],
+    "maps": [
+      "library/medieval-merchant-character0.jpeg",
+      "library/medieval-merchant-character1.jpeg",
+      "library/medieval-merchant-character2.jpeg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Costume · medieval-monk-in-brown-robe",
+    "slots": 27,
+    "source": "medieval-monk-in-brown-robe",
+    "layer": 45,
+    "albedo": [
+      0.91,
+      0.86,
+      0.74
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "衣料与皮肤"
+    ],
+    "maps": [
+      "library/medieval-monk-in-brown-robe0.jpeg",
+      "library/medieval-monk-in-brown-robe1.jpeg",
+      "library/medieval-monk-in-brown-robe2.jpeg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Costume · medieval-peasant-farmer",
+    "slots": 22,
+    "source": "medieval-peasant-farmer",
+    "layer": 50,
+    "albedo": [
+      0.91,
+      0.86,
+      0.74
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "衣料与皮肤"
+    ],
+    "maps": [
+      "library/medieval-peasant-farmer0.jpeg",
+      "library/medieval-peasant-farmer1.jpeg",
+      "library/medieval-peasant-farmer2.jpeg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Costume · medieval-peasant-woman",
+    "slots": 28,
+    "source": "medieval-peasant-woman",
+    "layer": 46,
+    "albedo": [
+      0.91,
+      0.86,
+      0.74
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "衣料与皮肤"
+    ],
+    "maps": [
+      "library/medieval-peasant-woman0.jpeg",
+      "library/medieval-peasant-woman1.jpeg",
+      "library/medieval-peasant-woman2.jpeg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Dyed",
+    "slots": 249,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.672443157,
+      0.623960392,
+      0.539479489
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "织物"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Earthenware · slip",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.658374817,
+      0.473531496,
+      0.258182853
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "陶釉"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Ember pane",
+    "slots": 744,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      1.0,
+      0.502886458,
+      0.184474995
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 0.71,
+    "types": [
+      "窗玻璃"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Gilt",
+    "slots": 280,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.539479489,
+      0.309468923,
+      0.088655586
+    ],
+    "roughness": 0.5,
+    "metallic": 0.79,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Glow",
+    "slots": 8,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      1.0,
+      0.407240212,
+      0.08021982
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 3.8,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Gunmetal",
+    "slots": 176,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.048171824,
+      0.059511238,
+      0.06847817
+    ],
+    "roughness": 0.5,
+    "metallic": 0.84,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Harvest · food_apple_01",
+    "slots": 31,
+    "source": "food_apple_01 0",
+    "layer": 33,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "果实和洋葱"
+    ],
+    "maps": [
+      "sources/food_apple_01/textures/food_apple_01_diff_1k.jpg",
+      "sources/food_apple_01/textures/food_apple_01_nor_gl_1k.jpg",
+      "sources/food_apple_01/textures/food_apple_01_rough_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Harvest · yellow_onion",
+    "slots": 29,
+    "source": "yellow_onion 0",
+    "layer": 24,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "果实和洋葱"
+    ],
+    "maps": [
+      "sources/yellow_onion/textures/yellow_onion_arm_1k.jpg",
+      "sources/yellow_onion/textures/yellow_onion_diff_1k.jpg",
+      "sources/yellow_onion/textures/yellow_onion_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Huckaback · flax",
+    "slots": 1,
+    "source": "rough_linen",
+    "layer": 32,
+    "albedo": [
+      1.623,
+      1.093,
+      0.667
+    ],
+    "roughness": 1.13,
+    "metallic": 0.0,
+    "normal": 0.837,
+    "size": [
+      0.2327,
+      0.2223
+    ],
+    "glow": null,
+    "types": [
+      "织物"
+    ],
+    "maps": [
+      "sources/rough_linen/Diffuse.jpg",
+      "sources/rough_linen/Rough.jpg",
+      "sources/rough_linen/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Indigo slip",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.020288563,
+      0.063010018,
+      0.088655586
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "陶釉"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Iron bead",
+    "slots": 112,
+    "source": "rusty_metal_02",
+    "layer": 3,
+    "albedo": [
+      0.136,
+      0.16,
+      0.212
+    ],
+    "roughness": 0.66,
+    "metallic": 0.66,
+    "normal": 0.64,
+    "size": [
+      2.94,
+      2.94
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/rusty_metal_02/Diffuse.jpg",
+      "sources/rusty_metal_02/Rough.jpg",
+      "sources/rusty_metal_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Lamp · hand blown",
+    "slots": 54,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.74,
+      0.413,
+      0.19
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 0.27,
+    "types": [
+      "灯玻璃"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Leaf",
+    "slots": 35,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.287440838,
+      0.417885071,
+      0.093058963
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Lichen",
+    "slots": 1137,
+    "source": "mossy_stone_wall",
+    "layer": 5,
+    "albedo": [
+      1.33,
+      1.28,
+      1.16
+    ],
+    "roughness": 0.84,
+    "metallic": 0.0,
+    "normal": 0.88,
+    "size": [
+      2.68,
+      2.68
+    ],
+    "glow": null,
+    "types": [
+      "湿石"
+    ],
+    "maps": [
+      "sources/mossy_stone_wall/Diffuse.jpg",
+      "sources/mossy_stone_wall/Rough.jpg",
+      "sources/mossy_stone_wall/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Lime",
+    "slots": 72,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.70837578,
+      0.564711506,
+      0.366252596
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Low mist · reflected skylight",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Marl",
+    "slots": 1,
+    "source": "medieval_wall_02",
+    "layer": 15,
+    "albedo": [
+      1.31,
+      1.22,
+      1.21
+    ],
+    "roughness": 0.88,
+    "metallic": 0.0,
+    "normal": 0.86,
+    "size": [
+      3.5,
+      3.5
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/medieval_wall_02/Diffuse.jpg",
+      "sources/medieval_wall_02/Rough.jpg",
+      "sources/medieval_wall_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Meadow",
+    "slots": 4,
+    "source": "aerial_grass_rock",
+    "layer": 8,
+    "albedo": [
+      1.0,
+      1.29,
+      0.81
+    ],
+    "roughness": 0.83,
+    "metallic": 0.0,
+    "normal": 0.78,
+    "size": [
+      11.0,
+      11.0
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/aerial_grass_rock/Diffuse.jpg",
+      "sources/aerial_grass_rock/Rough.jpg",
+      "sources/aerial_grass_rock/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Patina",
+    "slots": 340,
+    "source": "rusty_metal_02",
+    "layer": 3,
+    "albedo": [
+      0.25,
+      0.31,
+      0.32
+    ],
+    "roughness": 0.63,
+    "metallic": 0.73,
+    "normal": 0.6,
+    "size": [
+      3.9,
+      4.2
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/rusty_metal_02/Diffuse.jpg",
+      "sources/rusty_metal_02/Rough.jpg",
+      "sources/rusty_metal_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Pavement",
+    "slots": 3,
+    "source": "cobblestone_floor_08",
+    "layer": 53,
+    "albedo": [
+      0.99,
+      0.947,
+      0.87
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "normal": 0.81,
+    "size": [
+      1.72,
+      1.72
+    ],
+    "glow": null,
+    "types": [
+      "湿石"
+    ],
+    "maps": [
+      "sources/cobblestone_floor_08/Diffuse.jpg",
+      "sources/cobblestone_floor_08/Displacement.jpg",
+      "sources/cobblestone_floor_08/Rough.jpg",
+      "sources/cobblestone_floor_08/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Peel",
+    "slots": 39,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.904661174,
+      0.737910409,
+      0.496932995
+    ],
+    "roughness": 0.5,
+    "metallic": 0.04,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Peel · dried calyx",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.29177065,
+      0.026241222,
+      0.016807376
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Pitch",
+    "slots": 266,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.010960094,
+      0.010960094,
+      0.009134059
+    ],
+    "roughness": 0.790000021,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Pith · cream",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.879622397,
+      0.584078418,
+      0.254152094
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "果皮白膜"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Plaster",
+    "slots": 973,
+    "source": "rough_plaster_brick_04",
+    "layer": 11,
+    "albedo": [
+      1.91,
+      1.87,
+      1.81
+    ],
+    "roughness": 0.94,
+    "metallic": 0.0,
+    "normal": 0.64,
+    "size": [
+      3.23,
+      3.23
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/rough_plaster_brick_04/Diffuse.jpg",
+      "sources/rough_plaster_brick_04/Rough.jpg",
+      "sources/rough_plaster_brick_04/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Rain",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.059511238,
+      0.107023103,
+      0.119538428
+    ],
+    "roughness": 0.079000004,
+    "metallic": 0.38,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "水洼"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Rampart",
+    "slots": 1085,
+    "source": "old_stone_wall_02",
+    "layer": 4,
+    "albedo": [
+      1.0,
+      0.955,
+      0.88
+    ],
+    "roughness": 0.91,
+    "metallic": 0.0,
+    "normal": 0.85,
+    "size": [
+      4.35,
+      4.35
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/old_stone_wall_02/Diffuse.jpg",
+      "sources/old_stone_wall_02/Rough.jpg",
+      "sources/old_stone_wall_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Refraction",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.313988713,
+      0.930110858,
+      1.0
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 4.5,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Sailcloth",
+    "slots": 76,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.838799012,
+      0.74540421,
+      0.584078418
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "织物"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Sawn",
+    "slots": 1042,
+    "source": "medieval_wood",
+    "layer": 9,
+    "albedo": [
+      0.68,
+      0.52,
+      0.415
+    ],
+    "roughness": 0.88,
+    "metallic": 0.0,
+    "normal": 0.74,
+    "size": [
+      1.9,
+      3.1
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/medieval_wood/Diffuse.jpg",
+      "sources/medieval_wood/Rough.jpg",
+      "sources/medieval_wood/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · celandine_01",
+    "slots": 25,
+    "source": "celandine_01 0",
+    "layer": 20,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/celandine_01/cutout.png",
+      "sources/celandine_01/textures/celandine_01_arm_1k.jpg",
+      "sources/celandine_01/textures/celandine_01_diff_1k.jpg",
+      "sources/celandine_01/textures/celandine_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · ceramic_vase_02",
+    "slots": 18,
+    "source": "ceramic_vase_02 0",
+    "layer": 25,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/ceramic_vase_02/textures/ceramic_vase_02_diff_1k.jpg",
+      "sources/ceramic_vase_02/textures/ceramic_vase_02_nor_gl_1k.jpg",
+      "sources/ceramic_vase_02/textures/ceramic_vase_02_rough_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · fern_02",
+    "slots": 9,
+    "source": "fern_02 0",
+    "layer": 17,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/fern_02/cutout.png",
+      "sources/fern_02/textures/fern_02_arm_1k.jpg",
+      "sources/fern_02/textures/fern_02_diff_1k.jpg",
+      "sources/fern_02/textures/fern_02_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · fir_sapling_medium_branches",
+    "slots": 88,
+    "source": "fir_sapling_medium 0",
+    "layer": 35,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_arm_1k.jpg",
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_diff_1k.jpg",
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · fir_sapling_medium_branches_dead",
+    "slots": 88,
+    "source": "fir_sapling_medium 2",
+    "layer": 37,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_arm_1k.jpg",
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_diff_1k.jpg",
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · fir_sapling_medium_twigs",
+    "slots": 1348,
+    "source": "fir_sapling_medium 1",
+    "layer": 36,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/fir_sapling_medium/cutout.png",
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_twigs_arm_1k.jpg",
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_twigs_diff_1k.jpg",
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_twigs_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · food_apple_01",
+    "slots": 34,
+    "source": "food_apple_01 0",
+    "layer": 33,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "果实和洋葱"
+    ],
+    "maps": [
+      "sources/food_apple_01/textures/food_apple_01_diff_1k.jpg",
+      "sources/food_apple_01/textures/food_apple_01_nor_gl_1k.jpg",
+      "sources/food_apple_01/textures/food_apple_01_rough_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · food_pomegranate_01",
+    "slots": 16,
+    "source": "food_pomegranate_01 0",
+    "layer": 34,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "果实和洋葱"
+    ],
+    "maps": [
+      "sources/food_pomegranate_01/textures/food_pomegranate_01_diff_1k.jpg",
+      "sources/food_pomegranate_01/textures/food_pomegranate_01_nor_gl_1k.jpg",
+      "sources/food_pomegranate_01/textures/food_pomegranate_01_rough_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · grass_medium_01",
+    "slots": 11,
+    "source": "grass_medium_01 0",
+    "layer": 18,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/grass_medium_01/cutout.png",
+      "sources/grass_medium_01/textures/grass_medium_01_arm_1k.jpg",
+      "sources/grass_medium_01/textures/grass_medium_01_diff_1k.jpg",
+      "sources/grass_medium_01/textures/grass_medium_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · island_tree_01",
+    "slots": 95,
+    "source": "island_tree_01 0",
+    "layer": 38,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/island_tree_01/textures/island_tree_01_arm_1k.jpg",
+      "sources/island_tree_01/textures/island_tree_01_diff_1k.jpg",
+      "sources/island_tree_01/textures/island_tree_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · island_tree_01_branches",
+    "slots": 95,
+    "source": "island_tree_01 2",
+    "layer": 40,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/island_tree_01/textures/island_tree_01_branches_arm_1k.jpg",
+      "sources/island_tree_01/textures/island_tree_01_branches_diff_1k.jpg",
+      "sources/island_tree_01/textures/island_tree_01_branches_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · island_tree_01_leaves",
+    "slots": 95,
+    "source": "island_tree_01 1",
+    "layer": 39,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/island_tree_01/cutout.png",
+      "sources/island_tree_01/textures/island_tree_01_leaves_arm_1k.jpg",
+      "sources/island_tree_01/textures/island_tree_01_leaves_diff_1k.jpg",
+      "sources/island_tree_01/textures/island_tree_01_leaves_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · jug_01",
+    "slots": 18,
+    "source": "jug_01 0",
+    "layer": 26,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/jug_01/textures/jug_01_arm_1k.jpg",
+      "sources/jug_01/textures/jug_01_diff_1k.jpg",
+      "sources/jug_01/textures/jug_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · shrub_02",
+    "slots": 164,
+    "source": "shrub_02 0",
+    "layer": 42,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/shrub_02/cutout.png",
+      "sources/shrub_02/textures/shrub_02_arm_1k.jpg",
+      "sources/shrub_02/textures/shrub_02_diff_1k.jpg",
+      "sources/shrub_02/textures/shrub_02_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · tree_small_02_branches",
+    "slots": 95,
+    "source": "tree_small_02 0",
+    "layer": 43,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/tree_small_02/textures/tree_small_02_branch_arm_1k.jpg",
+      "sources/tree_small_02/textures/tree_small_02_branch_diff_1k.jpg",
+      "sources/tree_small_02/textures/tree_small_02_branch_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · tree_small_02_leaves",
+    "slots": 1325,
+    "source": "tree_small_02 1",
+    "layer": 41,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/tree_small_02/cutout.png",
+      "sources/tree_small_02/textures/tree_small_02_leaves_arm_1k.jpg",
+      "sources/tree_small_02/textures/tree_small_02_leaves_diff_1k.jpg",
+      "sources/tree_small_02/textures/tree_small_02_leaves_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · tree_small_02_trunk",
+    "slots": 95,
+    "source": "tree_small_02 2",
+    "layer": 44,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/tree_small_02/textures/tree_small_02_arm_1k.jpg",
+      "sources/tree_small_02/textures/tree_small_02_diff_1k.jpg",
+      "sources/tree_small_02/textures/tree_small_02_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · wicker_basket_01",
+    "slots": 46,
+    "source": "wicker_basket_01 0",
+    "layer": 21,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "柳编"
+    ],
+    "maps": [
+      "sources/wicker_basket_01/textures/wicker_basket_01_arm_1k.jpg",
+      "sources/wicker_basket_01/textures/wicker_basket_01_diff_1k.jpg",
+      "sources/wicker_basket_01/textures/wicker_basket_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · wine_barrel_01",
+    "slots": 48,
+    "source": "wine_barrel_01 0",
+    "layer": 31,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/wine_barrel_01/textures/wine_barrel_01_arm_1k.jpg",
+      "sources/wine_barrel_01/textures/wine_barrel_01_diff_1k.jpg",
+      "sources/wine_barrel_01/textures/wine_barrel_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · wooden_barrels_01_barrel01",
+    "slots": 4,
+    "source": "wooden_barrels_01 0",
+    "layer": 19,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/wooden_barrels_01/textures/wooden_barrels_01_barrel01_arm_1k.jpg",
+      "sources/wooden_barrels_01/textures/wooden_barrels_01_barrel01_diff_1k.jpg",
+      "sources/wooden_barrels_01/textures/wooden_barrels_01_barrel01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · wooden_bowl_01",
+    "slots": 23,
+    "source": "wooden_bowl_01 0",
+    "layer": 27,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/wooden_bowl_01/textures/wooden_bowl_01_arm_1k.jpg",
+      "sources/wooden_bowl_01/textures/wooden_bowl_01_diff_1k.jpg",
+      "sources/wooden_bowl_01/textures/wooden_bowl_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · wooden_bucket_02",
+    "slots": 36,
+    "source": "wooden_bucket_02 0",
+    "layer": 23,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/wooden_bucket_02/textures/wooden_bucket_02_arm_1k.jpg",
+      "sources/wooden_bucket_02/textures/wooden_bucket_02_diff_1k.jpg",
+      "sources/wooden_bucket_02/textures/wooden_bucket_02_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · wooden_crate_01",
+    "slots": 36,
+    "source": "wooden_crate_01 0",
+    "layer": 16,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/wooden_crate_01/textures/wooden_crate_01_arm_1k.jpg",
+      "sources/wooden_crate_01/textures/wooden_crate_01_diff_1k.jpg",
+      "sources/wooden_crate_01/textures/wooden_crate_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · wooden_crate_02",
+    "slots": 20,
+    "source": "wooden_crate_02 0",
+    "layer": 22,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/wooden_crate_02/textures/wooden_crate_02_arm_1k.jpg",
+      "sources/wooden_crate_02/textures/wooden_crate_02_diff_1k.jpg",
+      "sources/wooden_crate_02/textures/wooden_crate_02_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · wooden_lantern_01",
+    "slots": 9,
+    "source": "wooden_lantern_01 0",
+    "layer": 29,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/wooden_lantern_01/textures/wooden_lantern_01_arm_1k.jpg",
+      "sources/wooden_lantern_01/textures/wooden_lantern_01_diff_1k.jpg",
+      "sources/wooden_lantern_01/textures/wooden_lantern_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · wooden_lantern_01_glass",
+    "slots": 6,
+    "source": "wooden_lantern_01 1",
+    "layer": 30,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/wooden_lantern_01/textures/wooden_lantern_01_glass_arm_1k.jpg",
+      "sources/wooden_lantern_01/textures/wooden_lantern_01_glass_diff_1k.jpg",
+      "sources/wooden_lantern_01/textures/wooden_lantern_01_glass_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · wooden_stool_01",
+    "slots": 16,
+    "source": "wooden_stool_01 0",
+    "layer": 28,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/wooden_stool_01/textures/wooden_stool_01_diff_1k.jpg",
+      "sources/wooden_stool_01/textures/wooden_stool_01_nor_gl_1k.jpg",
+      "sources/wooden_stool_01/textures/wooden_stool_01_rough_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Scan · yellow_onion",
+    "slots": 33,
+    "source": "yellow_onion 0",
+    "layer": 24,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "果实和洋葱"
+    ],
+    "maps": [
+      "sources/yellow_onion/textures/yellow_onion_arm_1k.jpg",
+      "sources/yellow_onion/textures/yellow_onion_diff_1k.jpg",
+      "sources/yellow_onion/textures/yellow_onion_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Shingle",
+    "slots": 194,
+    "source": "weathered_brown_planks",
+    "layer": 12,
+    "albedo": [
+      0.84,
+      0.79,
+      0.72
+    ],
+    "roughness": 0.91,
+    "metallic": 0.0,
+    "normal": 0.74,
+    "size": [
+      1.92,
+      1.92
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/weathered_brown_planks/Diffuse.jpg",
+      "sources/weathered_brown_planks/Rough.jpg",
+      "sources/weathered_brown_planks/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Sill · tufa",
+    "slots": 26,
+    "source": "rock_pitted_mossy",
+    "layer": 10,
+    "albedo": [
+      0.851,
+      0.947,
+      1.117
+    ],
+    "roughness": 0.961,
+    "metallic": 0.0,
+    "normal": 0.913,
+    "size": [
+      1.53,
+      1.53
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/rock_pitted_mossy/Diffuse.jpg",
+      "sources/rock_pitted_mossy/Rough.jpg",
+      "sources/rock_pitted_mossy/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Slates",
+    "slots": 473,
+    "source": "roof_slates_02",
+    "layer": 6,
+    "albedo": [
+      0.47,
+      0.52,
+      0.61
+    ],
+    "roughness": 0.75,
+    "metallic": 0.16,
+    "normal": 0.92,
+    "size": [
+      3.12,
+      3.12
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/roof_slates_02/Diffuse.jpg",
+      "sources/roof_slates_02/Rough.jpg",
+      "sources/roof_slates_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Stones",
+    "slots": 3,
+    "source": "monastery_stone_floor",
+    "layer": 1,
+    "albedo": [
+      1.33,
+      1.35,
+      1.36
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal": 0.78,
+    "size": [
+      1.93,
+      1.93
+    ],
+    "glow": null,
+    "types": [
+      "湿石"
+    ],
+    "maps": [
+      "sources/monastery_stone_floor/Diffuse.jpg",
+      "sources/monastery_stone_floor/Rough.jpg",
+      "sources/monastery_stone_floor/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Tavern roof",
+    "slots": 719,
+    "source": "clay_roof_tiles_02",
+    "layer": 13,
+    "albedo": [
+      0.68,
+      0.66,
+      0.62
+    ],
+    "roughness": 0.94,
+    "metallic": 0.0,
+    "normal": 1.0,
+    "size": [
+      2.53,
+      2.53
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/clay_roof_tiles_02/Diffuse.jpg",
+      "sources/clay_roof_tiles_02/Rough.jpg",
+      "sources/clay_roof_tiles_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Timber",
+    "slots": 1180,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.088655586,
+      0.040915197,
+      0.020288563
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Tuff",
+    "slots": 1193,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.467783796,
+      0.40197778,
+      0.3515326
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Verde",
+    "slots": 61,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.095307467,
+      0.238397574,
+      0.191201683
+    ],
+    "roughness": 0.5,
+    "metallic": 0.52,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Wall",
+    "slots": 336,
+    "source": "medieval_blocks_02",
+    "layer": 7,
+    "albedo": [
+      0.91,
+      0.85,
+      0.79
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0,
+    "normal": 0.91,
+    "size": [
+      2.34,
+      2.34
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/medieval_blocks_02/Diffuse.jpg",
+      "sources/medieval_blocks_02/Rough.jpg",
+      "sources/medieval_blocks_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "forum",
+    "name": "Window",
+    "slots": 1084,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.024,
+      0.055,
+      0.068
+    ],
+    "roughness": 0.15,
+    "metallic": 0.67,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "窗玻璃"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Woad banner",
+    "slots": 50,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.86,
+      0.84,
+      0.78
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "旗纹"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Wool",
+    "slots": 116,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.822785754,
+      0.737910409,
+      0.617206562
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "织物"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "forum",
+    "name": "Worn brass",
+    "slots": 18,
+    "source": "rusty_metal_02",
+    "layer": 3,
+    "albedo": [
+      0.65,
+      0.364,
+      0.206
+    ],
+    "roughness": 0.674,
+    "metallic": 0.8,
+    "normal": 0.41,
+    "size": [
+      0.289,
+      0.289
+    ],
+    "glow": null,
+    "types": [
+      "秤盘黄铜"
+    ],
+    "maps": [
+      "sources/rusty_metal_02/Diffuse.jpg",
+      "sources/rusty_metal_02/Rough.jpg",
+      "sources/rusty_metal_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Ashlar",
+    "slots": 7,
+    "source": "sandstone_blocks_05",
+    "layer": 14,
+    "albedo": [
+      0.95,
+      0.91,
+      0.88
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "normal": 0.8,
+    "size": [
+      3.14,
+      3.14
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/sandstone_blocks_05/Diffuse.jpg",
+      "sources/sandstone_blocks_05/Rough.jpg",
+      "sources/sandstone_blocks_05/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Atmosphere · floor two underside",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.26,
+      0.342,
+      0.409
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "上层楼板"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Bark",
+    "slots": 4853,
+    "source": "jolcham_oak_bark_01",
+    "layer": 58,
+    "albedo": [
+      0.75,
+      0.66,
+      0.54
+    ],
+    "roughness": 0.89,
+    "metallic": 0.0,
+    "normal": 0.86,
+    "size": [
+      1.04,
+      2.1
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/jolcham_oak_bark_01/Diffuse.jpg",
+      "sources/jolcham_oak_bark_01/Rough.jpg",
+      "sources/jolcham_oak_bark_01/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Basalt",
+    "slots": 94,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.038204372,
+      0.046665086,
+      0.054480276
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Black iron",
+    "slots": 83,
+    "source": "medieval_blocks_03",
+    "layer": 2,
+    "albedo": [
+      0.245,
+      0.283,
+      0.341
+    ],
+    "roughness": 0.62,
+    "metallic": 0.48,
+    "normal": 0.84,
+    "size": [
+      3.23,
+      3.23
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/medieval_blocks_03/Diffuse.jpg",
+      "sources/medieval_blocks_03/Rough.jpg",
+      "sources/medieval_blocks_03/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Blocks",
+    "slots": 116,
+    "source": "medieval_blocks_03",
+    "layer": 2,
+    "albedo": [
+      1.39,
+      1.35,
+      1.33
+    ],
+    "roughness": 0.87,
+    "metallic": 0.0,
+    "normal": 0.8,
+    "size": [
+      2.43,
+      2.43
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/medieval_blocks_03/Diffuse.jpg",
+      "sources/medieval_blocks_03/Displacement.jpg",
+      "sources/medieval_blocks_03/Rough.jpg",
+      "sources/medieval_blocks_03/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Brass",
+    "slots": 54,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.29177065,
+      0.162029376,
+      0.072271851
+    ],
+    "roughness": 0.5,
+    "metallic": 0.73,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Brick",
+    "slots": 20,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.396755231,
+      0.111932428,
+      0.040915197
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Dew · contact angle",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Drift line",
+    "slots": 113,
+    "source": "leaf_scattered_gravel",
+    "layer": null,
+    "albedo": [
+      1.261,
+      1.17,
+      0.961
+    ],
+    "roughness": 0.886,
+    "metallic": 0.0,
+    "normal": 0.887,
+    "size": [
+      1.8,
+      1.8
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/leaf_scattered_gravel/Diffuse.jpg",
+      "sources/leaf_scattered_gravel/Rough.jpg",
+      "sources/leaf_scattered_gravel/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Dyed",
+    "slots": 3799,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.672443157,
+      0.623960392,
+      0.539479489
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "织物"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Ember pane",
+    "slots": 14,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      1.0,
+      0.597201788,
+      0.226965874
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 0.73,
+    "types": [
+      "窗玻璃"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Ground haze · blue light",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Lake · dark water and reflected sky",
+    "slots": 2,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.014,
+      0.142,
+      0.167
+    ],
+    "roughness": 0.15,
+    "metallic": 0.47,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "水面"
+    ],
+    "maps": [
+      "sources/kloofendal_38d_partly_cloudy_puresky/sky.hdr"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Lichen",
+    "slots": 36,
+    "source": "mossy_stone_wall",
+    "layer": 5,
+    "albedo": [
+      1.33,
+      1.28,
+      1.16
+    ],
+    "roughness": 0.84,
+    "metallic": 0.0,
+    "normal": 0.88,
+    "size": [
+      2.68,
+      2.68
+    ],
+    "glow": null,
+    "types": [
+      "湿石"
+    ],
+    "maps": [
+      "sources/mossy_stone_wall/Diffuse.jpg",
+      "sources/mossy_stone_wall/Rough.jpg",
+      "sources/mossy_stone_wall/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Marl",
+    "slots": 4,
+    "source": "medieval_wall_02",
+    "layer": 15,
+    "albedo": [
+      1.11,
+      1.059,
+      1.06
+    ],
+    "roughness": 0.82,
+    "metallic": 0.0,
+    "normal": 0.94,
+    "size": [
+      3.84,
+      3.84
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/medieval_wall_02/Diffuse.jpg",
+      "sources/medieval_wall_02/Rough.jpg",
+      "sources/medieval_wall_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Pale pasture · soil / alluvium",
+    "slots": 5,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "地表"
+    ],
+    "maps": [
+      "sources/aerial_grass_rock/Diffuse.jpg",
+      "sources/aerial_ground_rock/Diffuse.jpg",
+      "sources/aerial_mud_1/Diffuse.jpg",
+      "sources/forest_leaves_02/Diffuse.jpg",
+      "sources/grass_ground/Diffuse.jpg",
+      "sources/grass_ground/nor_gl.jpg",
+      "sources/mossy_rock/Diffuse.jpg",
+      "sources/mossy_rock/nor_gl.jpg",
+      "sources/stony_dirt_path/Diffuse.jpg",
+      "sources/stony_dirt_path/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Patina",
+    "slots": 98,
+    "source": "rusty_metal_02",
+    "layer": 3,
+    "albedo": [
+      0.25,
+      0.31,
+      0.32
+    ],
+    "roughness": 0.63,
+    "metallic": 0.73,
+    "normal": 0.6,
+    "size": [
+      3.9,
+      4.2
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/rusty_metal_02/Diffuse.jpg",
+      "sources/rusty_metal_02/Rough.jpg",
+      "sources/rusty_metal_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Pitch",
+    "slots": 53,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.010960094,
+      0.010960094,
+      0.009134059
+    ],
+    "roughness": 0.790000021,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Plaster",
+    "slots": 26,
+    "source": "rough_plaster_brick_04",
+    "layer": 11,
+    "albedo": [
+      1.91,
+      1.87,
+      1.81
+    ],
+    "roughness": 0.94,
+    "metallic": 0.0,
+    "normal": 0.64,
+    "size": [
+      3.23,
+      3.23
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/rough_plaster_brick_04/Diffuse.jpg",
+      "sources/rough_plaster_brick_04/Rough.jpg",
+      "sources/rough_plaster_brick_04/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Rampart",
+    "slots": 23,
+    "source": "old_stone_wall_02",
+    "layer": 4,
+    "albedo": [
+      1.0,
+      0.955,
+      0.88
+    ],
+    "roughness": 0.91,
+    "metallic": 0.0,
+    "normal": 0.85,
+    "size": [
+      4.35,
+      4.35
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/old_stone_wall_02/Diffuse.jpg",
+      "sources/old_stone_wall_02/Rough.jpg",
+      "sources/old_stone_wall_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Rock",
+    "slots": 95,
+    "source": "mossy_rock",
+    "layer": 56,
+    "albedo": [
+      0.95,
+      0.93,
+      0.88
+    ],
+    "roughness": 0.84,
+    "metallic": 0.0,
+    "normal": 0.91,
+    "size": [
+      3.45,
+      3.45
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/mossy_rock/Diffuse.jpg",
+      "sources/mossy_rock/Rough.jpg",
+      "sources/mossy_rock/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Sailcloth",
+    "slots": 9,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.838799012,
+      0.74540421,
+      0.584078418
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "织物"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Sawn",
+    "slots": 31,
+    "source": "medieval_wood",
+    "layer": 9,
+    "albedo": [
+      0.68,
+      0.52,
+      0.415
+    ],
+    "roughness": 0.88,
+    "metallic": 0.0,
+    "normal": 0.74,
+    "size": [
+      1.9,
+      3.1
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/medieval_wood/Diffuse.jpg",
+      "sources/medieval_wood/Rough.jpg",
+      "sources/medieval_wood/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · boulder_01",
+    "slots": 72,
+    "source": "boulder_01 0",
+    "layer": 65,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/boulder_01/textures/boulder_01_arm_1k.jpg",
+      "sources/boulder_01/textures/boulder_01_diff_1k.jpg",
+      "sources/boulder_01/textures/boulder_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · celandine_01",
+    "slots": 52,
+    "source": "celandine_01 0",
+    "layer": 20,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/celandine_01/cutout.png",
+      "sources/celandine_01/textures/celandine_01_arm_1k.jpg",
+      "sources/celandine_01/textures/celandine_01_diff_1k.jpg",
+      "sources/celandine_01/textures/celandine_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · dandelion_01",
+    "slots": 58,
+    "source": "dandelion_01 0",
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/dandelion_01/cutout.png",
+      "sources/dandelion_01/textures/dandelion_01_arm_1k.jpg",
+      "sources/dandelion_01/textures/dandelion_01_diff_1k.jpg",
+      "sources/dandelion_01/textures/dandelion_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · dead_tree_trunk_02",
+    "slots": 12,
+    "source": "dead_tree_trunk_02 0",
+    "layer": 64,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/dead_tree_trunk_02/textures/dead_tree_trunk_02_arm_1k.jpg",
+      "sources/dead_tree_trunk_02/textures/dead_tree_trunk_02_diff_1k.jpg",
+      "sources/dead_tree_trunk_02/textures/dead_tree_trunk_02_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · drone_rock_01",
+    "slots": 48,
+    "source": "namaqualand_cliff_01 0",
+    "layer": 60,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/namaqualand_cliff_01/textures/namaqualand_cliff_01_arm_1k.jpg",
+      "sources/namaqualand_cliff_01/textures/namaqualand_cliff_01_diff_1k.jpg",
+      "sources/namaqualand_cliff_01/textures/namaqualand_cliff_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · fern_02",
+    "slots": 225,
+    "source": "fern_02 0",
+    "layer": 17,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/fern_02/cutout.png",
+      "sources/fern_02/textures/fern_02_arm_1k.jpg",
+      "sources/fern_02/textures/fern_02_diff_1k.jpg",
+      "sources/fern_02/textures/fern_02_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · fir_sapling_medium_branches",
+    "slots": 197,
+    "source": "fir_sapling_medium 0",
+    "layer": 35,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_arm_1k.jpg",
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_diff_1k.jpg",
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · fir_sapling_medium_branches_dead",
+    "slots": 197,
+    "source": "fir_sapling_medium 2",
+    "layer": 37,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_arm_1k.jpg",
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_diff_1k.jpg",
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_branches_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · fir_sapling_medium_twigs",
+    "slots": 2832,
+    "source": "fir_sapling_medium 1",
+    "layer": 36,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/fir_sapling_medium/cutout.png",
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_twigs_arm_1k.jpg",
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_twigs_diff_1k.jpg",
+      "sources/fir_sapling_medium/textures/fir_sapling_medium_twigs_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · flower_gazania",
+    "slots": 42,
+    "source": "flower_gazania 0",
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/flower_gazania/textures/flower_gazania_arm_1k.jpg",
+      "sources/flower_gazania/textures/flower_gazania_diff_1k.jpg",
+      "sources/flower_gazania/textures/flower_gazania_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · grass_medium_01",
+    "slots": 407,
+    "source": "grass_medium_01 0",
+    "layer": 18,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/grass_medium_01/cutout.png",
+      "sources/grass_medium_01/textures/grass_medium_01_arm_1k.jpg",
+      "sources/grass_medium_01/textures/grass_medium_01_diff_1k.jpg",
+      "sources/grass_medium_01/textures/grass_medium_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · island_tree_01",
+    "slots": 190,
+    "source": "island_tree_01 0",
+    "layer": 38,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/island_tree_01/textures/island_tree_01_arm_1k.jpg",
+      "sources/island_tree_01/textures/island_tree_01_diff_1k.jpg",
+      "sources/island_tree_01/textures/island_tree_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · island_tree_01_branches",
+    "slots": 190,
+    "source": "island_tree_01 2",
+    "layer": 40,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/island_tree_01/textures/island_tree_01_branches_arm_1k.jpg",
+      "sources/island_tree_01/textures/island_tree_01_branches_diff_1k.jpg",
+      "sources/island_tree_01/textures/island_tree_01_branches_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · island_tree_01_leaves",
+    "slots": 190,
+    "source": "island_tree_01 1",
+    "layer": 39,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/island_tree_01/cutout.png",
+      "sources/island_tree_01/textures/island_tree_01_leaves_arm_1k.jpg",
+      "sources/island_tree_01/textures/island_tree_01_leaves_diff_1k.jpg",
+      "sources/island_tree_01/textures/island_tree_01_leaves_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · island_tree_02",
+    "slots": 41,
+    "source": "island_tree_02 0",
+    "layer": 66,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/island_tree_02/textures/island_tree_02_arm_1k.jpg",
+      "sources/island_tree_02/textures/island_tree_02_diff_1k.jpg",
+      "sources/island_tree_02/textures/island_tree_02_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · island_tree_02_branches",
+    "slots": 41,
+    "source": "island_tree_02 2",
+    "layer": 68,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/island_tree_02/textures/island_tree_02_branches_arm_1k.jpg",
+      "sources/island_tree_02/textures/island_tree_02_branches_diff_1k.jpg",
+      "sources/island_tree_02/textures/island_tree_02_branches_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · island_tree_02_leaves",
+    "slots": 41,
+    "source": "island_tree_02 1",
+    "layer": 67,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/island_tree_02/cutout.png",
+      "sources/island_tree_02/textures/island_tree_02_leaves_arm_1k.jpg",
+      "sources/island_tree_02/textures/island_tree_02_leaves_diff_1k.jpg",
+      "sources/island_tree_02/textures/island_tree_02_leaves_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · moss_01",
+    "slots": 69,
+    "source": "moss_01 0",
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/moss_01/cutout.png",
+      "sources/moss_01/textures/moss_01_arm_1k.jpg",
+      "sources/moss_01/textures/moss_01_diff_1k.jpg",
+      "sources/moss_01/textures/moss_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · namaqualand_stones_01",
+    "slots": 311,
+    "source": "namaqualand_stones_01 0",
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/namaqualand_stones_01/textures/namaqualand_stones_01_arm_1k.jpg",
+      "sources/namaqualand_stones_01/textures/namaqualand_stones_01_diff_1k.jpg",
+      "sources/namaqualand_stones_01/textures/namaqualand_stones_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · pine_roots_a",
+    "slots": 20,
+    "source": "pine_roots 0",
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/pine_roots/textures/pine_roots_a_arm_1k.jpg",
+      "sources/pine_roots/textures/pine_roots_a_diff_1k.jpg",
+      "sources/pine_roots/textures/pine_roots_a_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · pine_roots_b",
+    "slots": 14,
+    "source": "pine_roots 1",
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/pine_roots/textures/pine_roots_b_arm_1k.jpg",
+      "sources/pine_roots/textures/pine_roots_b_diff_1k.jpg",
+      "sources/pine_roots/textures/pine_roots_b_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · pine_sapling_small_bark",
+    "slots": 5,
+    "source": "pine_sapling_small 0",
+    "layer": 70,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/pine_sapling_small/textures/pine_sapling_small_bark_arm_1k.jpg",
+      "sources/pine_sapling_small/textures/pine_sapling_small_bark_diff_1k.jpg",
+      "sources/pine_sapling_small/textures/pine_sapling_small_bark_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · pine_sapling_small_twig",
+    "slots": 5,
+    "source": "pine_sapling_small 1",
+    "layer": 71,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/pine_sapling_small/cutout.png",
+      "sources/pine_sapling_small/textures/pine_sapling_small_twig_arm_1k.jpg",
+      "sources/pine_sapling_small/textures/pine_sapling_small_twig_diff_1k.jpg",
+      "sources/pine_sapling_small/textures/pine_sapling_small_twig_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · rock_face_02",
+    "slots": 21,
+    "source": "rock_face_02 0",
+    "layer": 62,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/rock_face_02/textures/rock_face_02_arm_1k.jpg",
+      "sources/rock_face_02/textures/rock_face_02_diff_1k.jpg",
+      "sources/rock_face_02/textures/rock_face_02_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · rock_moss_set_01",
+    "slots": 193,
+    "source": "rock_moss_set_01 0",
+    "layer": 59,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/rock_moss_set_01/textures/rock_moss_set_01_diff_1k.jpg",
+      "sources/rock_moss_set_01/textures/rock_moss_set_01_nor_gl_1k.jpg",
+      "sources/rock_moss_set_01/textures/rock_moss_set_01_rough_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · rock_moss_set_02",
+    "slots": 289,
+    "source": "rock_moss_set_02 0",
+    "layer": 61,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/rock_moss_set_02/textures/rock_moss_set_02_diff_1k.jpg",
+      "sources/rock_moss_set_02/textures/rock_moss_set_02_nor_gl_1k.jpg",
+      "sources/rock_moss_set_02/textures/rock_moss_set_02_rough_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · shrub_02",
+    "slots": 629,
+    "source": "shrub_02 0",
+    "layer": 42,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/shrub_02/cutout.png",
+      "sources/shrub_02/textures/shrub_02_arm_1k.jpg",
+      "sources/shrub_02/textures/shrub_02_diff_1k.jpg",
+      "sources/shrub_02/textures/shrub_02_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · tree_small_02_branches",
+    "slots": 170,
+    "source": "tree_small_02 0",
+    "layer": 43,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/tree_small_02/textures/tree_small_02_branch_arm_1k.jpg",
+      "sources/tree_small_02/textures/tree_small_02_branch_diff_1k.jpg",
+      "sources/tree_small_02/textures/tree_small_02_branch_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · tree_small_02_leaves",
+    "slots": 2931,
+    "source": "tree_small_02 1",
+    "layer": 41,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "双面叶片"
+    ],
+    "maps": [
+      "sources/tree_small_02/cutout.png",
+      "sources/tree_small_02/textures/tree_small_02_leaves_arm_1k.jpg",
+      "sources/tree_small_02/textures/tree_small_02_leaves_diff_1k.jpg",
+      "sources/tree_small_02/textures/tree_small_02_leaves_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · tree_small_02_trunk",
+    "slots": 170,
+    "source": "tree_small_02 2",
+    "layer": 44,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/tree_small_02/textures/tree_small_02_arm_1k.jpg",
+      "sources/tree_small_02/textures/tree_small_02_diff_1k.jpg",
+      "sources/tree_small_02/textures/tree_small_02_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · tree_stump_01",
+    "slots": 15,
+    "source": "tree_stump_01 0",
+    "layer": 63,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/tree_stump_01/textures/tree_stump_01_arm_1k.jpg",
+      "sources/tree_stump_01/textures/tree_stump_01_diff_1k.jpg",
+      "sources/tree_stump_01/textures/tree_stump_01_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Scan · tree_stump_02",
+    "slots": 7,
+    "source": "tree_stump_02 0",
+    "layer": 69,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "扫描模型"
+    ],
+    "maps": [
+      "sources/tree_stump_02/textures/tree_stump_02_arm_1k.jpg",
+      "sources/tree_stump_02/textures/tree_stump_02_diff_1k.jpg",
+      "sources/tree_stump_02/textures/tree_stump_02_nor_gl_1k.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Seed hull",
+    "slots": 2,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.67954247,
+      0.40197778,
+      0.107023103
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Seed stalks · transmission",
+    "slots": 17552,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "草茎"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Shingle",
+    "slots": 14,
+    "source": "weathered_brown_planks",
+    "layer": 12,
+    "albedo": [
+      0.84,
+      0.79,
+      0.72
+    ],
+    "roughness": 0.91,
+    "metallic": 0.0,
+    "normal": 0.74,
+    "size": [
+      1.92,
+      1.92
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/weathered_brown_planks/Diffuse.jpg",
+      "sources/weathered_brown_planks/Rough.jpg",
+      "sources/weathered_brown_planks/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Slates",
+    "slots": 9,
+    "source": "roof_slates_02",
+    "layer": 6,
+    "albedo": [
+      0.47,
+      0.52,
+      0.61
+    ],
+    "roughness": 0.75,
+    "metallic": 0.16,
+    "normal": 0.92,
+    "size": [
+      3.12,
+      3.12
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/roof_slates_02/Diffuse.jpg",
+      "sources/roof_slates_02/Rough.jpg",
+      "sources/roof_slates_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Sod and root",
+    "slots": 52,
+    "source": "forest_ground_04",
+    "layer": null,
+    "albedo": [
+      1.372,
+      1.27,
+      1.04
+    ],
+    "roughness": 0.924,
+    "metallic": 0.0,
+    "normal": 0.96,
+    "size": [
+      3.15,
+      3.15
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/forest_ground_04/Diffuse.jpg",
+      "sources/forest_ground_04/Rough.jpg",
+      "sources/forest_ground_04/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Stands · bark",
+    "slots": 6,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.064803267,
+      0.031896033,
+      0.019382361
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Stands · canopy",
+    "slots": 6,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.799102738,
+      0.930110858,
+      0.644479682
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Tavern roof",
+    "slots": 22,
+    "source": "clay_roof_tiles_02",
+    "layer": 13,
+    "albedo": [
+      0.68,
+      0.66,
+      0.62
+    ],
+    "roughness": 0.94,
+    "metallic": 0.0,
+    "normal": 1.0,
+    "size": [
+      2.53,
+      2.53
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/clay_roof_tiles_02/Diffuse.jpg",
+      "sources/clay_roof_tiles_02/Rough.jpg",
+      "sources/clay_roof_tiles_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Timber",
+    "slots": 96,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.088655586,
+      0.040915197,
+      0.020288563
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Tuff",
+    "slots": 21,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.467783796,
+      0.40197778,
+      0.3515326
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Verde",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.095307467,
+      0.238397574,
+      0.191201683
+    ],
+    "roughness": 0.5,
+    "metallic": 0.52,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Wall",
+    "slots": 5,
+    "source": "medieval_blocks_02",
+    "layer": 7,
+    "albedo": [
+      0.91,
+      0.85,
+      0.79
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0,
+    "normal": 0.91,
+    "size": [
+      2.34,
+      2.34
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/medieval_blocks_02/Diffuse.jpg",
+      "sources/medieval_blocks_02/Rough.jpg",
+      "sources/medieval_blocks_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Weathered gravel",
+    "slots": 1,
+    "source": "aerial_ground_rock",
+    "layer": null,
+    "albedo": [
+      0.861,
+      0.91,
+      1.061
+    ],
+    "roughness": 0.831,
+    "metallic": 0.0,
+    "normal": 0.883,
+    "size": [
+      4.97,
+      4.97
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/aerial_ground_rock/Diffuse.jpg",
+      "sources/aerial_ground_rock/Rough.jpg",
+      "sources/aerial_ground_rock/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Wet silt",
+    "slots": 4,
+    "source": "aerial_mud_1",
+    "layer": null,
+    "albedo": [
+      0.82,
+      0.876,
+      0.913
+    ],
+    "roughness": 0.817,
+    "metallic": 0.0,
+    "normal": 0.771,
+    "size": [
+      8.0,
+      8.0
+    ],
+    "glow": null,
+    "types": [
+      "石木与金属"
+    ],
+    "maps": [
+      "sources/aerial_mud_1/Diffuse.jpg",
+      "sources/aerial_mud_1/Rough.jpg",
+      "sources/aerial_mud_1/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "prairie",
+    "name": "Window",
+    "slots": 69,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.024,
+      0.055,
+      0.068
+    ],
+    "roughness": 0.15,
+    "metallic": 0.67,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "窗玻璃"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "prairie",
+    "name": "Windows · firelight",
+    "slots": 30,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      1.0,
+      0.603827339,
+      0.20863687
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 1.25,
+    "types": [
+      "基础"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Air column · water vapour",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Banner · cardinal",
+    "slots": 15,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.313988713,
+      0.01850022,
+      0.01850022
+    ],
+    "roughness": 0.5,
+    "metallic": 0.21,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "常规"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Bastion · blue-grey slate",
+    "slots": 34,
+    "source": "roof_slates_02",
+    "layer": 6,
+    "albedo": [
+      0.493,
+      0.562,
+      0.593
+    ],
+    "roughness": 0.824,
+    "metallic": 0.236,
+    "normal": 0.671,
+    "size": [
+      2.36,
+      2.36
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/roof_slates_02/Diffuse.jpg",
+      "sources/roof_slates_02/Rough.jpg",
+      "sources/roof_slates_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Bedrock",
+    "slots": 9,
+    "source": "mossy_rock",
+    "layer": 56,
+    "albedo": [
+      0.78,
+      0.75,
+      0.735
+    ],
+    "roughness": 0.916,
+    "metallic": 0.097,
+    "normal": null,
+    "size": [
+      6.37,
+      6.37
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/mossy_rock/Diffuse.jpg",
+      "sources/mossy_rock/Rough.jpg",
+      "sources/mossy_rock/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Brass",
+    "slots": 37,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.29177065,
+      0.162029376,
+      0.072271851
+    ],
+    "roughness": 0.5,
+    "metallic": 0.73,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "常规"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Brunished edge",
+    "slots": 165,
+    "source": "rusty_metal_02",
+    "layer": 3,
+    "albedo": [
+      0.383,
+      0.211,
+      0.084
+    ],
+    "roughness": 0.55,
+    "metallic": 0.79,
+    "normal": null,
+    "size": [
+      1.71,
+      1.71
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/rusty_metal_02/Diffuse.jpg",
+      "sources/rusty_metal_02/Rough.jpg",
+      "sources/rusty_metal_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Canopy · cloudslope",
+    "slots": 12,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.55834039,
+      0.610495571,
+      0.456411023
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "常规"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Chalk rampart",
+    "slots": 307,
+    "source": "sandstone_blocks_05",
+    "layer": 14,
+    "albedo": [
+      1.059,
+      1.021,
+      0.857
+    ],
+    "roughness": 0.817,
+    "metallic": 0.336,
+    "normal": null,
+    "size": [
+      2.93,
+      2.93
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/sandstone_blocks_05/Diffuse.jpg",
+      "sources/sandstone_blocks_05/Rough.jpg",
+      "sources/sandstone_blocks_05/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Chalk · patchwork courses",
+    "slots": 46,
+    "source": "medieval_blocks_02",
+    "layer": 7,
+    "albedo": [
+      1.437,
+      1.37,
+      1.248
+    ],
+    "roughness": 0.814,
+    "metallic": 0.043,
+    "normal": 0.86,
+    "size": [
+      0.48,
+      0.556
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/medieval_blocks_02/Diffuse.jpg",
+      "sources/medieval_blocks_02/Rough.jpg",
+      "sources/medieval_blocks_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Cinabrese",
+    "slots": 119,
+    "source": "clay_roof_tiles_02",
+    "layer": 13,
+    "albedo": [
+      0.893,
+      0.284,
+      0.211
+    ],
+    "roughness": 0.725,
+    "metallic": 0.46,
+    "normal": null,
+    "size": [
+      1.346,
+      1.346
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/clay_roof_tiles_02/Diffuse.jpg",
+      "sources/clay_roof_tiles_02/Rough.jpg",
+      "sources/clay_roof_tiles_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus",
+    "slots": 10,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.001",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.510",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.643",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.690",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.720",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.743",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.744",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.786",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.830",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.860",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.910",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.913",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.921",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.951",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.963",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.969",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.981",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cirrus · 0.987",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cumulus congestus",
+    "slots": 45,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cumulus congestus · 0.693",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cumulus congestus · 0.772",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cumulus congestus · 0.781",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cumulus congestus · 0.799",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Cumulus congestus · 0.867",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Dressed schist",
+    "slots": 39,
+    "source": "medieval_wall_02",
+    "layer": 15,
+    "albedo": [
+      0.761,
+      0.793,
+      0.844
+    ],
+    "roughness": 0.799,
+    "metallic": 0.13,
+    "normal": 0.87,
+    "size": [
+      1.43,
+      1.86
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/medieval_wall_02/Diffuse.jpg",
+      "sources/medieval_wall_02/Rough.jpg",
+      "sources/medieval_wall_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Fir tips",
+    "slots": 130,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.064803267,
+      0.093058963,
+      0.031896033
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "林冠"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Fired clay · gables",
+    "slots": 28,
+    "source": "clay_roof_tiles_02",
+    "layer": 13,
+    "albedo": [
+      1.091,
+      0.863,
+      0.671
+    ],
+    "roughness": 0.812,
+    "metallic": 0.1,
+    "normal": 0.689,
+    "size": [
+      1.16,
+      1.16
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/clay_roof_tiles_02/Diffuse.jpg",
+      "sources/clay_roof_tiles_02/Rough.jpg",
+      "sources/clay_roof_tiles_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Garden · cliff",
+    "slots": 113,
+    "source": "aerial_grass_rock",
+    "layer": 8,
+    "albedo": [
+      0.781,
+      1.29,
+      0.671
+    ],
+    "roughness": 0.86,
+    "metallic": 0.0,
+    "normal": null,
+    "size": [
+      1.98,
+      1.98
+    ],
+    "glow": null,
+    "types": [
+      "山脊草地"
+    ],
+    "maps": [
+      "sources/aerial_grass_rock/Diffuse.jpg",
+      "sources/aerial_grass_rock/Rough.jpg",
+      "sources/aerial_grass_rock/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Gilt",
+    "slots": 25,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.539479489,
+      0.309468923,
+      0.088655586
+    ],
+    "roughness": 0.5,
+    "metallic": 0.79,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "常规"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Keel · cliff",
+    "slots": 103,
+    "source": "rock_pitted_mossy",
+    "layer": 10,
+    "albedo": [
+      0.398,
+      0.513,
+      0.597
+    ],
+    "roughness": 0.743,
+    "metallic": 0.296,
+    "normal": null,
+    "size": [
+      8.591,
+      8.591
+    ],
+    "glow": null,
+    "types": [
+      "基座悬岩"
+    ],
+    "maps": [
+      "sources/rock_pitted_mossy/Diffuse.jpg",
+      "sources/rock_pitted_mossy/Rough.jpg",
+      "sources/rock_pitted_mossy/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Lime joints · rain",
+    "slots": 42,
+    "source": "old_stone_wall_02",
+    "layer": 4,
+    "albedo": [
+      1.511,
+      1.371,
+      1.231
+    ],
+    "roughness": 0.887,
+    "metallic": 0.09,
+    "normal": 0.871,
+    "size": [
+      2.871,
+      2.36
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/old_stone_wall_02/Diffuse.jpg",
+      "sources/old_stone_wall_02/Rough.jpg",
+      "sources/old_stone_wall_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Meridian · silvered iron",
+    "slots": 271,
+    "source": "rusty_metal_02",
+    "layer": 3,
+    "albedo": [
+      0.44,
+      0.531,
+      0.59
+    ],
+    "roughness": 0.655,
+    "metallic": 0.73,
+    "normal": null,
+    "size": [
+      1.93,
+      1.93
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/rusty_metal_02/Diffuse.jpg",
+      "sources/rusty_metal_02/Rough.jpg",
+      "sources/rusty_metal_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Pale watercourse",
+    "slots": 28,
+    "source": "mossy_stone_wall",
+    "layer": 5,
+    "albedo": [
+      1.474,
+      1.411,
+      1.295
+    ],
+    "roughness": 0.743,
+    "metallic": 0.09,
+    "normal": 0.936,
+    "size": [
+      3.66,
+      3.66
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/mossy_stone_wall/Diffuse.jpg",
+      "sources/mossy_stone_wall/Rough.jpg",
+      "sources/mossy_stone_wall/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Patina",
+    "slots": 8,
+    "source": "rusty_metal_02",
+    "layer": 3,
+    "albedo": [
+      0.25,
+      0.31,
+      0.32
+    ],
+    "roughness": 0.63,
+    "metallic": 0.73,
+    "normal": 0.6,
+    "size": [
+      3.9,
+      4.2
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/rusty_metal_02/Diffuse.jpg",
+      "sources/rusty_metal_02/Rough.jpg",
+      "sources/rusty_metal_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Recess · windows",
+    "slots": 240,
+    "source": "medieval_wall_02",
+    "layer": 15,
+    "albedo": [
+      0.34,
+      0.439,
+      0.533
+    ],
+    "roughness": 0.773,
+    "metallic": 0.267,
+    "normal": null,
+    "size": [
+      1.111,
+      1.111
+    ],
+    "glow": null,
+    "types": [
+      "深窗"
+    ],
+    "maps": [
+      "sources/medieval_wall_02/Diffuse.jpg",
+      "sources/medieval_wall_02/Rough.jpg",
+      "sources/medieval_wall_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Ruby · glazed cinnabar",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.439657174,
+      0.020288563,
+      0.011612245
+    ],
+    "roughness": 0.5,
+    "metallic": 0.395,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [
+      "红色琉璃"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Stratified slate",
+    "slots": 32,
+    "source": "medieval_wall_02",
+    "layer": 15,
+    "albedo": [
+      0.719,
+      0.817,
+      0.874
+    ],
+    "roughness": 0.946,
+    "metallic": 0.15,
+    "normal": 0.746,
+    "size": [
+      0.897,
+      0.96
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/medieval_wall_02/Diffuse.jpg",
+      "sources/medieval_wall_02/Rough.jpg",
+      "sources/medieval_wall_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Streaked bronze",
+    "slots": 28,
+    "source": "rusty_metal_02",
+    "layer": 3,
+    "albedo": [
+      0.426,
+      0.714,
+      0.67
+    ],
+    "roughness": 0.667,
+    "metallic": 0.643,
+    "normal": 0.82,
+    "size": [
+      0.714,
+      0.807
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/rusty_metal_02/Diffuse.jpg",
+      "sources/rusty_metal_02/Rough.jpg",
+      "sources/rusty_metal_02/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Sunbreak",
+    "slots": 45,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Sunbreak · 0.317",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Sunbreak · 0.319",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Sunbreak · 0.422",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Sunbreak · 0.633",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Sunbreak · 0.640",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Sunbreak · 0.677",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Sunbreak · 0.825",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Sunbreak · 0.831",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Sunbreak · 0.891",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Sunbreak · 0.924",
+    "slots": 1,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.800000012,
+      0.800000012,
+      0.800000012
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": null,
+    "types": [],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Verdigris bronze",
+    "slots": 210,
+    "source": "medieval_blocks_03",
+    "layer": 2,
+    "albedo": [
+      0.69,
+      1.14,
+      1.28
+    ],
+    "roughness": 0.641,
+    "metallic": 0.623,
+    "normal": null,
+    "size": [
+      1.68,
+      1.68
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/medieval_blocks_03/Diffuse.jpg",
+      "sources/medieval_blocks_03/Rough.jpg",
+      "sources/medieval_blocks_03/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Weathered coping",
+    "slots": 12,
+    "source": "rock_pitted_mossy",
+    "layer": 10,
+    "albedo": [
+      0.782,
+      0.883,
+      0.871
+    ],
+    "roughness": 0.833,
+    "metallic": 0.18,
+    "normal": 0.917,
+    "size": [
+      1.651,
+      1.376
+    ],
+    "glow": null,
+    "types": [
+      "风化表面"
+    ],
+    "maps": [
+      "sources/rock_pitted_mossy/Diffuse.jpg",
+      "sources/rock_pitted_mossy/Rough.jpg",
+      "sources/rock_pitted_mossy/nor_gl.jpg"
+    ]
+  },
+  {
+    "stage": "tower",
+    "name": "Windows · amber",
+    "slots": 179,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      1.0,
+      0.564711506,
+      0.165132195
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 3.6,
+    "types": [
+      "窗灯"
+    ],
+    "maps": []
+  },
+  {
+    "stage": "tower",
+    "name": "Windows · white",
+    "slots": 99,
+    "source": null,
+    "layer": null,
+    "albedo": [
+      0.434153636,
+      0.760524505,
+      1.0
+    ],
+    "roughness": null,
+    "metallic": null,
+    "normal": null,
+    "size": null,
+    "glow": 1.31,
+    "types": [
+      "窗灯"
+    ],
+    "maps": []
+  }
+]

@@ -1,0 +1,57 @@
+{
+  "checked_local_links": 81,
+  "game_start": "res://scenes/Aincrad.tscn",
+  "passing_test_groups": 14,
+  "godot_views": 110,
+  "atlas": {
+    "unique_frames": 35,
+    "pictures": 97,
+    "audio_views": 7
+  },
+  "movie": {
+    "frames": 2160,
+    "size": [
+      3840,
+      2160
+    ],
+    "frame_rate": 24,
+    "seconds": 90,
+    "chapter_count": 14,
+    "sha256": "fe587b6e39e6fc8f16893dcf66ed29757dabf7c684e13b8624e1280beba1a232",
+    "sound": {
+      "input_i": "-16.10",
+      "input_tp": "-1.89",
+      "input_lra": "8.00",
+      "input_thresh": "-26.36"
+    }
+  },
+  "source_files": 352,
+  "blend_sha256": "276079a9bbae4c5cfc3e5aeebeb0da9ec0fdd60e88d8ae6334f979b83f00e3c5",
+  "atlas_sha256": "5da11fc52e5c0ca64826f4866f40a2cca3e5357a2470cea1af9d4409291d9229",
+  "game_source_sha256": {
+    "art/music/aincrad/hymn.res": "03db5b7c147947a934101e0c9d473a2b0e974d0a019184fbc72811436df11e94",
+    "art/music/aincrad/stride.res": "6da9e1d00a32abd7d9c34ce725c51c315baf6e43034e088f046a26526ac5fffe",
+    "art/music/aincrad/summit.res": "b024e69deabeca5c3d615bc51eed3f3db26208651a451e1877816af587d3fc21",
+    "scenes/Aincrad.tscn": "9c12ff9e2a4e30a0099335b3e8767c16fbe6575f855000c3a465188668b10385",
+    "scripts/aincrad.gd": "4d967036cd9646a31a3f3eefe52945d8de663c46c17229e396249a43dbaf1b4c",
+    "scripts/world/aincrad/census.gd": "e3f54f4cc9c06b8d44efc6dd8f54be7964319f5b0e45b29199f9184771d3a2f7",
+    "scripts/world/aincrad/film_look.gd": "1dc4a26fb1f609392bf18bac73deab00ce7a70c268c2f32c2983f47cda5e4a0c",
+    "scripts/world/aincrad/first_floor.gd": "98c3b3247c9805c35999adde7c0c87fe0d5467df7b998e8917e52c69d10c462f",
+    "scripts/world/aincrad/geography.gd": "48fd4faaf7b0d652219d88b8905706de3a34ffe37dd84ffdb92fce837a69619e",
+    "scripts/world/aincrad/lake.gd": "e98cc59bda580039afa7c8c3b0b3cfd4782acc193579963ec0b67b50db4c27ec",
+    "scripts/world/aincrad/lake_reflection.gd": "9d35d496f050561c5cb779b50e73ca95c6ee721a3f73451de228b0547af7505d",
+    "scripts/world/aincrad/lookout.gd": "c482508375ee7ea9e9909bab08e860e0b4907a2590719b42dfc11fe6108e241e",
+    "scripts/world/aincrad/orchestra.gd": "669a49e381e4255ad7cd690593496dc787e2f6967717af8d648c86df4ca13786",
+    "scripts/world/aincrad/pasture.gd": "bc8d72be6db14408bc301834b09002152ecae706ed7a47b0eaf80b42dfdf6645",
+    "scripts/world/aincrad/woodland.gd": "e405790f9f6e80828b6ba9e42653f4e98aa68e4ecb1cadaf0859211ddad46718",
+    "shaders/aincrad_air.gdshader": "6f6f6ed172d012f34eede56aca881108ae2e39f6cd55405b9d21bc557e3b50a8",
+    "shaders/aincrad_floor.gdshader": "2379040bf7e5a57d07a2ef52fd4cf700fbb97c276e89d60fb1f1ab6ae420d0b2",
+    "shaders/aincrad_grass.gdshader": "99ef9455faff59017773bb4ce54149c0be30911ef68080cf1b8a12dd65e59a55",
+    "shaders/aincrad_paths.gdshaderinc": "90644b66d5b0a3f6899c8c02bedd4bdd5e7aa0b8b268333339dbf67e1db93d8c",
+    "shaders/aincrad_prism.gdshader": "7fe0b71eb87d072245b0934c875e89fac74c45ae73d3c5840be6fd75fde77fea",
+    "shaders/aincrad_prism.gdshaderinc": "47bd26460a7874ac2548c5c5ebcf2c4d86af6d9b67ee43c4b8eb19f7abf9d99b",
+    "shaders/aincrad_surface.gdshader": "536751108d662f5f6e8566c5bcac4a89cacecee42a22a8669bfb1c30cf788e39",
+    "shaders/aincrad_water.gdshader": "c447c0553b8b70f964028d3427ce08a80e3e86a00bca070b59b76647af3f95a9",
+    "shaders/sky.gdshader": "707774c3c5ae5dacb846b7a2dc4d84212f97e31f10f0c02c236cf6749186c7b1"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "max_abs_dry_error": 1.1920928955078125e-07,
+  "tracks": [
+    {
+      "name": "hymn",
+      "frames": 4320000,
+      "channels": 2,
+      "rate": 48000,
+      "peak": 0.3880578875541687,
+      "mp3_sha256": "09e3790d0ea17a6c86112576a07c7bcf7630affd874ed7d68e22e343b5b6eebf"
+    },
+    {
+      "name": "stride",
+      "frames": 4320000,
+      "channels": 2,
+      "rate": 48000,
+      "peak": 0.7963282465934753,
+      "mp3_sha256": "15c104856052638cc47ffd8e90c1402e6ac7dddbf1d515caef9db2e1e52b0c6b"
+    },
+    {
+      "name": "summit",
+      "frames": 4320000,
+      "channels": 2,
+      "rate": 48000,
+      "peak": 0.41334572434425354,
+      "mp3_sha256": "032b1cabd27a2e8fc2a6f0ef1213f5a28171d0d5fca50eaa169206d2f545badf"
+    }
+  ],
+  "decoded_sum": {
+    "input_i": "-18.42",
+    "input_tp": "-1.14",
+    "input_lra": "9.90",
+    "input_thresh": "-28.79",
+    "output_i": "-14.72",
+    "output_tp": "-1.75",
+    "output_lra": "7.10",
+    "output_thresh": "-24.85",
+    "normalization_type": "dynamic",
+    "target_offset": "-1.78"
+  }
+}

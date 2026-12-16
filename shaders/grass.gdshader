@@ -9,6 +9,7 @@ uniform float arrival_radius=-1.;
 uniform vec2 foot_offset=vec2(0.);
 uniform float opening=1.;
 uniform bool petals=false;
+uniform bool first_floor_light=false;
 uniform bool bloom_only=false;
 uniform vec3 step_point=vec3(0.,-100.,0.);
 uniform vec4 gust=vec4(0.);
@@ -57,6 +58,16 @@ void vertex(){
 	float colour=.73+.10*sin(origin.x*.63+origin.z*.29)+.07*cos(origin.z*.73-origin.x*.48)+wind*.19;
 	vec3 c=pow(COLOR.rgb,vec3(1.74))*mix(vec3(.38,.49,.51),vec3(1.28,1.26,.84),tip)*colour;
 	if(petals){c=mix(vec3(.06,.27,.047),COLOR.rgb,smoothstep(.78,.87,tip));}
+	if(first_floor_light && voyage_light.w<.0){
+		float dry=.5+.22*sin(origin.x*.31+origin.z*.25)+.14*cos(origin.x*.735-origin.z*.341);
+		vec3 summer=mix(vec3(.059,.144,.041),vec3(.284,.291,.081),dry);
+		if(petals){
+			float hue=dot(c,vec3(.262,.647,.091));
+			c=mix(c,vec3(hue),.427)*(.419+.393*tip);
+		}else{
+			c=mix(c,summer*mix(.22,1.16,tip)*(.72+colour*.41),.763);
+		}
+	}
 	if(voyage_light.w>=0.)c=field_palette(c,origin);
 	tint=mix(c,vec3(.55,.79,.89),state.g*.84);
 }

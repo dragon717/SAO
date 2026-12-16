@@ -1,0 +1,113 @@
+[
+  {
+    "name": "aincrad_play",
+    "code": 0,
+    "ok": true,
+    "time_s": 5.87,
+    "conclusion": "Aincrad play 121 passed, 0 failed",
+    "errors": []
+  },
+  {
+    "name": "aincrad_xr",
+    "code": 0,
+    "ok": true,
+    "time_s": 3.73,
+    "conclusion": "Aincrad XR 32 checks, 0 failed",
+    "errors": []
+  },
+  {
+    "name": "aincrad_woodland",
+    "code": 0,
+    "ok": true,
+    "time_s": 3.99,
+    "conclusion": "WOODLAND 13 checks, 0 failed",
+    "errors": []
+  },
+  {
+    "name": "architecture",
+    "code": 0,
+    "ok": true,
+    "time_s": 0.52,
+    "conclusion": "17 architecture checks, 0 failed",
+    "errors": []
+  },
+  {
+    "name": "doorway",
+    "code": 0,
+    "ok": true,
+    "time_s": 3.52,
+    "conclusion": "6 door checks, 0 failed",
+    "errors": []
+  },
+  {
+    "name": "guests",
+    "code": 0,
+    "ok": true,
+    "time_s": 5.66,
+    "conclusion": "28 visitor checks, 0 failed",
+    "errors": []
+  },
+  {
+    "name": "sorcery",
+    "code": 0,
+    "ok": true,
+    "time_s": 4.14,
+    "conclusion": "25 sorcery checks, 0 failed",
+    "errors": []
+  },
+  {
+    "name": "sky_rite",
+    "code": 0,
+    "ok": true,
+    "time_s": 5.06,
+    "conclusion": "27 sky rite checks, 0 failed",
+    "errors": []
+  },
+  {
+    "name": "sandbox",
+    "code": 0,
+    "ok": true,
+    "time_s": 4.48,
+    "conclusion": "56 checks, 0 failed",
+    "errors": []
+  },
+  {
+    "name": "xr_controls",
+    "code": 0,
+    "ok": true,
+    "time_s": 2.68,
+    "conclusion": "71 XR checks, 0 failed",
+    "errors": []
+  },
+  {
+    "name": "howl",
+    "code": 0,
+    "ok": true,
+    "time_s": 3.14,
+    "conclusion": "23 Howl checks, 0 failed",
+    "errors": []
+  },
+  {
+    "name": "howl_xr",
+    "code": 0,
+    "ok": true,
+    "time_s": 2.31,
+    "conclusion": "21 XR helm checks, 0 failed",
+    "errors": []
+  },
+  {
+    "name": "howl_cabin",
+    "code": 0,
+    "ok": true,
+    "time_s": 15.62,
+    "conclusion": "HOWL CABIN 0 failed",
+    "errors": []
+  },
+  {
+    "name": "aincrad_music",
+    "ok": true,
+    "code": 0,
+    "conclusion": "Aincrad orchestra 18 checks, 0 failed",
+    "errors": []
+  }
+]

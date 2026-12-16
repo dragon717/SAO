@@ -16,6 +16,12 @@ const RAIL_SIGN:=Vector3(5.16,.0,-3.58)
 var site:Excursion:
 	get: return land as Excursion
 var place := "meadow"
+var home_title:="风见原野"
+var home_region:="风见原野"
+var trial_hint:="靠近青色水晶接受委托"
+var trial_tour:="靠近青色水晶，打开 Quest 接受讨伐。"
+var home_caption:="Windward Meadow"
+var connect_label:="连接原野"
 var sleeping_places := {}
 var scene_root := Node3D.new()
 var journal: Array[String] = []
@@ -152,7 +158,7 @@ func _ready() -> void:
 	var started:=Time.get_ticks_msec()
 	if staged:
 		mode="loading"
-		loading_detail="正在载入风见原野"
+		loading_detail="正在载入"+home_title
 		hud.queue_redraw()
 		if DisplayServer.get_name()!="headless": await RenderingServer.frame_post_draw
 		await get_tree().process_frame
@@ -426,8 +432,8 @@ func travel_to(destination: String) -> bool:
 		_meadow_light()
 	if site: site.embark(self)
 	begin()
-	note({"coast":"风见海岸 · "+("准备乘车" if xr_active() else "E 上车   T 夕照"),"arena":"已转移至回廊竞技场","room":"已进入现实空间试炼","meadow":"已返回风见原野"}[place])
-	if place!="room":link.words.say({"meadow":"风见原野","arena":"回廊竞技场","coast":"风见海岸"}[place],link.view(self))
+	note({"coast":"风见海岸 · "+("准备乘车" if xr_active() else "E 上车   T 夕照"),"arena":"已转移至回廊竞技场","room":"已进入现实空间试炼","meadow":"已返回"+home_region}[place])
+	if place!="room":link.words.say({"meadow":home_region,"arena":"回廊竞技场","coast":"风见海岸"}[place],link.view(self))
 	return true
 
 func _arena_grade() -> Texture3D:

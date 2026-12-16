@@ -135,6 +135,9 @@ func sample(game,feet:Vector3) -> float:
 			if distance>4.6: continue
 			var w:=1.-smoothstep(.8,4.6,distance)
 			weights+=w
+			if not Rect2i(0,0,game.land.SIZE,game.land.SIZE).has_point(q):
+				if game.land.FirstFloor.in_lake(p.x,p.y):amount+=w
+				continue
 			if game.land.image.get_pixelv(q).g>.5: continue
 			if game.land.shore(p.x,p.y)<0.:
 				amount+=w

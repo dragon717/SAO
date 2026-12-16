@@ -14,6 +14,7 @@ var curvature:=PackedFloat32Array()
 var wet:=PackedByteArray()
 var blocked:=PackedByteArray()
 var material:ShaderMaterial
+var lake:RefCounted
 var surface:ImageTexture
 var row_start:=L
 var row_end:=-1
@@ -45,12 +46,14 @@ func index_at(land,p:Vector3) -> int:
 	return row*W+col if col>=1 and col<W-1 and row>=1 and row<L-1 else -1
 
 func depth(land,p:Vector3) -> float:
+	if lake and lake.contains(p):return lake.depth(p)
 	if absf(p.x-land.stream_x(p.z))>3.2 or land.shore(p.x,p.z)>=0.: return 0.
 	if land.ice_tiles.has(land.cell_at(p)): return 0.
 	var i:=index_at(land,p)
 	return maxf(0.,land.WATER_Y+(h[i] if i>=0 else 0.)-p.y)
 
 func flow(land,p:Vector3) -> Vector3:
+	if lake and lake.contains(p):return Vector3.ZERO
 	var slope:float=(land.stream_x(p.z+.1)-land.stream_x(p.z-.1))*5.
 	return Vector3(slope,0,1).normalized()*lerpf(.09,.54,smoothstep(.0,1.7,-land.shore(p.x,p.z)))
 
@@ -68,6 +71,13 @@ func freeze_cell(land,cell:Vector2i,frozen:bool) -> void:
 				curvature[i]=0.
 
 func disturb(land,p:Vector3,power:float,radius:=.32) -> bool:
+	if lake and lake.contains(p):
+		lake.disturb(p,power,radius)
+		var volume:=minf(1.,absf(power)*(.14+.26*radius))
+		if volume>=noise_strength:
+			noise_strength=volume
+			noise_at=p
+		return true
 	var idx:=index_at(land,p)
 	if idx<0 or wet[idx]==0 or blocked[idx]!=0 or land.ice_tiles.has(land.cell_at(p)): return false
 	var loudness:=minf(1.,absf(power)*(.14+.26*radius))
@@ -99,6 +109,7 @@ func _integrate() -> void:
 
 func advance(dt:float) -> void:
 	noise_strength=move_toward(noise_strength,0.,dt*.54)
+	if lake:lake.advance(dt)
 	if row_end<row_start: return
 	carry=minf(carry+dt,STEP*4.)
 	if carry<STEP: return
@@ -117,13 +128,15 @@ func feet(land,p:Vector3,impact:float) -> void:
 		last_feet=p
 
 func finger(land,key:StringName,p:Variant,dt:float) -> void:
-	if p==null or absf(p.y-land.WATER_Y)>.25 or land.shore(p.x,p.z)>=0.:
+	var on_lake:bool=p!=null and lake!=null and lake.contains(p)
+	var level:float=land.FirstFloor.WATER if on_lake else land.WATER_Y
+	if p==null or absf(p.y-level)>.25 or (not on_lake and land.shore(p.x,p.z)>=0.):
 		last_tips.erase(key)
 		return
 	if last_tips.has(key):
 		var before:Vector3=last_tips[key]
 		var step:=before.distance_to(p)
-		if step<=.18 and step>.001 and minf(before.y,p.y)<=land.WATER_Y+.015 and maxf(before.y,p.y)>=land.WATER_Y-.075:
+		if step<=.18 and step>.001 and minf(before.y,p.y)<=level+.015 and maxf(before.y,p.y)>=level-.075:
 			disturb(land,p,clampf(step/maxf(.005,dt),0.,2.)*(-.32 if p.y<before.y else .19),.26)
 	last_tips[key]=p
 
@@ -151,11 +164,15 @@ func buoyancy(land,ruins,dt:float) -> void:
 	body_contacts=contacts
 
 func capture() -> Dictionary:
-	if row_start>row_end: return {}
-	return {"start":row_start,"end":row_end,"h":h.slice(row_start*W,(row_end+1)*W),
-		"v":v.slice(row_start*W,(row_end+1)*W),"carry":carry}
+	var result:Dictionary={}
+	if row_start<=row_end:
+		result={"start":row_start,"end":row_end,"h":h.slice(row_start*W,(row_end+1)*W),
+			"v":v.slice(row_start*W,(row_end+1)*W),"carry":carry}
+	if lake and lake.active:result["lake"]=lake.capture()
+	return result
 
 func restore(frame:Dictionary) -> void:
+	if lake:lake.restore(frame.get("lake",{}))
 	noise_strength=0.
 	h.fill(0.)
 	v.fill(0.)

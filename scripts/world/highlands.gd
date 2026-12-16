@@ -50,7 +50,6 @@ static func material(distance:float) -> ShaderMaterial:
 
 static func build(land) -> void:
 	_bluffs(land)
-	for band in 2: _range(land,band)
 
 static func _bluffs(land) -> void:
 	var random:=RandomNumberGenerator.new()
@@ -58,6 +57,7 @@ static func _bluffs(land) -> void:
 	var st:=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for ridge:Vector4 in RIDGES:
+		if ridge.y>27.:continue
 		var bearing:=random.randf_range(.0,TAU)
 		var axis:=Vector2(cos(bearing),sin(bearing))
 		for k in 23:
@@ -103,31 +103,3 @@ static func _bluffs(land) -> void:
 	var rocks:=Art.model(land,st.commit(),Vector3.ZERO,material(.0))
 	rocks.name="Ridgetops"
 	rocks.create_trimesh_collision()
-
-static func _range(land,band:int) -> void:
-	# A folded slope with independent depth at each radius. Leave the two
-	# river exits and the view of the city open between the peaks.
-	const N:=512
-	const ROWS:=10
-	var st:=SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for row in ROWS+1:
-		var u:=float(row)/ROWS
-		for i in N+1:
-			var a:=TAU*i/N
-			var t:=a+.87*band+.024*sin(3.*a+u*6.)
-			var summit:=absf(sin(t*3.+.42))*absf(cos(t*4.-1.29))
-			var fold:=.153*cos(165.*t+u*13.)+sin(t*18.+u*1.7)+.44*cos(t*47.+u)+.23*sin(t*109.)
-			var gap:=smoothstep(.0,.42,absf(cos(a)-.14))
-			var h:=(9.+band*14.+summit*(18.+band*24.)+fold*4.8)*lerpf(.32,1.,gap)
-			var r:=lerpf(63.+band*36.,101.+band*40.,u)+4.*fold
-			var y:=lerpf(-8.,h,pow(u,1.37))+1.28*fold
-			if i%3==0: y+=.32*sin(87.*t+u*8.)
-			st.add_vertex(Vector3(cos(a)*r,y,sin(a)*r))
-			if row<ROWS and i<N:
-				var k:=row*(N+1)+i
-				for j in [k,k+N+1,k+1,k+1,k+N+1,k+N+2]: st.add_index(j)
-	st.generate_normals()
-	var mountains:=Art.model(land,st.commit(),Vector3.ZERO,material(float(band+1)))
-	mountains.name="Highland%d"%band
-	mountains.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

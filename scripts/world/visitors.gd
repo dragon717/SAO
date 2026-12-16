@@ -176,7 +176,7 @@ func step(dt:float,eye:Transform3D,life=null) -> void:
 		if life and not life.interactable(i): continue
 		local_time[i]+=dt
 		response[i]=maxf(0.,response[i]-dt)
-		var delta:=eye.origin-actors[i].position
+		var delta:=eye.origin-actors[i].global_position
 		var change:=wrapf(atan2(delta.x,delta.z)-float(YAWS[i]),-PI,PI)
 		if delta.length()>7.5: change=0.
 		var yaw:float=YAWS[i]+clampf(change,-.98,.98)

@@ -9,6 +9,7 @@ const SECOND:=3.96
 var age:=0.
 var radius:=0.
 var center:=Vector3.ZERO
+var seed_origin:=Vector3.ZERO
 var heading:=0.
 var anchored:=false
 var started:=false
@@ -24,6 +25,7 @@ var seeds:Array[Node3D]=[]
 
 func setup(game) -> void:
 	started=true
+	seed_origin=game.land.seedlings.position
 	seeds.assign(game.guests.sprites.slice(3))
 	shadows.resize(seeds.size())
 	field=Node3D.new()
@@ -118,8 +120,8 @@ func _anchor(game) -> bool:
 	center=Vector3(origin.x,game.land.height_at(origin.x,origin.z),origin.z)
 	field.position=center
 	field.rotation.y=heading
-	game.land.seedlings.position=center-game.spawn_point()
-	var offset:Vector3=center-game.spawn_point()
+	game.land.seedlings.position=seed_origin+center-game.spawn_point()
+	var offset:Vector3=seed_origin+center-game.spawn_point()
 	blades.set_shader_parameter("foot_offset",Vector2(offset.x,offset.z))
 	if flowers:flowers.set_shader_parameter("foot_offset",Vector2(offset.x,offset.z))
 	ground.set_shader_parameter("rim_only",hidden.is_empty())
@@ -166,7 +168,7 @@ func step(game,dt:float) -> void:
 		var look:=eye-point
 		seed.rotation=Vector3(-atan2(look.y,Vector2(look.x,look.z).length()),atan2(look.x,look.z),sin(t*8.+i)*.24)
 		seed.scale=Vector3.ONE*maxf(.001,size)
-		seed.position=point-seed.basis.y*.041
+		seed.global_position=point-seed.global_basis.y*.041
 		shadows[i]=Vector4(point.x,point.z,hop,size)
 		if previous<launch and member==0:
 			game.sound.field.hit(&"glass",seed.global_position,-17.,1.26+.28*group,5.)

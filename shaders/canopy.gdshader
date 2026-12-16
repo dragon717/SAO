@@ -4,6 +4,7 @@ render_mode cull_disabled,world_vertex_coords,diffuse_lambert_wrap,specular_disa
 #include "res://shaders/meadow_wind.gdshaderinc"
 uniform sampler2D foliage : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool fir=false;
+uniform bool first_floor_light=false;
 varying vec3 tint;
 void vertex(){
 	float lift=1.-UV.y;
@@ -17,6 +18,10 @@ void fragment(){
 	ALPHA=leaf.a;
 	ALPHA_SCISSOR_THRESHOLD=fir?.4:.54;
 	vec3 pigment=leaf.rgb*tint;
+	if(first_floor_light && voyage_light.w<.0){
+		vec3 grey=vec3(dot(pigment,vec3(.219,.699,.082)));
+		pigment=mix(pigment,grey,.231)*vec3(.86,.757,.827);
+	}
 	ALBEDO=pigment*1.12;
 	ROUGHNESS=.92;
 	EMISSION=pigment*vec3(.06,.1,.14);

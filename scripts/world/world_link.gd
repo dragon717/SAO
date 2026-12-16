@@ -78,7 +78,7 @@ func step(game,dt:float) -> void:
 	clock+=dt
 	glass.set_shader_parameter("age",clock)
 	if clock>=4.84:screen.hide()
-	if before<4.26 and clock>=4.26:words.say("风见原野",initial,3.25)
+	if before<4.26 and clock>=4.26:words.say(game.home_title,initial,3.25)
 	if clock>=5.28:
 		motes.hide()
 		active=false

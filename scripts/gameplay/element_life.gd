@@ -162,8 +162,8 @@ func environmental_tick(game,dt:float) -> void:
 		if s.w<=0.: continue
 		var foot:=actors[i].global_position
 		var cell:Vector2i=land.cell_at(foot)
-		if not Rect2i(0,0,land.SIZE,land.SIZE).has_point(cell): continue
-		var surface:Color=land.image.get_pixelv(cell)
+		var mapped:=Rect2i(0,0,land.SIZE,land.SIZE).has_point(cell)
+		var surface:Color=land.image.get_pixelv(cell) if mapped else Color.BLACK
 		var wet:bool=game.place=="meadow" and land.shore(foot.x,foot.z)<0. and foot.y<land.WATER_Y+.08
 		cooldown[i]=maxf(0.,cooldown[i]-dt)
 		s.x=maxf(0.,s.x-dt*.26)

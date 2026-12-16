@@ -2,6 +2,7 @@ extends Node3D
 
 const Art = preload("res://scripts/world/art.gd")
 const Highlands=preload("res://scripts/world/highlands.gd")
+const FirstFloor=preload("res://scripts/world/aincrad/geography.gd")
 const SIZE := 128
 const WATER_Y := -0.17
 const ASH := Color(1, 0, 0)
@@ -39,6 +40,7 @@ static func river_width(z:float,side:float) -> float:
 	return 2.49+variation*smoothstep(.9,3.,absf(z+4.8))
 
 static func shore(x:float,z:float) -> float:
+	if z>=32. or z<=-64.:return 99.
 	var dx:=x-stream_x(z)
 	return absf(dx)-river_width(z,signf(dx))
 
@@ -46,10 +48,13 @@ static func sand_width(z:float,side:float) -> float:
 	return .80+.17*sin(z*1.7+side*3.)+.14*cos(z*.46+side*2.)+.44*maxf(0.,-side*sin(z*.13))
 
 static func height_at(x: float, z: float) -> float:
+	if x<=-64. or x>=64. or z<=-64. or z>=32.:return FirstFloor.at(x,z)
 	var edge:=shore(x,z)
-	if edge<0.:
-		return WATER_Y-.98*pow(smoothstep(0.,2.38,-edge),.82)
-	return lerpf(WATER_Y,0.,smoothstep(0.,.91,edge))+Highlands.hills(x,z,edge)
+	var height:=WATER_Y-.98*pow(smoothstep(0.,2.38,-edge),.82) if edge<0. else lerpf(WATER_Y,0.,smoothstep(0.,.91,edge))+Highlands.hills(x,z,edge)
+	# The inner valley uses the original high resolution water simulation.
+	# Fade to the level datum of the surrounding 16 m height grid at all four seams.
+	var rim:=minf(minf(64.-absf(x),64.+z),32.-z)
+	return height*smoothstep(0.,5.,rim)
 
 func path_distance(x: float, z: float) -> float:
 	return minf(absf(x - 1.8 * sin(z * 0.14)), absf(z + 4 + 1.35 * sin(x * 0.26)))
@@ -137,7 +142,6 @@ func generate_source() -> void:
 	_grass()
 	rng.state=-8693165578803020729 # original tree distribution independent of grass density
 	_scenery()
-	_floating_castle()
 
 func _field_material(shader: Shader) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
@@ -149,9 +153,9 @@ func _field_material(shader: Shader) -> ShaderMaterial:
 func _ground() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const ROWS:=384
+	const ROWS:=288
 	for row in ROWS+1:
-		var z:=128.*row/ROWS-64.
+		var z:=96.*row/ROWS-64.
 		var mid:=stream_x(z)
 		var columns:=PackedFloat32Array()
 		for side:float in [-1.,1.]:
@@ -189,7 +193,7 @@ func _ground() -> void:
 	# Parameterise the actual surface by the width of each bank. UV2 carries
 	# depth and distance to shore, UV addresses the fixed physical wave grid.
 	const COLUMNS:=40
-	for row in 769:
+	for row in 577:
 		var z:=row/6.-64.
 		var center:=stream_x(z)
 		for col in COLUMNS+1:
@@ -200,7 +204,7 @@ func _ground() -> void:
 			st.set_uv2(Vector2(maxf(0.,WATER_Y-height_at(x,z)),(1.-absf(u))*width))
 			st.set_normal(Vector3.UP)
 			st.add_vertex(Vector3(x,WATER_Y,z))
-			if row<768 and col<COLUMNS:
+			if row<576 and col<COLUMNS:
 				var idx:=row*(COLUMNS+1)+col
 				for j in [idx,idx+1,idx+41,idx+1,idx+42,idx+41]:
 					st.add_index(j)
@@ -231,7 +235,7 @@ func _pebbles(caustic:Texture2D) -> Texture2D:
 			zc=[3.84,1.32,-.65,-2.4,5.8][patch]
 			side=[-1.,1.,1.,-1.,1.][patch]
 			edge=[-.17,-.08,.16,-.31,.18][patch]
-		if absf(zc+4.8)<1.7: continue
+		if absf(zc+4.8)<1.7 or zc>26.: continue
 		var large:=random.randf()<.35 or patch<5
 		for k in random.randi_range(6,17):
 			var z:=zc+random.randfn(0.,.46)
@@ -344,7 +348,7 @@ func _grass() -> void:
 	for i in 89000:
 		var x:=rng.randf_range(-46.,46.)
 		var z:=rng.randf_range(-44.,43.)
-		if Vector2(x+2.05,z-7.75).length_squared()<.65: continue
+		if z>29. or Vector2(x+2.05,z-7.75).length_squared()<.65: continue
 		var sand:=shore(x,z)/sand_width(z,signf(x-stream_x(z)))
 		var road:=path_distance(x,z)
 		if sand<rng.randf_range(.62,1.18) or road<rng.randf_range(.8,1.42): continue
@@ -444,11 +448,11 @@ func _scenery() -> void:
 	var tree_positions := [Vector2(-16,-8),Vector2(14,-16),Vector2(-14,5),Vector2(18,1),Vector2(-4,-22)]
 	for i in 218:
 		var p := Vector2(rng.randf_range(-59,59),rng.randf_range(-56,56))
-		if p.length()>23 and absf(p.x-stream_x(p.y))>3.2 and path_distance(p.x,p.y)>1.6:
+		if p.y<27. and p.length()>23 and absf(p.x-stream_x(p.y))>3.2 and path_distance(p.x,p.y)>1.6:
 			tree_positions.append(p)
 	for p: Vector2 in tree_positions:
 		var root := Vector3(p.x,height_at(p.x,p.y),p.y)
-		if root.y>8.3 or Highlands.crag(p.x,p.y): continue
+		if root.y>8.3 or Highlands.crag(p.x,p.y) or (absf(p.x)<4.8 and p.y>16.): continue
 		var ancient := p==landmark
 		var near_water := absf(p.x-stream_x(p.y))<8.
 		var h := 9.2 if ancient else rng.randf_range(3.8,6.8)*(1.-.32*smoothstep(4.,8.,root.y))
@@ -511,65 +515,6 @@ func _scenery() -> void:
 		var grove:=Art.instances(self,_foliage(conifer),firs if conifer else leaves,fir_colors if conifer else leaf_colors,mat)
 		grove.name="Firs" if conifer else "Canopy"
 	Highlands.build(self)
-
-func _floating_castle() -> void:
-	var castle := Node3D.new()
-	add_child(castle)
-	castle.position = Vector3(13,33,-119)
-	castle.scale=Vector3(1.32,1.31,1.32)
-	castle.rotation.y = .26
-	var lower := Art.material(Color("#4d6267"))
-	var stone := Art.material(Color("#e0d8b9"))
-	var lawn := Art.material(Color("#81a68a"))
-	var roof := Art.material(Color("#357596"),.18)
-	Art.spindle(castle,Vector3(0,-2.8,0),14.8,3.2,5.8,lower,24)
-	for k in 22:
-		var a:=TAU*k/22
-		var radial:=rng.randf_range(7.,12.)
-		var rock:=Art.gem(castle,Vector3(cos(a)*radial,-2.2-rng.randf(),sin(a)*radial),Vector3(2.7,rng.randf_range(2.6,4.5),2.5),lower)
-		rock.rotation.z=sin(a)*.22
-	for i in 6:
-		var r := 15.2-i*2.05
-		var y := i*1.7
-		Art.spindle(castle,Vector3(0,y,0),r-.8,r,1.25,stone,32)
-		Art.spindle(castle,Vector3(0,y+.72,0),r-.85,r-.42,.24,lawn,32)
-		for k in 8:
-			var a := TAU*k/8+i*.4
-			var p := Vector3(cos(a)*(r-1.1),y+.98,sin(a)*(r-1.1))
-			Art.spindle(castle,p,.27,.4,1.45,stone)
-			Art.spindle(castle,p+Vector3.UP*1.25,0,.49,1.5,roof)
-	Art.spindle(castle,Vector3(0,11,0),.85,1.6,5.4,stone)
-	Art.spindle(castle,Vector3(0,15,0),0,1.1,4.9,roof)
-	var copper:=Art.material(Color("#b35943"))
-	var lights:=Art.material(Color("#ffca72"),.1,.34)
-	# Keep the silhouette readable from below as well as level with the towers.
-	for k in 49:
-		var a:=TAU*(k+.02)/49.
-		var axis:=Vector3(cos(a),0,sin(a))
-		var base:=axis*14.67
-		var height:=rng.randf_range(1.8,4.4)
-		if k%6==0: height*=1.88
-		Art.spindle(castle,base+Vector3.UP*(height*.5-.36),.47,.61,height,stone,7)
-		Art.spindle(castle,base+Vector3.UP*(height+.59),.01,.72,1.98,copper if k%4==1 else roof,7)
-		Art.box(castle,base+axis*.49+Vector3.UP*(height-.94),Vector3(.3,.53,.3),lights)
-		if k%3!=0:
-			var depth:=rng.randf_range(1.6,5.8)
-			Art.spindle(castle,base*.89-Vector3.UP*(depth*.5+.55),.75,0.,depth,lower,6)
-	for i in 36:
-		var angle:=TAU*i/36.
-		var at:=Vector3(cos(angle)*15.26,.05,sin(angle)*15.26)
-		var rail:=Art.box(castle,at,Vector3(.33,.28,2.83),copper)
-		rail.rotation.y=-angle
-	# Far architecture never breaks or needs local material coordinates.
-	var batches:={}
-	for node:MeshInstance3D in castle.get_children():
-		var surface:Material=node.material_override
-		if not batches.has(surface): batches[surface]=SurfaceTool.new()
-		batches[surface].append_from(node.mesh,0,node.transform)
-		node.free()
-	for surface:Material in batches:
-		var merged:=Art.model(castle,batches[surface].commit(),Vector3.ZERO,surface)
-		merged.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func cell_at(pos: Vector3) -> Vector2i:
 	return Vector2i(floori(pos.x)+64,floori(pos.z)+64)

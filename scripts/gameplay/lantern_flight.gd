@@ -4,6 +4,8 @@ extends Node3D
 enum Phase { HOVER, PALM, FLIGHT, ROOST }
 const HOME:=Vector3(10.2,1.2,3.05)
 var bird:=Node3D.new()
+var day_roost:Node3D
+var arrival_roost:=HOME
 var swift:=preload("res://scripts/world/swift.gd").new()
 var in_hearth:=false
 var ember:Node3D=preload("res://art/characters/ember_guest.glb").instantiate()
@@ -69,7 +71,13 @@ func companion(fire:bool) -> void:
 	fire_first=fire
 	if not fire:ember_light.visible=false
 	companion_name="卡西法" if fire else "灯翎"
-	swift.visible=not fire
+	if is_instance_valid(day_roost):
+		var branch:Node3D=day_roost if fire else bird
+		if swift.get_parent()!=branch:
+			swift.reparent(branch,false)
+			swift.transform=Transform3D.IDENTITY
+		swift.visible=true
+	else:swift.visible=not fire
 	ember.visible=fire or in_hearth
 
 func visit_hearth(socket:Node3D):
@@ -96,6 +104,7 @@ func pose() -> void:
 	if not fire_first:
 		swift.pose(t,flying,pet)
 		return
+	if is_instance_valid(day_roost):swift.pose(t,.0,.0)
 	flame.set_shader_parameter("tick",t)
 	motes.set_shader_parameter("tick",t)
 	ember.scale=Vector3.ONE*(.91+.026*sin(7.*t)+.095*pet)
@@ -108,8 +117,10 @@ func view(game) -> Transform3D:
 	if game.xr_active(): return game.xr.head.global_transform
 	return game.vista.global_transform if game.mode=="title" else game.player.eye.global_transform
 
-func free_hand(game) -> bool:
-	return not in_hearth and game.place=="meadow" and not game.rite.running() and game.mode in ["play","title"] and not (game.held or game.cleave_mode or game.time_stopped or game.trial.active() or (game.xr_active() and (game.xr.travel or game.xr.blocked or game.xr.pinching)))
+# A press on the roost is itself the current selection. Keep the pinch lock
+# for passive palm detection so picking up another object never summons the bird.
+func free_hand(game,selecting_roost:=false) -> bool:
+	return not in_hearth and game.place=="meadow" and not game.rite.running() and game.mode in ["play","title"] and not (game.held or game.cleave_mode or game.time_stopped or game.trial.active() or (game.xr_active() and (game.xr.travel or game.xr.blocked or (game.xr.pinching and not selecting_roost))))
 
 func let_go() -> void:
 	follow_palm=false
@@ -172,8 +183,8 @@ func sample(game,dt:float,hand:StringName,point:Variant,other_tip:Variant) -> vo
 		contact=0.
 		carrier=&""
 
-func invite(game) -> void:
-	if phase==Phase.FLIGHT or not free_hand(game): return
+func invite(game,selecting_roost:=false) -> void:
+	if phase==Phase.FLIGHT or not free_hand(game,selecting_roost): return
 	let_go()
 	phase=Phase.HOVER
 	bird.position=view(game)*Vector3(-.23,-.13,-.65)
@@ -206,7 +217,12 @@ func send(game,intro:=false) -> void:
 		activated=true
 	if aim.distance_to(game.player.position)>24.:
 		aim=game.player.position+game.player.position.direction_to(aim)*24.
+	if is_instance_valid(day_roost) and game.land.FirstFloor.on_deck(game.player.position):
+		var centre:Vector3=game.land.FirstFloor.deck_center(game.land.FirstFloor.deck(game.player.position))
+		var travel:=Vector2(aim.x-centre.x,aim.z-centre.z).limit_length(game.land.FirstFloor.DECK_RADIUS-.63)
+		aim=centre+Vector3(travel.x,0.,travel.y)
 	to=Vector3(aim.x,maxf(game.land.WATER_Y,game.land.height_at(aim.x,aim.z)),aim.z)
+	if game.land.river.lake and game.land.river.lake.contains(to):to.y=game.land.FirstFloor.WATER
 	elapsed=0.
 	duration=clampf(from.distance_to(to)/8.,1.1,3.2)
 	phase=Phase.FLIGHT
@@ -229,6 +245,9 @@ func land_seed(game) -> void:
 	var river:bool=game.land.height_at(to.x,to.z)<game.land.WATER_Y
 	if river:
 		awaken(game,to)
+	elif game.land.river.lake and game.land.river.lake.contains(to):
+		game.land.river.disturb(game.land,to,-1.61,.83)
+		game.sound.cue(game.sound.SEED,to)
 	else:
 		game.land.paint(to,1.9,game.land.BLOOM)
 		game.fx.sorcery.sprout(to,game.Arts.GROWTH)
@@ -289,10 +308,15 @@ func step(game,dt:float) -> void:
 			elapsed+=dt
 			var u:=smoothstep(.1,3.8,elapsed)
 			var rest:=HOME
-			if gifted:
+			var local:bool=is_instance_valid(day_roost) and not game.land.FirstFloor.FIELD.has_point(Vector2(to.x,to.z))
+			if local:
+				# A companion released on the far side of the floor should never fly
+				# kilometres back to the stream during its four-second settling arc.
+				rest=arrival_roost if to.distance_to(arrival_roost)<14. else to+Vector3.UP*1.173
+			if gifted and not local:
 				var side:=signf(game.player.position.x-game.land.stream_x(estuary.z))
 				rest=Vector3(game.land.stream_x(estuary.z)+side*3.19,1.04,estuary.z)
-			var close:bool=gifted and game.trial.phase=="lost" and game.player.position.distance_to(rest)<3.3
+			var close:bool=gifted and not local and game.trial.phase=="lost" and game.player.position.distance_to(rest)<3.3
 			approach=move_toward(approach,1. if close else 0.,dt*.89)
 			if close and not returned and approach>.71:
 				returned=true
@@ -345,9 +369,9 @@ func restore(state:Dictionary) -> void:
 	duration=state.duration
 	if activated and phase==Phase.HOVER:
 		phase=Phase.ROOST
-		to=HOME
+		to=arrival_roost
 		elapsed=4.
-		bird.position=HOME
+		bird.position=arrival_roost
 	t=state.t
 	evening=state.evening
 	gifted=state.gifted

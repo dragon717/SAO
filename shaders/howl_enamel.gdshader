@@ -40,7 +40,16 @@ void fragment(){
 	vec3 shine=(.035+glaze*.071)*glint*bright;
 	shine+=rim*rim*mix(vec3(.073,.114,.146),bright*.413,highlight);
 	ALBEDO=mix(mix(albedo,pigment*mix(1.033,.929,highlight),voyage),diffuse_under,under);
-	ROUGHNESS=mix(.9-.36*rain,.966-.169*rain,under);
+	// Fixed UV coordinates keep abrasion on the moving skin. Filter out the
+	// small marks as the lens pulls away from the metal.
+	vec2 freq=UV*59.;
+	float fade=1.-smoothstep(.18,.73,max(length(dFdx(freq)),length(dFdy(freq))));
+	vec2 pit=texture(paint,freq).rb;
+	float exposed=smoothstep(.041,.234,abs(value-dot(broad,vec3(.237,.696,.067)))+.19*pit.r);
+	float oxide=fade*smoothstep(.021,.22,pit.r-.42*pit.g)*(1.-under);
+	ALBEDO=mix(ALBEDO,ALBEDO*vec3(1.26,.84,.68),oxide*.48);
+	ROUGHNESS=mix(.77-.29*rain-.27*fade*exposed+.08*oxide,.924-.15*rain,under);
+	METALLIC=(.135+.29*fade*exposed)*(1.-under);
 	SPECULAR=mix(.5,.095+.095*rain,under);
 	vec3 painted=albedo*hemi+(.58-.32*sunset)*(1.-.32*rain)*(env*(.018+rim*.045)+albedo*mix(vec3(.12,.09,.06),vec3(.38,.57,.8),n.y*.5+.5));
 	vec3 enamel=pigment*ambient*(.666+.177*skyward)+.014*env*(.2+.59*rim)+shine;

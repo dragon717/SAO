@@ -1,0 +1,22 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS  Default game can be loaded
+SAO world ready at 3063 ms; world setup 1038 ms
+PASS  Existing score player owns the three orchestral groups and sea fader
+PASS  Time-aligned score part 1
+PASS  Time-aligned score part 2
+PASS  Time-aligned score part 3
+PASS  Mute immediately stops the synchronized player
+PASS  Unmute restores the game score
+PASS  Plaza favours the woodwind and string theme
+PASS  Changing regions does not snap the brass volume
+PASS  The open field holds space for ambient movement
+PASS  The maze brings up ostinato and timpani
+PASS  Full orchestra on the observation deck
+PASS  The adjacent coast keeps its own music
+PASS  Return from shore releases the coast channel
+RMS 0.23114812966909 | 0.00002271950727 | 0.19690824937018  clock 74.1880035400391 -> 74.8373336791992
+PASS  The synchronized score actually decodes and plays
+PASS  Moving a fader changes the running audio mix
+PASS  Changes preserve the playhead
+PASS  The three stems stay alive over the loop boundary
+Aincrad orchestra 18 checks, 0 failed

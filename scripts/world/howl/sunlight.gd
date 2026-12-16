@@ -78,10 +78,10 @@ func _setup(game):
 	sun.shadow_bias=.037
 	sun.shadow_normal_bias=.69
 	sun.shadow_blur=1.29
-	sun.light_angular_distance=.42 if desktop else .0
+	sun.light_angular_distance=.68 if desktop else .0
 	sun.light_volumetric_fog_energy=3.4
 	env.tonemap_mode=Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure=1.12
+	env.tonemap_exposure=1.06
 	env.tonemap_white=6.42
 	env.glow_enabled=desktop
 	env.glow_blend_mode=Environment.GLOW_BLEND_MODE_ADDITIVE
@@ -175,11 +175,11 @@ func apply(game):
 	for material in outdoors:
 		material.set_shader_parameter("voyage_light",key)
 		material.set_shader_parameter("voyage_weather",Vector2(t,dusk))
-	sun.light_color=Color("#ffedcf").lerp(Color("#ffad7c"),dusk).lerp(Color("#b1c8ed"),night)
+	sun.light_color=Color("#ffe8ca").lerp(Color("#ffba88"),dusk).lerp(Color("#b1c8ed"),night)
 	sun.light_energy=lerpf(2.42,2.18,dusk)*strength
 	env.volumetric_fog_enabled=desktop and home.passage
-	env.ambient_light_color=Color("#c9daf1").lerp(Color("#b7a8d8"),dusk).lerp(Color("#6878a4"),night)
-	env.ambient_light_energy=lerpf(.756,.581,dusk)+.16*rain-.344*night
+	env.ambient_light_color=Color("#c8d8e6").lerp(Color("#bcb4cf"),dusk).lerp(Color("#6878a4"),night)
+	env.ambient_light_energy=lerpf(.797,.601,dusk)+.16*rain-.344*night
 	env.fog_density=lerpf(.022,.00193+.00098*dusk+.006*rain,smoothstep(0.,1.,game.flight.opening))
 	if stall<.001:env.fog_light_color=Color("#93caff").lerp(Color("#937cc4"),dusk).lerp(Color("#a6b5d5"),rain).lerp(Color("#283267"),night)
 	sky.set_shader_parameter("voyage",1.)

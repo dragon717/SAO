@@ -6,6 +6,9 @@ uniform sampler2D castle_clouds : source_color, filter_linear_mipmap, repeat_dis
 uniform float drift=0.;
 uniform float rain_cover=0.;
 uniform float maritime=0.;
+uniform bool floor_one=false;
+uniform bool outer_shell=false;
+uniform vec3 floor_ray=vec3(.9332,.328,.1462);
 uniform float clearing=0.;
 uniform float stratosphere=0.;
 uniform float evening=0.;
@@ -73,6 +76,38 @@ void sky(){
 	}
 	if(voyage>.001 && stratosphere<.001 && maritime<.001){
 		clear=mix(clear,late_summer(EYEDIR,drift,day_rail,clear,rain_cover),voyage*(1.-clearing));
+	}
+	if(floor_one && stratosphere<.001 && maritime<.001){
+		// Looking down over distant walls used to stretch the bottom row
+		// of the borrowed sky all across the horizon. Fade through humid air.
+		vec3 rim_air=mix(vec3(.61,.717,.807),vec3(.84,.531,.357),evening);
+		clear=mix(rim_air,clear,smoothstep(-.022,.127,EYEDIR.y));
+		// Project the second storey in world space, so moving towards the rim opens the sky.
+		float t=max(.01,100.-POSITION.y)/max(.00001,EYEDIR.y);
+		vec2 roof=POSITION.xz+EYEDIR.xz*t-vec2(0.,-4466.);
+		float radial=length(roof);
+		float fade=(1.-smoothstep(4952.,4958.,radial))*smoothstep(.012,.104,h);
+		float a=atan(roof.y,roof.x+.00001);
+		float rib=1.-smoothstep(.017,.054,abs(fract(a*98.0394+.5)-.5));
+		float ring=1.-smoothstep(.012,.033,abs(fract(radial/55.+.5)-.5));
+		float bays=(1.-.113*rib-.121*ring)*(1.-smoothstep(108.,620.,t));
+		float sun=max(dot(EYEDIR,floor_ray),0.);
+		vec3 low=mix(vec3(.619,.722,.852),vec3(.21,.306,.485),bays);
+		low+=.188*clear+.063*bays*(1.-.6*ring-.84*rib);
+		low=mix(low,vec3(.53,.318,.345)+.12*clear,evening*.77);
+		clear=mix(clear,low,fade*(1.-clearing*.77)*.84);
+		clear+=vec3(1.,.755,.56)*(.19*pow(sun,38.)+1.22*pow(sun,481.));
+	}
+	if(outer_shell && stratosphere<.001 && maritime<.001){
+		float altitude=EYEDIR.y+clamp((POSITION.y-23.)*.00046,-.12,.115);
+		float mu=clamp(dot(EYEDIR,normalize(vec3(.7405,.328,-.58494))),.0,1.);
+		float dust=pow(1.-clamp(abs(altitude),.0,1.),4.2);
+		vec3 base=mix(vec3(.034,.112,.274),vec3(.027,.077,.192),clamp(POSITION.y*.006,.0,1.));
+		vec3 morning=mix(vec3(.415,.592,.795),vec3(1.68,1.15,.72),pow(mu,2.8));
+		clear=mix(base,morning,dust);
+		clear=mix(clear,vec3(.708,.762,.794),smoothstep(.0,.3,-altitude));
+		clear+=vec3(1.,.774,.421)*(.136*pow(mu,5.)+.66*pow(mu,64.)+2.12*pow(mu,256.)+58.*pow(mu,57333.));
+		clear=mix(clear,clear*vec3(.71,.398,.411),evening*.74);
 	}
 	COLOR=mix(clear,clear*spell_filter+spell_filter*.035,eclipse);
 }

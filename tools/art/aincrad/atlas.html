@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>潜行　电影与实机调校图册</title>
+<style>
+:root{--ink:#101519;--deep:#0b1013;--paper:#f2ecdd;--ash:#a4b0b4;--line:#343c40;--tide:#9dded4;--brass:#dfb97b;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","Source Han Serif CN","SimSun",serif;--sans:"PingFang SC","Microsoft YaHei UI","Noto Sans CJK SC",sans-serif;--mono:"SFMono-Regular","Cascadia Code","Menlo",monospace}
+*{box-sizing:border-box}html{min-height:100%}body{margin:0;background:var(--ink);color:var(--paper);font:14px/1.64 var(--sans);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum"}body,button,input,select{font-family:var(--sans)}button,input,select{font-size:inherit;color:inherit}button,select,a{touch-action:manipulation}button{cursor:pointer;border:0;border-radius:0;background:none;padding:0}button:hover,a:hover{color:var(--tide)}button:disabled{color:#526065;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--brass);outline-offset:3px}a{color:var(--paper);text-underline-offset:4px}button[aria-pressed=true],.mark{color:var(--tide)}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:600}svg{display:block}small{font-size:12px}.code,.num,.kicker,.stats b{font-family:var(--mono);font-variant-numeric:tabular-nums}.num{color:var(--brass)}.quiet,.notes{color:var(--ash)}.kicker{font-size:11px;letter-spacing:1.45px;line-height:1.45;color:var(--ash)}.caps{text-transform:uppercase}.sr{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden}#work{display:block;max-width:1760px;margin:auto;padding:0 clamp(18px,3.7vw,70px) 26px}
+header{display:flex;align-items:center;gap:3vw;height:89px;border-bottom:1px solid var(--line)}.brand{display:flex;gap:13px;align-items:center;flex:none}.crest{width:38px;height:48px;color:var(--brass)}.brand h1{font-size:25px;line-height:1.05;letter-spacing:.18em}.brand .kicker{font-size:10px;letter-spacing:2.7px;margin-top:6px}.edition{font-size:11px;letter-spacing:1.5px;color:var(--ash)}nav{display:flex;margin-left:auto;align-self:stretch;gap:clamp(18px,2.7vw,55px)}nav button{position:relative;white-space:nowrap;font-size:14px;letter-spacing:.12em;color:#b0bbbf}nav button[aria-pressed=true]{color:var(--paper)}nav button[aria-pressed=true]:after{position:absolute;content:"";height:2px;background:var(--brass);left:0;right:2px;bottom:-1px}nav span{display:inline-block;font:10px var(--mono);color:#7a888e;margin-right:8px}
+main{margin-top:29px}section[hidden]{display:none!important}section{animation:enter .28s ease-out}@keyframes enter{from{opacity:.2;transform:translateY(3px)}}.heading{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:19px;gap:12px}.heading h2{font-size:clamp(25px,2.46vw,42px);line-height:1.26;letter-spacing:.078em}.heading .kicker{margin-bottom:7px;color:var(--brass)}.heading .quiet{font-size:13px}.heading em{font-style:normal;color:var(--ash);font-size:13px;font-family:var(--sans);letter-spacing:.018em;padding-left:14px;font-weight:400}.select{background:var(--ink);padding:7px 24px 7px 10px;border:1px solid var(--line);cursor:pointer;max-width:100%;font-size:13px}.toggles{display:flex;gap:2px;align-items:center;flex-wrap:wrap}.toggles button{font-size:13px;white-space:nowrap;padding:6px 13px;border:1px solid transparent;color:var(--ash)}.toggles button[aria-pressed=true]{background:#273033;border-color:#384649;color:var(--paper)}.toggles button:hover{color:var(--tide)}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) clamp(288px,23vw,392px);gap:clamp(21px,2.7vw,47px);align-items:start}.plate{min-width:0}.viewer{position:relative;aspect-ratio:16/9;overflow:hidden;background:#080c0e;isolation:isolate;--mix:57%;user-select:none}.viewer img{width:100%;height:100%;position:absolute;inset:0;display:block;object-fit:cover;-webkit-user-drag:none}.viewer #film{clip-path:inset(0 calc(100% - var(--mix)) 0 0)}.caption{font:11px var(--mono);letter-spacing:.8px;border:1px solid #ffffff2d;background:#0b1013b8;color:#fff;padding:6px 9px;position:absolute;top:13px;pointer-events:none}.caption.first{left:13px}.caption.last{right:13px}.divider{position:absolute;left:var(--mix);top:0;bottom:0;width:1px;background:#faf6e6;pointer-events:none}.knob{display:grid;width:39px;height:39px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);place-items:center;border:1px solid #fffbef;border-radius:50%;background:#172024da;box-shadow:0 1px 5px #0004}.viewer input{position:absolute;cursor:ew-resize;inset:0;width:100%;height:100%;margin:0;opacity:0;touch-action:pan-y}.viewer:has(input:focus-visible){outline:2px solid var(--tide);outline-offset:3px}.viewer[data-mode=film] #film{clip-path:none}.viewer[data-mode=game] #film,.viewer[data-mode=game] .first,.viewer[data-mode=film] .last,.viewer:not([data-mode=both]) .divider,.viewer:not([data-mode=both]) input{display:none}.plate-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 16px;flex-wrap:wrap}.exposures{display:flex;gap:5px;align-items:center}.exposures button,.small-btn{font:12px var(--mono);color:var(--ash);border:1px solid var(--line);padding:6px 9px;line-height:1.35}.small-btn{font-family:var(--sans);white-space:nowrap;font-size:12px}.exposures button[aria-pressed=true]{color:var(--tide);background:#1d312f;border-color:#5f938a}.stamp{font:12px var(--mono);color:var(--ash);white-space:nowrap}.stamp strong{font-weight:500;color:var(--paper);margin-left:10px}
+.filmstrip{margin:5px 0 0;border-top:1px solid var(--line);padding-top:14px}.strip-title{display:flex;gap:12px;align-items:center;margin-bottom:14px}.strip-title .quiet{font-size:12px}.stepper{margin-left:auto;display:flex;gap:10px}.stepper button{border:1px solid var(--line);padding:2px 12px;font-size:18px;line-height:1.26}.reel{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:17px 10px}.reel button{text-align:left;min-width:0;color:#bac3c4}.reel img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;opacity:.72;transition:opacity .18s}.reel button:hover img,.reel button[aria-pressed=true] img{opacity:1}.reel button[aria-pressed=true] img{outline:2px solid var(--brass);outline-offset:2px}.reel label{display:flex;align-items:baseline;font-size:12px;margin-top:7px;gap:6px;line-height:1.35;cursor:pointer}.reel .num{font-size:11px;color:#8f9b9f}.reel [aria-pressed=true] .num,.reel [aria-pressed=true] label{color:var(--brass)}
+.side{border-top:1px solid #7c827c;padding-top:13px;min-width:0}.side>.kicker{color:var(--brass)}.side h3{font-weight:600;font-size:21px;line-height:1.5;letter-spacing:.07em;margin:5px 0 12px}.meta{width:100%;border-collapse:collapse;font-size:13px}.meta tr{border-bottom:1px solid var(--line)}.meta th,.meta td{vertical-align:middle;padding:8px 0;font-weight:400}.meta td{font:12px/1.64 var(--mono);text-align:right;overflow-wrap:anywhere}.meta th{text-align:left;color:var(--ash);white-space:nowrap;padding-right:7px}.side p{margin-top:13px;font-size:13px;color:#bbc6ca}.side small{color:var(--ash)}.side .block{border-top:1px solid #636b68;margin-top:22px;padding-top:12px}.side .block .kicker{color:var(--brass)}.copy{display:flex;gap:10px;align-items:center;width:100%;justify-content:space-between;text-align:left;padding:11px 0;min-height:45px;border-bottom:1px solid var(--line)}.copy code{white-space:pre-wrap;color:var(--tide);font-family:var(--mono);font-size:12px;word-break:break-word}.copy span{color:var(--ash);font-size:11px;flex:none}.swatch{display:inline-block;width:12px;height:12px;margin-right:7px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff2d;vertical-align:-2px}.side .shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.footer{display:flex;justify-content:space-between;gap:18px;margin-top:34px;border-top:1px solid var(--line);padding:17px 0 0;color:#9ba8ad;font-size:12px}.footer p{max-width:980px}.footer span{white-space:nowrap}.scale-tick{font:11px var(--mono);color:var(--ash)}
+#map-wrap{position:relative;min-height:463px;height:clamp(485px,68vh,980px);overflow:hidden;background:#0d1b20;border:1px solid #374548}canvas{width:100%;height:100%;display:block}#atlas-map{cursor:crosshair;touch-action:none}#atlas-map:active{cursor:grabbing}.map-ctrl{display:flex;gap:1px;position:absolute;top:16px;right:16px}.map-ctrl button{height:34px;min-width:34px;padding:0 12px;background:#10181def;border:1px solid #49636b;color:var(--paper);font-size:15px;line-height:1}.map-ctrl button:hover{background:#275052}.location-list{display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;margin-top:8px}.location-list button{text-align:left;padding:8px 4px 8px 0;display:flex;gap:7px;align-items:center;border-bottom:1px solid var(--line);font-size:13px}.location-list .num{font-size:11px}.map-key{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;color:var(--ash);font-size:12px}
+.material-bar{display:flex;gap:10px;align-items:center}.material-bar input{width:clamp(185px,24vw,380px);background:var(--deep);border:1px solid #434d50;padding:8px 10px;font-size:14px}.register{display:grid;grid-template-columns:minmax(240px,1.02fr) minmax(350px,1.42fr) minmax(241px,1fr);gap:26px}#material-list{overflow:auto;max-height:72vh;scrollbar-width:thin;scrollbar-color:#3e5153 var(--ink);border-top:1px solid #757e7a}#material-list button{display:flex;width:100%;padding:11px 10px;gap:11px;align-items:center;border-bottom:1px solid var(--line);text-align:left}#material-list button[aria-pressed=true]{background:#273635}#material-list .mini{flex:none;width:32px;height:32px;background-size:cover;background-position:center;outline:1px solid #ffffff19}#material-list strong{font-weight:400;color:#e1e1da;display:block;line-height:1.42;word-break:break-word}#material-list small{color:var(--ash);font-size:11px}#texture-view{width:100%;aspect-ratio:4/3;margin:0 0 14px;background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px;position:relative}#texture-view span{padding:4px 8px;color:var(--paper);background:#10171bce;font-size:12px}#material-title{font-size:23px;line-height:1.25;overflow-wrap:anywhere;margin:9px 0}#map-names{font:11px/1.7 var(--mono);white-space:pre-line;overflow-wrap:anywhere}.hint{color:#a3b2b4;font-size:12px;margin-top:12px;line-height:1.75}
+#music-chart{height:240px;background:var(--deep);cursor:pointer}.music-strip{display:flex;gap:18px;align-items:center;margin:0 0 16px}.music-strip input{flex:1;accent-color:var(--brass);min-width:80px}#play{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid #64726d;padding:7px 15px;color:var(--paper)}#play svg{height:14px;width:14px}.cue{font-size:14px;display:grid;grid-template-columns:60px 65px minmax(80px,.5fr) minmax(181px,2fr);width:100%;text-align:left;align-items:baseline;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}.cue span:last-child{color:var(--ash)}.cue:hover span:last-child{color:var(--paper)}.cue[aria-pressed=true] span:last-child{color:var(--tide)}#cue-list{display:block;margin-top:18px}.title-links{display:flex;gap:8px;flex-wrap:wrap}.music-footnote{color:var(--ash);margin-top:15px;font-size:13px}.notice{background:#6b3926;color:#fae8bf;padding:6px 18px;text-align:center;font-size:12px}.legend{display:inline-flex;gap:5px;margin-right:7px}.legend i{display:block;width:10px;height:10px;margin:auto 0;border-radius:50%}
+@media(max-width:1080px){.edition{display:none}.spread{grid-template-columns:minmax(0,1fr) 259px;gap:22px}.reel{grid-template-columns:repeat(5,minmax(0,1fr))}.register{grid-template-columns:minmax(215px,1fr) minmax(280px,1.38fr)}.register .side{grid-column:2}.reg-list{grid-row:1/3}#material-list{max-height:81vh}nav{gap:21px}.side h3{font-size:19px}.plate-line{gap:8px}.exposures button{padding:6px 7px}.heading em{display:none}}
+@media(max-width:800px){#work{padding:0 18px 25px}header{height:auto;display:block;padding-top:17px}.brand h1{font-size:23px}.brand .kicker{font-size:10px}.crest{width:30px;height:41px}nav{height:49px;justify-content:space-between;gap:5px;margin-top:6px}nav button{font-size:13px}nav span{font-size:10px;margin-right:5px}main{margin-top:22px}.spread{display:block}.heading{align-items:baseline;flex-wrap:wrap;margin-bottom:14px;gap:11px}.heading h2{font-size:26px}.toggles button{font-size:12px;padding:5px 10px}.side{margin-top:24px}.reel{display:flex;gap:10px;overflow-x:auto;padding:4px 3px 14px;scroll-snap-type:x proximity}.reel button{flex:0 0 110px;scroll-snap-align:start}.strip-title{margin-bottom:8px}.material-bar{width:100%;flex-wrap:wrap}.material-bar input{width:100%;flex:1}.map-ctrl{right:8px;top:8px}.map-ctrl button{min-width:30px;padding:0 9px}.register{gap:17px;display:block}.register .reg-list{margin-bottom:25px}#material-list{height:203px}.footer{flex-wrap:wrap}#map-wrap{min-height:390px;height:56vh}.cue{grid-template-columns:29px 60px 1fr;gap:5px 12px}.cue span:last-child{grid-column:2/4;font-size:13px}.music-strip{gap:9px}.music-strip .code{font-size:12px}#music-chart{height:207px}.caption{top:7px;font-size:10px;padding:4px 6px}.caption.first{left:7px}.caption.last{right:7px}.knob{height:33px;width:33px}.stamp{font-size:11px}.side .meta td{font-size:13px}.location-list{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:434px){nav button{letter-spacing:.02em}nav span{display:none}.heading .select{font-size:12px}.heading h2{font-size:24px}.location-list{grid-template-columns:repeat(2,1fr)}.stamp{width:100%}.plate-line .toggles{order:2}.heading em{display:none}.side p{font-size:13px}.cue{padding:12px 0}.material-bar input{min-width:128px}.exposures button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="work">
+<header>
+<div class="brand">
+<svg class="crest" viewBox="0 0 44 55" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2">
+<path d="M22 0v9m-4 1 4-5 4 5M13 16l4-6h10l4 6M8 24l5-8h18l5 8M5 32l3-8h28l3 8M4 33h36l-3 6-9 3-6 10-6-10-9-3Z"/><path d="M14 19h16m-18 2h20M10 27h24M9 30h26M3 35h38M10 38h24m-16 4h8M19 44h6M4 21v6m36-6v6M0 24h44M3 30H1m40 0h2"/>
+</svg>
+<div><h1>潜行手记</h1><div class="kicker">AINCRAD</div></div>
+</div>
+<div class="edition">电影与实机调校图册</div>
+<nav aria-label="切换章节"><button data-page="lens" aria-pressed="true"><span>01</span>机位对照</button><button data-page="land"><span>02</span>一层地图</button><button data-page="matter"><span>03</span>表面材质</button><button data-page="score"><span>04</span>配乐</button></nav>
+</header>
+<main>
+<section id="lens">
+<div class="heading">
+<div><div class="kicker caps" id="shot-code"></div><h2 id="shot-title"></h2></div>
+<div class="toggles" id="view-picker"><button data-mode="both">左右对照</button><button data-mode="film">电影</button><button data-mode="game">实机</button><label for="renderer" class="sr">实机渲染器</label><select class="select" id="renderer"><option value="pc">Forward+</option><option value="mobile">Mobile</option></select></div>
+</div>
+<div class="spread">
+<div class="plate">
+<div class="viewer" id="viewer" data-mode="both">
+<img alt="Godot 实机同机位" id="game" draggable="false">
+<img alt="电影原帧" id="film" draggable="false">
+<div class="caption first">电影</div><div class="caption last">Godot</div>
+<div class="divider"><div class="knob"><svg width="23" height="17" viewBox="0 0 23 17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m8 4-5 4.5L8 13m7-9 5 4.5-5 4.5"/></svg></div></div>
+<input type="range" id="wipe" min="0" max="100" value="57" aria-label="左右拖动比较电影和实机">
+</div>
+<div class="plate-line"><div class="exposures" id="frame-pick"></div><div id="time" class="stamp"></div></div>
+<div class="filmstrip">
+<div class="strip-title"><div class="kicker">14 段镜头</div><span class="quiet">选择画面切换机位</span>
+<div class="stepper"><button id="prev" aria-label="上一镜">←</button><button id="next" aria-label="下一镜">→</button></div></div>
+<div class="reel" id="reel"></div></div>
+</div>
+<aside class="side" id="lens-info"></aside>
+</div></section>
+<section id="land" hidden>
+<div class="heading"><div><div class="kicker">FIRST FLOOR　 /　01</div><h2>第一层踏勘图</h2></div>
+<div class="toggles" id="survey-poses"><button data-view="all">全层</button><button data-view="town">起始之城镇</button><button data-view="court">广场</button></div></div>
+<div class="spread">
+<div><div id="map-wrap"><canvas id="atlas-map" aria-label="可缩放、平移及点选的一层地形图" tabindex="0"></canvas>
+<div class="map-ctrl"><button id="zoom-in" aria-label="放大地图">＋</button><button id="zoom-out" aria-label="缩小地图">−</button><button id="center">全层</button></div></div>
+<div class="map-key"><span class="legend"><i style="background:#ca915d"></i>建筑</span><span class="legend"><i style="background:#96c7cc"></i>水域</span><span class="legend"><i style="background:#558674"></i>林地</span><span class="legend"><i style="background:#9dded4"></i>摄影机轨迹</span><span>拖动平移，滚轮缩放，点按地面读取坐标</span></div></div>
+<aside class="side"><div class="kicker">SURVEY　 /　坐标</div><h3 id="location">转移门广场</h3><div id="point-info"></div>
+<div class="block"><div class="kicker">定位地标</div><div class="location-list" id="landmarks"></div></div>
+<p>北为画面上方。地形取自游戏高程网格，北门河谷另取 1 米间距采样。图上的石屋和林木取自场景数据，未标注全部交互物和碰撞细节。</p>
+</aside></div></section>
+<section id="matter" hidden>
+<div class="heading"><div><div class="kicker">SURFACES　 /　<span id="mat-count"></span></div><h2>表面材质</h2></div>
+<div class="material-bar"><label for="zone" class="sr">场景</label><select class="select" id="zone"><option value="all">全部场景</option><option value="entry">接入</option><option value="forum">起始之城镇</option><option value="prairie">第一层旷野</option><option value="tower">百层外景</option></select><input type="search" id="query" placeholder="查材质、用途或贴图名" aria-label="筛选材质"></div></div>
+<div class="register">
+<div class="reg-list"><div id="material-list"></div></div>
+<div id="material-detail"><div id="texture-view"></div><div id="mat-zone" class="kicker"></div><h3 id="material-title"></h3><div id="map-names"></div></div>
+<aside class="side" id="mat-info"></aside>
+</div></section>
+<section id="score" hidden>
+<div class="heading"><div><div class="kicker">ORIGINAL SCORE　 /　01′30″</div><h2>从低音弦乐到全奏</h2></div>
+<label for="listen" class="sr">试听版本</label><select class="select" id="listen"><optgroup label="电影声轨"><option value="mix">电影混音</option><option value="score">单听管弦乐</option><option value="world">环境与拟音</option></optgroup><optgroup label="Godot 分区配器"><option value="TOWN">游戏 · 广场</option><option value="GRASS">游戏 · 旷野</option><option value="GATE">游戏 · 迷宫</option><option value="CLOUD">游戏 · 云海</option></optgroup></select></div>
+<div class="spread"><div>
+<audio id="audio" preload="none"></audio>
+<div class="music-strip"><button id="play">播放</button><input type="range" id="seek" min="0" max="90" step=".01" value="0" aria-label="混音试听进度"><span class="code" id="now">0.00 s</span></div>
+<canvas id="music-chart" aria-label="弦乐、独奏、铜管、金属打击乐和鼓组的事件分布"></canvas>
+<div class="hint">演奏密度由乐谱事件的力度和时值估算，各声部独立归一化。点按图表或下方镜头可跳到相应时间。</div>
+<div id="cue-list"></div>
+</div>
+<aside class="side" id="score-info"><div class="kicker">MUSIC　 /　混音</div><h3>把最强一拍留给全景</h3>
+<p>广场上的长笛从升 F 跳到 B。到了草坡，小提琴把同样的上行四度移到 A 和 D。铜管接过旋律，第一次完整唱出 D 大调主题。</p><p>72.98 秒时，风声和乐队一起退到远处。73.5 秒全城出现，锣、钹和定音鼓一起落下。</p>
+<div class="block"><div class="kicker">电影混音母带实测</div><div id="master-stats"></div></div>
+<p>切换版本时保留时间位置。实机试听按各区的三组声部比例预混，未叠加玩家动作、游戏总线音量及空间音效。无损声轨和 MIDI 另存于制作目录。</p></aside>
+</div></section>
+</main>
+<div class="footer"><p>分场、摄影机与表面参数取自本地工程。实机图保留游戏中可见的物件和来客，取景时收起界面与玩家手持物。Mobile 在 Mac 上复测，头显舒适度需真机检查。</p><span class="code">3840 × 2160　 /　24p</span></div>
+</div>
+<script id="payload" type="application/json">%%RECORD%%</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('payload').textContent);
+document.getElementById('payload').remove();
+const get=id=>document.getElementById(id), els=selector=>Array.from(document.querySelectorAll(selector));
+const on=(id,event,handler)=>get(id).addEventListener(event,handler);
+const press=(el,active)=>el.setAttribute("aria-pressed",active?"true":"false");
+const pad=(x,n=2)=>String(x).padStart(n,'0');
+const fmt=(x,n=2)=>x===undefined||x===null?'—':Number(x).toFixed(n);
+const vec=(v,n=3)=>v.map(t=>fmt(t,n)).join(', ');
+const text=(id,value)=>get(id).textContent=value;
+const timecode=f=>pad(Math.floor((f-1)/1440))+':'+pad(Math.floor((f-1)/24)%60)+':'+pad((f-1)%24);
+const safe=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const table=rows=>'<table class="meta">'+rows.map(r=>'<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>').join('')+'</table>';
+const copyBtn=value=>'<button class="copy" data-copy="'+safe(value)+'"><code>'+safe(value)+'</code><span>复制</span></button>';
+const swatch=rgb=>'<i class="swatch" style="background:rgb('+rgb.slice(0,3).map(c=>Math.min(255,Math.round(255*c))).join(',')+')"></i>';
+const titles=['','暗室','光纤通道','转移门广场','黑铁宫','拂晓市集','东街','起始之城镇','浅草坡','林间遗迹','东北湖畔','托尔巴纳','云海仰望','百层浮游城','红玉宫之上'];
+const notes=['','低音提琴进入，机械声靠近。','颤弓和鼓声推进，落地前收声。','长笛与小提琴奏出上行四度。','圆号托住低音区，鼓声落在门前。','双簧管独奏，金属声和人声回到前景。','短弓加速，鼓点带出市集。','圆号与高弦在屋顶上对答。','弦乐收窄成独奏，让出鸟声和风。','大提琴与小提琴交接，石径脚步进入。','弦乐铺开，长笛在水面上方应答。','短弓与低鼓推进，切入 120 拍。','三组铜管依次上行，镜头拉出前收声。','D 大调全奏，第一拍落在百层全景。','86.25 秒回到主音，余韵收进片尾。'];
+const methods=['','在室内沿光轴前进，贴近真实尺寸的镜片。','穿过镜片进入分束光纤，延续上一段的光轴。','转移水晶的反射来自同一广场的六面取景。近景实机保留原项目来客。','立面受光来自广场侧面，殿内的反射光照亮生命之碑。','秤盘和果篮共用三盏局部补光。离线布料使用重力解算。','保留可通行的拱廊。观察两侧日照、招牌遮挡和铺地反光。','游戏按距离切换屋舍细节。航拍时看城墙、宫殿和广场之间的比例。','游戏用环绕玩家的草簇跟随脚步，远景草色与地表共用道路遮罩。','观察拱门迎光面的风化与背光面的潮湿石缝。','水和玩家相互作用。实时水面用 14 组波分量，Mobile 使用前 8 组。','镜头沿谷地抬升，五架风车的转子与迷宫连接梁独立建模。','从浮城外侧的云层抬升，留意逆光对悬岩边缘的遮挡。','每块楼板单独编号。对照画面使用同一组分层、相机方向和视场角。','摄影机高于红玉宫。电影使用三维云体，实机采样缩减后的水汽与受光数据。'];
+const pickFrame=[0,55,121,308,440,631,776,891,1084,1177,1380,1563,1719,1856,2057];
+let state={page:'lens',shot:13,frame:1856,mode:'both',backend:'pc',material:0,position:[0,334],name:'转移门广场'};
+if(data.working){const t=document.createElement('div');t.className='notice';t.textContent='调校工作版　部分镜头正在渲染，可先看实机画面';document.body.prepend(t)}
+async function copy(el){
+ const str=el.dataset.copy;
+ let ok=false;
+ try{await navigator.clipboard.writeText(str);ok=true}catch(e){
+ const area=document.createElement('textarea');area.value=str;area.style.position="fixed";area.style.top="-200px";document.body.appendChild(area);area.select();
+ try{ok=document.execCommand('copy')}catch(e){} area.remove();
+ }
+ if(!ok){const range=document.createRange();range.selectNodeContents(el.querySelector('code'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range)}
+ el.lastElementChild.textContent=ok?'已复制':'已选中';setTimeout(()=>el.lastElementChild.textContent='复制',1600)
+}
+document.addEventListener('click',e=>{const btn=e.target.closest('button[data-copy]');if(btn)copy(btn)});
+function renderFrame(){
+ const f=state.frame,id=state.shot,shot=data.setup[id],item=data.frames[f],photos=item.img;
+ const mixed=Boolean(photos.pc&&photos.film);
+ const mode=mixed?state.mode:photos.film?'film':'game';
+ get('viewer').dataset.mode=mode;
+ if(photos.film)get('film').src=photos.film;else get('film').removeAttribute('src');
+ if(photos.pc)get('game').src=photos[state.backend];else get('game').removeAttribute('src');
+ get('renderer').disabled=!photos.pc;
+ els('#view-picker button').forEach(b=>{press(b,b.dataset.mode===mode);b.disabled=!mixed});
+ get('viewer').querySelector('.last').textContent='Godot · '+(state.backend==='pc'?'Forward+':'Mobile');
+ text('shot-code','SHOT '+pad(id)+'　/　'+timecode(shot.from)+' – '+timecode(shot.to));
+ get('shot-title').innerHTML=titles[id]+'<em>'+data.chapters[shot.stage]+'</em>';
+ get('time').innerHTML='当前画面<strong>'+timecode(f)+'　'+fmt((f-1)/24,3)+' s</strong>';
+ get('frame-pick').innerHTML='<span class="kicker">帧</span>'+shot.frames.map(n=>'<button data-frame="'+n+'" aria-pressed="'+(n===f)+'">'+pad(n,4)+'</button>').join('');
+ els('#frame-pick button').forEach(b=>b.onclick=()=>{state.frame=+b.dataset.frame;renderFrame()});
+ els('#reel button').forEach(b=>press(b,+b.dataset.shot===id));
+ get('prev').disabled=id===1;get('next').disabled=id===14;
+ let live=item.live[state.backend],rows=[['焦距',shot.focal_mm.map(v=>fmt(v,1)).join(' – ')+' mm'],['光圈','f/'+[...new Set(shot.effective_fstop.map(v=>fmt(v,2)))].join(' – ')],['快门',shot.shutter_s.map(v=>fmt(v*1000,2)).filter((t,i,a)=>!i||t!==a[i-1]).join(' – ')+' ms']];
+ if(item.vfov_deg)rows.push(['垂直视场',fmt(item.vfov_deg,3)+'°']);
+ let html='<div class="kicker">CAMERA　/　镜头参数</div><h3>'+fmt(shot.range_s[1]-shot.range_s[0],1)+' 秒　<span class="quiet">'+(shot.to-shot.from+1)+' 帧</span></h3>'+table(rows);
+ if(live){
+  let ls=[['主光',swatch(live.key)+fmt(live.key_energy,3)],['环境光',swatch(live.fill)+fmt(live.ambient,3)],['雾密度',swatch(live.fog)+fmt(live.density,6)],['曝光倍率',fmt(live.exposure,3)],['AgX 对比度',fmt(live.agx_contrast,2)],['阴影距离',fmt(live.shadow_max_m,0)+(item.model_m_per_unit===100?' 场景单位':' m')],['绘制调用',live.calls.toLocaleString('en-US')]];
+  html+='<div class="block"><div class="kicker">GODOT　/　现场读数</div>'+table(ls)+'<p>摄影机位置 · Y 向上</p>'+copyBtn('Vector3('+vec(item.game_position)+')')+'<p>指向太阳的单位向量</p>'+copyBtn('Vector3('+vec(live.ray,5)+')')+'<p>'+((item.model_m_per_unit===100)?'外景每个场景单位对应 100 米。':'场景单位为米。')+methods[id]+'</p></div>';
+  const v3=a=>'Vector3('+vec(a,7)+')';
+  const command='camera.keep_aspect = Camera3D.KEEP_HEIGHT\ncamera.fov = '+fmt(item.vfov_deg,7)+'\ncamera.global_transform = Transform3D(Basis('+[item.game_right,item.game_up,item.game_back].map(v3).join(', ')+'), '+v3(item.game_position)+')';
+  html+='<details><summary style="cursor:pointer;color:var(--tide)">复制 Godot 摄影机脚本</summary><p>将 camera 指向已进树的 Camera3D，使用 16∶9 画幅。实机时钟为 '+fmt(item.world_s,4)+' 秒。</p>'+copyBtn(command)+'</details>';
+ }else html+='<p>'+methods[id]+' 接入镜头在 Blender 中制作，不对应游戏内机位。</p>';
+ html+='<div class="shortcuts"><button class="small-btn" id="related">本场材质</button><button class="small-btn" id="cuejump">此处配乐</button>'+(id>2&&id<12?'<button class="small-btn" id="locate">定位镜头</button>':'')+'</div>';
+ get('lens-info').innerHTML=html;
+ get('related').onclick=()=>{get('zone').value=shot.stage;get('query').value='';page('matter');filterMatter()};
+ get('cuejump').onclick=()=>{page('score');seekMusic(shot.range_s[0])};
+ if(get('locate'))get('locate').onclick=()=>{page('land');selectPoint([item.game_position[0],item.game_position[2]],titles[id]+'机位',true,320)};
+}
+function chooseShot(n){
+ if(n<1||n>14)return;
+ state.shot=n;state.frame=pickFrame[n];
+ renderFrame();
+ const button=get('reel').querySelector('[data-shot="'+n+'"]');
+ if(matchMedia('(max-width:800px)').matches){button.scrollIntoView({block:'nearest',inline:'center'});get('lens').scrollIntoView({block:'start'})}
+}
+for(let n=1;n<=14;n++){
+ const p=data.frames[pickFrame[n]].img;
+ const el=document.createElement('button');el.dataset.shot=n;el.innerHTML='<img alt=""><label><span class="num">'+pad(n)+'</span>'+titles[n]+'</label>';
+ el.querySelector('img').src=p.film||p.pc; el.onclick=()=>chooseShot(n);get('reel').appendChild(el)
+}
+on('renderer','change',e=>{state.backend=e.target.value;renderFrame()});
+els('#view-picker button').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;renderFrame()});
+on('wipe','input',e=>get('viewer').style.setProperty('--mix',e.target.value+'%'));
+on('prev','click',()=>chooseShot(state.shot-1));on('next','click',()=>chooseShot(state.shot+1));
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select,textarea')||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(state.page==='lens'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();chooseShot(state.shot+(e.key==='ArrowRight'?1:-1))}});
+
+const land=data.land, chart=get('atlas-map');
+const bytes=s=>new Int16Array(Uint8Array.from(atob(s),s=>s.charCodeAt(0)).buffer);
+const bed=bytes(land.z),gate=bytes(land.gate),woods=bytes(land.roots);
+function interpolate(array,width,x,y){
+ const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;
+ const i=a+b*width,sw=array[i],se=array[i+1],nw=array[i+width],ne=array[i+width+1];
+ return u+v<1?sw+(se-sw)*u+(nw-sw)*v:ne+(nw-ne)*(1-u)+(se-ne)*(1-v)
+}
+function elevation(x,z){
+ if(x>=-64&&x<64&&z>=-64&&z<32)return interpolate(gate,129,x+64,z+64)*.001;
+ if(x< -5120||x>=5120||z< -9600||z>=640)return 0;
+ return interpolate(bed,641,(x+5120)/16,(z+9600)/16)*.01
+}
+const lakeland=(x,z,h)=>x>112&&x<3168&&z>-3232&&z<-1184&&h<3;
+const onDisc=(x,z)=>x*x+(z+4466)**2<=5000**2||(Math.abs(x)<531&&z>=455&&z<539);
+const pins=['转移门广场','黑铁宫','东街市集','灯翎栖木','北门原野','浅草坡','林间遗迹','东北湖畔','托尔巴纳','迷宫入口'];
+const chartState={x:0,z:-4466,zoom:1,width:1,height:1,pixel:.01,fit:'all',drag:null,covered:[]};
+let relief=null;
+function terrain(){
+ if(relief)return relief;
+ const cache=document.createElement('canvas');cache.width=cache.height=641;
+ const ctx=cache.getContext('2d'),img=ctx.createImageData(641,641);
+ for(let j=1;j<640;j++)for(let i=1;i<640;i++){
+  const x=i*16-5120,z=j*16-9600,k=j*641+i,h=bed[k]*.01;
+  if(!onDisc(x,z))continue;
+  const value=Math.min(1,h/56),dx=(bed[k-1]-bed[k+1])*.01,dy=(bed[k-641]-bed[k+641])*.01;
+  let light=Math.max(-.34,Math.min(.41,(dx+dy)*.032));
+  let rgb=[89+value*119,109+value*91,87+value*71];
+  if(Math.abs(h%8)<.79&&h>2.8)light-=.093;
+  if(lakeland(x,z,h))rgb=[51,99,119];
+  if(Math.hypot(x,z-534)<500)rgb=[144,127,98];
+  for(let a=0;a<3;a++)img.data[k*4+a]=Math.round(rgb[a]*(1+light));
+  img.data[k*4+3]=255
+ }
+ ctx.putImageData(img,0,0);relief=cache;return cache
+}
+function setupCanvas(canvas){
+ const rect=canvas.getBoundingClientRect(),ratio=Math.min(2,window.devicePixelRatio||1);
+ canvas.width=Math.round(rect.width*ratio);canvas.height=Math.round(rect.height*ratio);
+ const ctx=canvas.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);return [ctx,rect.width,rect.height]
+}
+function plotted(x,z){return [chartState.width*.5+(x-chartState.x)*chartState.pixel,chartState.height*.5+(z-chartState.z)*chartState.pixel]}
+function groundPos(u,v){return [chartState.x+(u-chartState.width*.5)/chartState.pixel,chartState.z+(v-chartState.height*.5)/chartState.pixel]}
+function drawAtlas(){
+ if(state.page!=='land')return;
+ const [ctx,W,H]=setupCanvas(chart),s=chartState;
+ s.width=W;s.height=H;s.covered=[];
+ const sc=s.pixel=(Math.min(W,H)-53)/10000*s.zoom;
+ ctx.fillStyle='#112127';ctx.fillRect(0,0,W,H);
+ const [u,v]=plotted(-5128,-9608);
+ ctx.drawImage(terrain(),u,v,641*16*sc,641*16*sc);
+ function dot(x,z,r,col,border=null){
+  const [a,b]=plotted(x,z);if(a< -r||b< -r||a>W+r||b>H+r)return;
+  ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);if(col){ctx.fillStyle=col;ctx.fill()}if(border){ctx.strokeStyle=border;ctx.stroke()}
+ }
+ function route(points,color,thick){
+  ctx.strokeStyle=color;ctx.lineWidth=thick;ctx.beginPath();
+  points.forEach(([x,z],i)=>i?ctx.lineTo(...plotted(x,z)):ctx.moveTo(...plotted(x,z)));ctx.stroke()
+ }
+ const [o,p]=plotted(0,-4466);
+ ctx.strokeStyle='#bccabe93';ctx.lineWidth=1;ctx.beginPath();ctx.arc(o,p,5000*sc,0,Math.PI*2);ctx.stroke();
+ const pitch=[.25,.5,1,2,5,10,20,50,100,200,500,1000,2000,5000].find(v=>v*sc>=68)||5000;
+ let [x0,z0]=groundPos(0,0),[x1,z1]=groundPos(W,H);
+ for(let x=Math.ceil(x0/pitch)*pitch;x<=x1;x+=pitch)route([[x,z0],[x,z1]],'#c5dbd320',1);
+ for(let z=Math.ceil(z0/pitch)*pitch;z<=z1;z+=pitch)route([[x0,z],[x1,z]],'#c5dbd320',1);
+ // Draw a cached overview at long range, then resolve distinct plots up close.
+ if(sc<.192){
+  if(!drawAtlas.woods){
+   const cover=document.createElement('canvas');cover.width=cover.height=2048;
+   const pen=cover.getContext('2d');pen.fillStyle='#123d30bf';
+   for(let i=0;i<woods.length;i+=2)pen.fillRect((woods[i]/3+5120)/5-1.42,(woods[i+1]/3+9600)/5-1.42,2.84,2.84);
+   drawAtlas.woods=cover
+  }
+  ctx.drawImage(drawAtlas.woods,...plotted(-5120,-9600),10240*sc,10240*sc)
+ }else{
+  const r=Math.max(.97,3.18*sc);
+  for(let i=0;i<woods.length;i+=2){
+   const x=woods[i]/3,z=woods[i+1]/3;
+   if(x>=x0-6&&z>=z0-6&&x<x1+6&&z<z1+6)dot(x,z,r,'#103c30a9')
+  }
+ }
+ for(const [x,z] of land.trees){
+  if(x<x0-6||x>x1+6||z<z0-6||z>z1+6)continue;
+  dot(x,z,Math.max(.56,3.33*sc),'#163e32ae')
+ }
+ function block(el,col){
+  const [x,,z,w,,d,angle]=el;
+  if(x<x0-w-d||x>x1+w+d||z<z0-w-d||z>z1+w+d)return;
+  ctx.save();ctx.translate(...plotted(x,z));ctx.rotate(-angle);
+  ctx.fillStyle=col;ctx.fillRect(-w*.5*sc,-d*.5*sc,w*sc,d*sc);
+  if(w*sc>4){ctx.strokeStyle='#efe6bc7e';ctx.lineWidth=.55;ctx.strokeRect(-w*.5*sc,-d*.5*sc,w*sc,d*sc)}
+  ctx.restore()
+ }
+ if(s.zoom>=1.4)for(const item of land.buildings)block(item,'#805339');
+ for(const [rect,...spec] of land.field){
+   if(rect)block(spec,'#715344');else if(spec[3]>1.1)dot(spec[0],spec[2],.5*spec[3]*sc,'#665440')
+ }
+ let c=plotted(0,534);
+ ctx.beginPath();ctx.arc(...c,500*sc,Math.PI,Math.PI*2);ctx.closePath();ctx.lineWidth=1.4;ctx.strokeStyle='#eccb96';ctx.stroke();
+ for(const [x,z,r] of [[0,334,45],[0,201,25.8],[0,-9302,150]]){dot(x,z,r*sc,'#46413a99','#e9d4a1')}
+ if(sc>.12)for(const post of land.posts){if(post.base[2]>2000)continue;dot(post.base[0],post.base[2],Math.min(5,Math.max(2.1,sc*.174)),'#87e3ea','#26515c')}
+ for(const track of Object.values(land.tracks))route(track,'#a0f8e6',1.76);
+ const occupied=[];
+ const drawName=(name,x,z,important=false)=>{
+  let [u,v]=plotted(x,z);
+  if(u< -1||v< -1||u>W+1||v>H+1)return;
+  ctx.font='12px "PingFang SC",sans-serif';
+  const w=ctx.measureText(name).width+16;
+  let side=u<W*.45?1:-1;
+  if(!important&&s.zoom<2.71&&name==='托尔巴纳')side=-1;
+  let left=Math.min(W-w-5,Math.max(4,side>0?u+11:u-11-w));
+  let top=Math.max(6,Math.min(H-27,v-12));
+  if(!important&&occupied.some(r=>r[0]<left+w+3&&r[1]>left-3&&Math.abs(r[2]-top)<27))return;
+  occupied.push([left,left+w,top]);
+  ctx.fillStyle=important?'#f1d39d':'#172429e8';ctx.fillRect(left,top,w,23);
+  ctx.fillStyle=important?'#24241d':'#faf2dc';ctx.fillText(name,left+8,top+16);
+  dot(x,z,important?5:3.3,important?'#ffdda6':'#f6f1d9','#362c1e');
+  s.covered.push({name,x,z,left,top,w})
+ };
+ drawName(state.name,...state.position,true);
+ pins.forEach(name=>{
+  if(name===state.name)return;
+  const [x,y,z]=land.landmarks[name];
+  if(s.zoom<4&&['黑铁宫','东街市集','灯翎栖木'].includes(name))return;
+  if(s.zoom<50&&name==='灯翎栖木')return;
+  drawName(name,x,z)
+ });
+ ctx.fillStyle='#122126df';ctx.fillRect(11,H-42,pitch*sc+28,30);
+ ctx.strokeStyle='#f3ebd5';ctx.lineWidth=1.23;ctx.beginPath();
+ ctx.moveTo(24,H-25);ctx.lineTo(24,H-20);ctx.lineTo(24+pitch*sc,H-20);ctx.lineTo(24+pitch*sc,H-25);ctx.stroke();
+ ctx.font='11px Menlo, monospace';ctx.fillStyle='#f3ebd5';ctx.fillText(pitch>=1000?(pitch/1000)+' km':pitch+' m',24,H-28);
+ ctx.fillStyle='#eee7d5';ctx.font='12px Menlo, monospace';ctx.fillText('N',24,26);
+ ctx.beginPath();ctx.moveTo(28,31);ctx.lineTo(34,54);ctx.lineTo(28,49);ctx.lineTo(22,54);ctx.closePath();ctx.fill();
+ els('#survey-poses button').forEach(b=>press(b,b.dataset.view===s.fit))
+}
+function frameAtlas(view){
+ const q=chartState;
+ q.fit=view;
+ [q.x,q.z,q.zoom]=view==='town'?[0,270,9.7]:view==='court'?[0,324,82.3]:[0,-4466,1];
+ drawAtlas()
+}
+function selectPoint([x,z],name,zoom=false,span=525){
+ state.position=[x,z];state.name=name||'地图取样点';
+ if(zoom){chartState.fit='';Object.assign(chartState,{x,z,zoom:10000/span})}
+ const h=elevation(x,z),water=lakeland(x,z,h);
+ text('location',state.name);
+ let info=table([['地面高程',fmt(h,2)+' m'],['地形',water?'水面下 '+fmt(3-h,2)+' m':onDisc(x,z)?'第一层':'盘面以外']]);
+ if(onDisc(x,z))info+='<p>Godot 地面坐标</p>'+copyBtn('Vector3('+vec([x,h,z],2)+')')+'<p>Blender 场景坐标</p>'+copyBtn('('+vec([x,334-z,h],2)+')');
+ info+='<p>这里读取地表。建筑、桥面与高台另外计算碰撞。</p>';
+ get('point-info').innerHTML=info;els('#landmarks button').forEach(b=>press(b,b.dataset.name===name));drawAtlas()
+}
+pins.forEach((name,i)=>{
+ const el=document.createElement('button');
+ el.innerHTML='<span class="num">'+pad(i+1)+'</span>'+name;
+ el.dataset.name=name;
+ el.onclick=()=>{const [x,y,z]=land.landmarks[name];selectPoint([x,z],name,true,i<=3?129:i===4?249:i===9?527:687)};
+ get('landmarks').appendChild(el)
+});
+els('#survey-poses button').forEach(b=>b.onclick=()=>frameAtlas(b.dataset.view));
+function zoomAt(factor,u=chartState.width/2,v=chartState.height/2){
+ const s=chartState, before=groundPos(u,v),next=Math.min(560,Math.max(.71,s.zoom*factor));
+ s.x=before[0]+(s.x-before[0])*s.zoom/next;s.z=before[1]+(s.z-before[1])*s.zoom/next;
+ s.zoom=next;s.fit='';drawAtlas()
+}
+on('zoom-in','click',()=>zoomAt(1.72));on('zoom-out','click',()=>zoomAt(1/1.72));on('center','click',()=>frameAtlas('all'));
+chart.addEventListener('wheel',ev=>{ev.preventDefault();zoomAt(Math.exp(Math.max(-1,Math.min(1,-ev.deltaY*.0036))),ev.offsetX,ev.offsetY)},{passive:false});
+chart.addEventListener('pointerdown',ev=>{chart.setPointerCapture(ev.pointerId);const s=chartState;s.drag={u:ev.offsetX,v:ev.offsetY,x:s.x,z:s.z,dist:0}});
+chart.addEventListener('pointermove',ev=>{
+ const s=chartState,a=s.drag;if(!a)return;
+ const dx=ev.offsetX-a.u,dy=ev.offsetY-a.v;a.dist=Math.max(a.dist,Math.hypot(dx,dy));
+ if(a.dist>4){s.x=a.x-dx/s.pixel;s.z=a.z-dy/s.pixel;s.fit='';drawAtlas()}
+});
+chart.addEventListener('pointerup',ev=>{
+ const s=chartState,a=s.drag;s.drag=null;if(!a||a.dist>4)return;
+ const [u,v]=[ev.offsetX,ev.offsetY];
+ const pin=s.covered.find(p=>u>=p.left&&u<=p.left+p.w&&v>=p.top&&v<=p.top+24);
+ if(pin){selectPoint([pin.x,pin.z],pin.name,true,591);return}
+ const point=groundPos(u,v);
+ if(onDisc(...point))selectPoint(point)
+});
+chart.addEventListener('pointercancel',()=>{chartState.drag=null});
+chart.addEventListener('keydown',e=>{
+ if(e.key==='+')zoomAt(1.5);else if(e.key==='-')zoomAt(1/1.5);
+ else if(e.key.startsWith('Arrow')){
+  e.preventDefault();const s=chartState;
+  s.x+=({'ArrowLeft':-1,'ArrowRight':1}[e.key]||0)*33/s.pixel;
+  s.z+=({'ArrowUp':-1,'ArrowDown':1}[e.key]||0)*33/s.pixel;drawAtlas()
+ }
+});
+selectPoint([0,334],'转移门广场');
+
+const aliases={
+ 'Black iron':'黑铁宫 · 氧化铁与砌体','Pavement':'广场鹅卵石','Sawn':'锯切木材','Huckaback · flax':'市集亚麻布',
+ 'Aqua beryl':'转移水晶','Worn brass':'天平黄铜','Rampart':'城墙','Slates':'石板瓦','Wall':'粗石外墙','Shingle':'风化木板',
+ 'Tavern roof':'陶瓦屋顶','Board · front edge':'摊位外沿','Sill · tufa':'窗台凝灰岩','Lake · dark water and reflected sky':'湖面',
+ 'Lichen':'苔藓石墙','Marl':'泥灰岩','Patina':'铜绿与铁锈','Plaster':'灰泥','Bark':'树皮','Ashlar':'方整石材','Gravel':'碎石小径',
+ 'Pale pasture · soil / alluvium':'草甸土壤与冲积物','Seed stalks · transmission':'透光草茎','Fir tips':'针叶树梢','Canopy · cloudslope':'山坡植被',
+ 'Meridian · silvered iron':'银灰钢板','Verdigris bronze':'铜绿','Brunished edge':'金属包边','Recess · windows':'深窗',
+ 'Chalk rampart':'石灰岩城垣','Keel · cliff':'悬岩','Bedrock':'岩基','Banner · cardinal':'绯红旗帜','Ruby · glazed cinnabar':'红玉宫琉璃'
+};
+const words={forum:'起始之城镇',tower:'百层外景',prairie:'第一层旷野',entry:'暗室与光纤'};
+function materialName(m){return aliases[m.name]||m.name}
+function preview(el,m){
+ const c=m.albedo.map(n=>Math.round(255*Math.min(1,Math.max(0,n))**(1/2.2)));
+ el.style.backgroundColor='rgb('+c.join(',')+')';
+ el.style.backgroundImage=m.photo?'url("'+data.swatches[m.photo]+'")':'none'
+}
+function filterMatter(){
+ const zone=get('zone').value, query=get('query').value.trim().toLowerCase(), results=[];
+ data.materials.forEach((m,i)=>{
+  const values=[m.name,m.source,materialName(m),m.types.join(' '),m.maps.join(' '),words[m.stage]];
+  if((zone==='all'||m.stage===zone)&&values.join(' ').toLowerCase().includes(query))results.push(i)
+ });
+ results.sort((a,b)=>(aliases[data.materials[b].name]?1:0)-(aliases[data.materials[a].name]?1:0)||a-b);
+ text('mat-count',results.length+' / '+data.materials.length);
+ const list=get('material-list');list.replaceChildren();list.scrollTop=0;
+ get('material-detail').hidden=get('mat-info').hidden=!results.length;
+ if(!results.length){list.innerHTML='<p class="hint">当前场景没有匹配的材质。可清空关键词或切换场景。</p>';return}
+ const frag=document.createDocumentFragment();
+ results.forEach(i=>{
+  const m=data.materials[i],el=document.createElement('button');el.dataset.index=i;
+  el.innerHTML='<i class="mini"></i><span><strong>'+safe(materialName(m))+'</strong><small>'+words[m.stage]+'　'+(m.layer==null?'节点图':'贴图层 '+pad(m.layer))+'</small></span>';
+  preview(el.firstElementChild,m);el.onclick=()=>showMaterial(i);frag.appendChild(el)
+ });list.appendChild(frag);showMaterial(results[0])
+}
+function showMaterial(i){
+ state.material=i;const m=data.materials[i];
+ els('#material-list button').forEach(el=>press(el,+el.dataset.index===i));
+ preview(get('texture-view'),m);
+ get('texture-view').innerHTML='<span>'+(m.photo?'底色贴图 · 缩略图':'线性色值预览')+'</span><span>'+safe(m.photo?m.photo.split('/').pop():'RGB')+'</span>';
+ text('mat-zone',data.chapters[m.stage]+'　·　'+m.slots+' 个材质槽');
+ text('material-title',m.name);text('map-names',m.maps.join('\n')||'表面由节点着色，详见分场参数。');
+ const range=[['RGB 系数或显示色',vec(m.albedo,3)],['金属度',fmt(m.metallic,3)],['粗糙度或倍率',fmt(m.roughness,3)],['法线强度',fmt(m.normal,3)],
+  ['铺设尺度',m.size?vec(m.size,3):'—'],['发光系数',fmt(m.glow,3)]];
+ let html='<div class="kicker">BLENDER　/　材料参数</div><h3>'+safe(materialName(m))+'</h3>'+table(range);
+ html+='<p>系数按线性空间记录。粗糙度有贴图时，系数与贴图相乘。横线表示没有单独导出的数值。</p>';
+ html+='<div class="block"><div class="kicker">GODOT　/　对应关系</div>';
+ if(m.layer!=null)html+='<h3>贴图数组第 '+m.layer+' 层</h3>'+copyBtn(m.source);
+ else html+='<p>未分配独立的运行时贴图层。参考该场节点图及实机着色器。</p>';
+ if(m.types.length)html+='<p>离线着色　'+safe(m.types.join('、'))+'</p>';
+ html+='<p class="hint">参数快照和逐节点输入保存在「表面与日照 / 原始数据」中。实机调色统一由下列资源控制。</p>'+copyBtn('res://art/world/aincrad/film_look.tres')+'</div>';
+ get('mat-info').innerHTML=html
+}
+on('zone','change',filterMatter);on('query','input',filterMatter);
+const audio=get('audio');audio.src=data.audio.mix;
+on('listen','change',async e=>{
+ const playing=!audio.paused,at=Math.min(89.999,audio.currentTime);
+ audio.pause();
+ audio.src=data.audio[e.target.value];audio.load();
+ audio.currentTime=at;
+ if(playing){try{await audio.play()}catch(err){text('now','请按播放')}}
+ updateScore()
+});
+const ctimes=['弦乐','木管与拨弦','铜管','锣与镲','鼓组'],colors=['#94bdb3','#c2cfa0','#e9ba78','#afbadb','#c68269'];
+function paintMusic(){
+ if(state.page!=='score')return;
+ const [ctx,w,h]=setupCanvas(get('music-chart')),rh=(h-38)/5;
+ const start=w>490?101:80,width=w-start-14;
+ ctx.fillStyle='#0a1014';ctx.fillRect(0,0,w,h);
+ ctx.font='11px "PingFang SC",sans-serif';ctx.textAlign='right';
+ data.weights.forEach((groups,i)=>{
+  const line=rh*(i+.5)+7;
+  ctx.fillStyle=colors[i];ctx.fillText(ctimes[i],start-13,line+4);
+  ctx.fillStyle='#27353a';ctx.fillRect(start,line,width,1);
+  ctx.fillStyle=colors[i];
+  for(let j=0;j<groups.length;j++){
+   const height=groups[j]/255*rh*.88;
+   ctx.fillRect(start+j*width/groups.length,line-height*.5,Math.max(.91,width/groups.length-.33),height)
+  }
+ });
+ ctx.textAlign='center';ctx.fillStyle='#91a4b0';ctx.font='10px Menlo,monospace';
+ for(let t=0;t<=90;t+=15){
+  const x=start+width*t/90;ctx.fillRect(x,h-24,1,4);ctx.fillText(t+'s',x,h-6)
+ }
+ ctx.fillStyle='#e6c796';ctx.fillRect(start+73.5*width/90,6,1,h-32);
+ ctx.fillStyle='#fdf8e6';ctx.fillRect(start+Math.min(90,audio.currentTime)*width/90,2,1.65,h-25)
+}
+function updateScore(){
+ const t=Math.min(90,audio.currentTime||0);
+ text('now',fmt(t,2)+' s');get('seek').value=t;
+ text('play',audio.paused?'播放':'暂停');
+ els('#cue-list button').forEach(b=>{let [from,to]=data.setup[b.dataset.cue].range_s;press(b,t>=from&&t<to)});
+ paintMusic()
+}
+function seekMusic(t){
+ audio.currentTime=Math.max(0,Math.min(89.999,t));updateScore()
+}
+get('master-stats').innerHTML=table([['总长','90.000 s'],['声道','2 · 48 kHz'],['采样位深','24 bit'],['综合响度','−16.09 LUFS'],['真峰值','−1.90 dBTP'],['响度范围','8.0 LU'],['演奏事件','1,623'],['不同录音采样','176']]);
+for(const shot of Object.values(data.setup)){
+ const n=shot.shot,el=document.createElement('button');el.className='cue';el.dataset.cue=n;
+ el.innerHTML='<span class="num">'+pad(n)+'</span><span class="code">'+fmt(shot.range_s[0],1)+' s</span><span>'+titles[n]+'</span><span>'+notes[n]+'</span>';
+ el.onclick=()=>seekMusic(shot.range_s[0]);get('cue-list').appendChild(el)
+}
+on('play','click',async()=>{if(audio.paused){try{await audio.play()}catch(e){text('now','请打开随附的 WAV')}}else audio.pause()});
+on('seek','input',e=>seekMusic(+e.target.value));
+on('music-chart','click',e=>{let w=get('music-chart').clientWidth,start=w>490?101:80;seekMusic(90*(e.offsetX-start)/(w-start-14))});
+['loadedmetadata','play','pause','timeupdate','seeked','ended'].forEach(k=>audio.addEventListener(k,updateScore));
+function page(name){
+ if(state.page==='score'&&name!=='score')audio.pause();
+ state.page=name;
+ els('nav button').forEach(el=>press(el,el.dataset.page===name));
+ els('main>section').forEach(el=>el.hidden=el.id!==name);
+ if(name==='land')drawAtlas();
+ if(name==='matter'&&!get('material-list').childElementCount)filterMatter();
+ if(name==='score'){audio.preload='auto';updateScore()}
+ window.scrollTo(0,0)
+}
+els('nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
+window.addEventListener('resize',()=>{drawAtlas();paintMusic()});
+renderFrame();
+</script>
+</body>
+</html>

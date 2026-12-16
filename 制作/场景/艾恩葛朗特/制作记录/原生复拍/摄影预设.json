@@ -1,0 +1,84 @@
+{
+  "floor": [
+    {
+      "shot": 8,
+      "set": "grass4",
+      "lo": 997,
+      "hi": 1152,
+      "settings": "--clean 0.911 --fill .186 --bounce 1.14 --exposure .34 --density .00089 --shutter .393 --width 3840 --samples 3 --steps 1 --maps 1024 --band 216 --glare .107 --fstop 1.05 --shelter",
+      "high_sample_range": [
+        997,
+        1046,
+        36,
+        3,
+        0.661
+      ],
+      "high_settings": "--clean .661 --fill .186 --bounce 1.14 --exposure .34 --density .00089 --shutter .393 --width 3840 --samples 36 --steps 3 --maps 1024 --band 96 --glare .107 --fstop 1.05"
+    },
+    {
+      "shot": 9,
+      "set": "forest4",
+      "lo": 1153,
+      "hi": 1320,
+      "settings": "--clean 0.951 --fill .172 --sky 1.203 --bounce 1.187 --exposure .62 --density .000871 --shutter .422 --width 3840 --samples 3 --steps 1 --maps 1024 --band 216 --glare .115 --fstop 1.26"
+    },
+    {
+      "shot": 7,
+      "set": "town4",
+      "lo": 841,
+      "hi": 996,
+      "settings": "--density .000893 --sky .938 --bounce 1.113 --fill .162 --clean 0.928 --exposure .192 --shutter .379 --width 3840 --samples 3 --steps 1 --maps 1024 --band 216 --glare .106 --fstop 1.24"
+    },
+    {
+      "shot": 6,
+      "set": "walk4",
+      "lo": 685,
+      "hi": 840,
+      "settings": "--density .00131 --sky 1.24 --bounce 1.37 --fill .227 --clean 0.922 --exposure .615 --shutter .409 --width 3840 --samples 4 --steps 1 --maps 1024 --band 216 --glare .111 --fstop 1.42"
+    },
+    {
+      "shot": 3,
+      "set": "plaza4",
+      "lo": 181,
+      "hi": 396,
+      "settings": "--density .000984 --sky 1.067 --bounce 1.234 --fill .134 --clean 0.937 --exposure .26 --shutter .416 --width 3840 --samples 3 --steps 1 --maps 1024 --band 216 --glare .106 --fstop 1.37"
+    },
+    {
+      "shot": 4,
+      "set": "hall4",
+      "lo": 397,
+      "hi": 540,
+      "settings": "--density .000847 --sky 1.19 --bounce 1.249 --fill .168 --clean 0.938 --exposure .484 --shutter .437 --width 3840 --samples 3 --steps 1 --maps 1024 --band 216 --glare .122 --fstop 1.23"
+    },
+    {
+      "shot": 10,
+      "set": "shoreN",
+      "lo": 1321,
+      "hi": 1476,
+      "settings": "--clean 0.931 --fill .163 --sky 1.094 --bounce 1.156 --exposure .344 --density .000597 --shutter .322 --glare .106 --fstop 1.064 --width 3840 --samples 4 --steps 1 --maps 1024 --band 216"
+    },
+    {
+      "shot": 5,
+      "set": "shop9",
+      "lo": 541,
+      "hi": 684,
+      "settings": "--sky 1.066 --fill .201 --bounce 1.304 --practicals .751 --exposure .918 --clean 0.857 --glare .103 --shutter .331 --fstop .929 --width 3840 --samples 5 --steps 1 --maps 1024 --band 216",
+      "high_sample_range": [
+        541,
+        544,
+        44,
+        2,
+        0.593
+      ],
+      "high_settings": "--sky 1.066 --fill .201 --bounce 1.304 --practicals .751 --exposure .918 --clean .593 --glare .103 --shutter .331 --fstop .929 --width 3840 --samples 44 --steps 2 --maps 1024 --band 96"
+    },
+    {
+      "shot": 11,
+      "set": "maze4",
+      "lo": 1477,
+      "hi": 1620,
+      "settings": "--clean 0.923 --fill .174 --sky 1.13 --bounce 1.149 --exposure .57 --density .00048 --shutter .414 --width 3840 --samples 4 --steps 1 --maps 1024 --band 216 --glare .098 --fstop 1.07 --shelter"
+    }
+  ],
+  "outer": "--width 3840 --samples 42 --bounces 61 --maps 1024 --sky .798 --fill .105 --control .447 .000818 .672 .863 --grade 3.17 .957 .831 .161 --exposure -.219 --glare .131 --psf .987 --resume"
+}

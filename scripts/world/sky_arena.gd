@@ -60,12 +60,12 @@ func generate() -> void:
 		var scale_:=rng.randf_range(3.,7.)
 		Art.spindle(island,p,scale_,scale_*.55,2.1,rock,14)
 		Art.spindle(island,p+Vector3.UP*1.2,scale_*.95,scale_,.38,stone,14)
-	_floating_castle()
 	var cloud:=ShaderMaterial.new()
 	cloud.shader=preload("res://shaders/cloud_sea.gdshader")
 	var sea:=PlaneMesh.new()
 	sea.size=Vector2(330,330)
 	Art.model(island,sea,Vector3.DOWN*17.5,cloud).cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	preload("res://scripts/world/aincrad/lookout.gd").structure(island,Vector3(52.,-3.21,-118.),.542)
 	_upper_island(rock,stone,gold)
 
 func _upper_island(rock:Material,stone:Material,gold:Material) -> void:

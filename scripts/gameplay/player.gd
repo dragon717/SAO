@@ -97,6 +97,11 @@ func target() -> Vector3:
 	# Water is not a walkable collider. Intersect the sight ray with the
 	# surface before the bed, but never through the bridge, a prop or ice.
 	if river_land and dir.y<-.0001:
+		if river_land.river and river_land.river.lake:
+			var ahead:float=(river_land.FirstFloor.WATER-start.y)/dir.y
+			if ahead>0. and ahead<42. and (hit.is_empty() or start.distance_to(hit.position)>ahead):
+				var surface:=start+dir*ahead
+				if river_land.river.lake.contains(surface):return surface
 		var range_m:float=(river_land.WATER_Y-start.y)/dir.y
 		if range_m>0. and range_m<42. and (hit.is_empty() or start.distance_to(hit.position)>range_m):
 			var crossing:=start+dir*range_m
