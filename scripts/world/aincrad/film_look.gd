@@ -105,7 +105,7 @@ func map_weather(surface:ShaderMaterial,layers:Dictionary) -> void:
 
 func apply_material(surface:ShaderMaterial) -> void:
 	match surface.shader.resource_path.get_file():
-		"aincrad_surface.gdshader":
+		"aincrad_surface.gdshader","aincrad_masonry.gdshader","aincrad_woven.gdshader":
 			surface.set_shader_parameter("normal_scale",stone_normal)
 			surface.set_shader_parameter("erosion",plaster_weathering)
 			surface.set_shader_parameter("roughness_gain",roughness_factor)
@@ -148,19 +148,23 @@ func north_gate(game,grounds:ShaderMaterial) -> void:
 				mat.set_shader_parameter("relief_strength",paving_normal)
 
 func stall(parent:Node3D,low:bool) -> void:
-	# A finite emitter above the pans and broad reflected fills on the two side walls.
+	# Match the three area-light targets in market.py, converted to Godot coordinates.
+	var targets:=[Vector3(64.27,.99,337.296),Vector3(64.48,1.036,337.31),Vector3(64.25,1.24,337.3)]
 	var index:=0
 	for point in [market_position,lime_position,aperture_position]:
-		var lamp:=OmniLight3D.new()
+		var lamp:=SpotLight3D.new()
 		lamp.name=["Canvas gap","Lime bounce","North fill"][index]
 		lamp.position=point
 		lamp.light_color=[market_color,lime_color,aperture_color][index]
 		lamp.light_energy=[market_luminance,lime_bounce,aperture_light][index]
-		lamp.light_size=.184 if index==0 else .49
-		lamp.omni_range=awning_range
-		lamp.omni_attenuation=1.13
-		lamp.light_specular=.461 if index==0 else .183
-		lamp.shadow_enabled=index==0 and not low
+		lamp.light_size=.185 if index==0 else .49
+		lamp.spot_range=awning_range*(1.42 if index==1 else 1.)
+		lamp.spot_angle=[79.,79.,54.][index]
+		lamp.spot_angle_attenuation=[.91,.72,1.7][index]
+		lamp.basis=Basis.looking_at(targets[index]-point,Vector3.UP)
+		lamp.spot_attenuation=1.13
+		lamp.light_specular=[.67,.28,.183][index]
+		lamp.shadow_enabled=index==0
 		lamp.distance_fade_enabled=true
 		lamp.distance_fade_begin=8.37 if low else 13.8
 		lamp.distance_fade_length=6.1
@@ -217,6 +221,22 @@ func daylight(game,area) -> void:
 		ambient=exterior_ambient
 		density=exterior_density
 		exposure=exterior_exposure
+	if game.picture.on("sun"):
+		# Lower raking light with a cooler skylight. Preserve the evening transition.
+		var dawn:=1.-t
+		if not outdoors:
+			ray=ray.lerp(Vector3(75.,36.,-38.),dawn*(1.-wild))
+			light=light.lerp(Color("#ffd29b"),.72*dawn)
+			energy*=1.+dawn*.34
+			ambient*=1.-dawn*.115
+			fill=fill.lerp(Color("#a3cffa"),.57*dawn)
+			fog=fog.lerp(Color("#91bfee"),.53*dawn)
+			density*=1.+.27*dawn
+		else:
+			fog=fog.lerp(Color("#8cb7e3"),.48*dawn)
+			light=light.lerp(Color("#ffce8d"),.47*dawn)
+			energy*=1.+.14*dawn
+	if game.picture.on("grade"):exposure*=1.065
 	game.sun.basis=Basis.looking_at(-ray,Vector3.UP)
 	game.sun.light_color=light.lerp(evening_sun,t*.771)
 	game.sun.light_energy=lerpf(energy,evening_energy if not outdoors else energy*.81,t)*(1.-.5*game.spell_shadow)

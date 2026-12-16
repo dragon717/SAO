@@ -11,6 +11,7 @@ uniform float world_time;
 uniform float extinction=.236;
 uniform float silver=.816;
 uniform bool mobile=false;
+uniform bool fine_clouds=false;
 uniform vec3 origin=vec3(.0,23.,3300.);
 uniform vec3 sunlight=vec3(.7405,.328,-.58494);
 varying vec2 screen_ndc;
@@ -41,8 +42,9 @@ void fragment(){
 	float t=max(.045,max(low.x,max(low.y,low.z)));
 	float end_t=min(min(high.x,min(high.y,high.z)),length(far_eye.xyz)/max(.00001,far_eye.w));
 	float step_width=mobile?7.42:3.81;
+	if(fine_clouds)step_width=mobile?5.46:3.32;
 	float jitter=dust(FRAGCOORD.xy);
-	t+=jitter*step_width*.42;
+	t+=jitter*step_width*(fine_clouds?.26:.42);
 	float visible=1.;
 	vec3 light=vec3(.0);
 	vec3 mist=mix(vec3(.37,.562,.785),vec3(.98,.743,.562),pow(max(mu,0.),3.6));
@@ -64,6 +66,10 @@ void fragment(){
 		float opacity=1.-exp(-extinction*density*min(step_m,max(.0,end_t-t)));
 		vec3 sky=vec3(.251,.416,.652)*(.33+.79*cell.w);
 		vec3 sun=vec3(1.692,1.18,.655)*(.32*cell.b+cell.g*g);
+		if(fine_clouds){
+			sky*=vec3(.69,.92,1.14);
+			sun*=vec3(1.18,1.045,.92);
+		}
 		vec3 radiance=mix((sky+sun)*scatter_gain,mist,1.-exp(-t*.00120));
 		light+=visible*opacity*radiance;
 		visible*=1.-opacity;

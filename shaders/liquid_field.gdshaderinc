@@ -7,6 +7,8 @@ uniform vec4 text_bounds[40];
 uniform float thickness : hint_range(0.0,1.0)=0.78;
 uniform bool smoked=false;
 uniform bool dark_type=false;
+uniform int switch_count=0;
+uniform vec4 switch_bounds[10]; // centre, travel and focus in the shared layout
 uniform int grip_count=0;
 uniform vec4 grip_bounds[4]; // center xy, half length and cylinder radius
 uniform vec4 flow_box=vec4(0.);
@@ -87,6 +89,7 @@ struct Lens {
 	float grip;
 	float contact;
 	float scatter;
+	vec4 switch_glass;
 };
 // One continuous optical surface. The grip adds a convex ridge to the
 // top face, with a small pocket of shade where the glass meets the pane.
@@ -114,6 +117,44 @@ void grip_profile(vec2 p,vec2 view_shift,mat2 jacobian,float aa,inout Lens lens)
 		lens.grip=surface;
 	}
 }
+// A tinted capsule below a free moving convex lens. Both use this eye's screen Jacobian.
+void switch_profile(vec2 p,vec2 view_shift,mat2 jacobian,float aa,inout Lens g){
+	for(int i=0;i<switch_count;i++){
+		vec4 b=switch_bounds[i];
+		vec2 q=p-b.xy;
+		if(abs(q.x)>33.||abs(q.y)>22.)continue;
+		vec2 wall=q-vec2(clamp(q.x,-12.,12.),0.);
+		float groove=length(wall)-14.;
+		float rail=1.-smoothstep(-aa,aa,groove);
+		float speed=4.*b.z*(1.-b.z);
+		vec2 local=q-vec2(mix(-12.,12.,b.z),0.);
+		local.x/=1.+.22*speed;
+		float radius=12.+b.w+speed;
+		float r=length(local);
+		float d=r-radius;
+		float cap=1.-smoothstep(-aa,aa,d);
+		vec2 n=local/max(.001,r);
+		float height=sqrt(max(0.,1.-r*r/(radius*radius)));
+		vec2 top=normalize(vec2(-.39,-.92)+view_shift*.35);
+		vec2 rim=wall/max(.001,length(wall));
+		float reflectance=pow(max(.0,dot(n,top)),3.);
+		float glass_edge=exp(-abs(d+1.15)/max(.84,aa));
+		float lip=exp(-abs(groove+.85)/max(.87,aa));
+		float spot=exp(-.063*dot(local-top*7.,local-top*7.));
+		vec2 bend=-local*(.31+.43*thickness)*(.69+height)+view_shift*2.4;
+		g.offset=mix(g.offset,jacobian*(-rim*lip*(2.+3.*thickness)),rail);
+		g.offset=mix(g.offset,jacobian*bend,cap);
+		g.scatter*=1.-.86*cap;
+		g.edge=max(g.edge,.73*glass_edge);
+		vec3 track=mix(vec3(.17,.225,.29),vec3(.0,.63,.53),b.z);
+		g.switch_glass=vec4(mix(track,vec3(.83,.96,1.),cap),rail*mix(.69,.36,cap));
+		g.shine+=vec3(.83,.95,1.)*(lip*(.23-.18*dot(rim,top))*(1.-cap)
+			+cap*(.08*height+glass_edge*(.34+.52*reflectance)+.57*spot+.10*b.w));
+		g.contact=max(g.contact,(1.-cap)*.54*exp(-abs(length(local-vec2(.5,2.))-radius)*.56));
+		break;
+	}
+}
+
 // Derive slopes in the local layout. Project displacement back into this eye's
 // image using its own Jacobian, even with a tilted or hand-anchored panel.
 Lens lens_at(vec2 p,vec4 f,vec2 lip,vec2 view_shift){
@@ -163,6 +204,8 @@ Lens lens_at(vec2 p,vec4 f,vec2 lip,vec2 view_shift){
 	g.scatter=smoothstep(12.,114.,f.y)*(1.-.78*si);
 	g.grip=0.;
 	g.contact=0.;
+	g.switch_glass=vec4(0.);
 	grip_profile(p,view_shift,pixels_per_design,aa,g);
+	switch_profile(p,view_shift,pixels_per_design,aa,g);
 	return g;
 }

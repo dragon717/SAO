@@ -7,6 +7,7 @@ uniform float drift=0.;
 uniform float rain_cover=0.;
 uniform float maritime=0.;
 uniform bool floor_one=false;
+uniform bool morning_light=false;
 uniform bool outer_shell=false;
 uniform vec3 floor_ray=vec3(.9332,.328,.1462);
 uniform float clearing=0.;
@@ -96,6 +97,16 @@ void sky(){
 		low+=.188*clear+.063*bays*(1.-.6*ring-.84*rib);
 		low=mix(low,vec3(.53,.318,.345)+.12*clear,evening*.77);
 		clear=mix(clear,low,fade*(1.-clearing*.77)*.84);
+		if(morning_light){
+			// Keep the painted clouds and ornament. Deepen the clear sky with altitude.
+			float cloud_cover=smoothstep(.32,.83,clear.r);
+			vec3 sky_tone=mix(vec3(.61,.79,.98),vec3(.055,.34,.81),smoothstep(.015,.32,h));
+			sky_tone=mix(sky_tone,vec3(.02,.115,.38),smoothstep(.32,.87,h));
+			vec3 air=mix(sky_tone,vec3(1.19,1.08,.96),cloud_cover);
+			float light_path=pow(sun,7.)*exp(-3.*h);
+			air+=vec3(1.,.60,.24)*light_path;
+			clear=mix(clear,air,.73*(1.-evening)*(1.-clearing)*smoothstep(-.03,.1,h));
+		}
 		clear+=vec3(1.,.755,.56)*(.19*pow(sun,38.)+1.22*pow(sun,481.));
 	}
 	if(outer_shell && stratosphere<.001 && maritime<.001){
@@ -104,6 +115,10 @@ void sky(){
 		float dust=pow(1.-clamp(abs(altitude),.0,1.),4.2);
 		vec3 base=mix(vec3(.034,.112,.274),vec3(.027,.077,.192),clamp(POSITION.y*.006,.0,1.));
 		vec3 morning=mix(vec3(.415,.592,.795),vec3(1.68,1.15,.72),pow(mu,2.8));
+		if(morning_light){
+			base*=vec3(.61,1.14,1.56);
+			morning=mix(vec3(.16,.48,.97),vec3(1.78,.99,.48),pow(mu,4.));
+		}
 		clear=mix(base,morning,dust);
 		clear=mix(clear,vec3(.708,.762,.794),smoothstep(.0,.3,-altitude));
 		clear+=vec3(1.,.774,.421)*(.136*pow(mu,5.)+.66*pow(mu,64.)+2.12*pow(mu,256.)+58.*pow(mu,57333.));

@@ -17,6 +17,11 @@ var thickness:=.78
 var smoked:=false
 var last_smoked:=false
 var last_ink:=false
+const SWITCH_LIMIT:=10
+var switches:=PackedVector4Array()
+var prior_switches:=PackedVector4Array()
+var travel:Dictionary={}
+var targets:Dictionary={}
 var grips:=PackedVector4Array()
 var previous_grips:=PackedVector4Array()
 var offset:=Vector2.ZERO
@@ -41,6 +46,10 @@ func displace(delta:Vector2) -> void:
 	velocity=(velocity-delta*7.).limit_length(85.)
 
 func _process(dt:float) -> void:
+	for id in targets:
+		if travel[id]==targets[id]:continue
+		travel[id]=move_toward(travel[id],targets[id],dt*6.25)
+		get_parent().queue_redraw()
 	if not previous or (drift==Vector2.ZERO and velocity==Vector2.ZERO): return
 	# Damped spring only moves the refracted scenery, never the button hit area.
 	var step:=minf(dt,1./30.)
@@ -76,6 +85,8 @@ func begin_layout() -> void:
 	panes.clear()
 	styles.clear()
 	grips.clear()
+	switches.clear()
+	targets.clear()
 	letters.clear()
 	offset=Vector2.ZERO
 	flow=0.
@@ -94,6 +105,14 @@ func pane(rect:Rect2,radius:float,accent:=false,focused:=false,danger:=false) ->
 	var c:=rect.get_center()+offset
 	panes.append(Vector4(c.x,c.y,rect.size.x*.5,rect.size.y*.5))
 	styles.append(Vector4(minf(radius,minf(rect.size.x,rect.size.y)*.5),float(accent),float(focused),float(danger)))
+
+func toggle(id:String,center:Vector2,value:bool,hovered:bool) -> void:
+	assert(switches.size()<SWITCH_LIMIT)
+	var target:=float(value)
+	targets[id]=target
+	if not travel.has(id):travel[id]=target
+	var p:=center+offset
+	switches.append(Vector4(p.x,p.y,smoothstep(0.,1.,travel[id]),float(hovered)))
 
 func grip(center:Vector2,half_width:float,radius:float) -> void:
 	var c:=center+offset
@@ -131,6 +150,12 @@ func present(inset:Vector2,fit:float,point:Vector2,cheap:bool,dark_type:bool) ->
 	if selected!=previous or dark_type!=last_ink:
 		selected.set_shader_parameter("dark_type",dark_type)
 		last_ink=dark_type
+	if selected!=previous or switches!=prior_switches:
+		prior_switches=switches.duplicate()
+		var states:=switches.duplicate()
+		states.resize(SWITCH_LIMIT)
+		selected.set_shader_parameter("switch_bounds",states)
+		selected.set_shader_parameter("switch_count",switches.size())
 	if selected!=previous or grips!=previous_grips:
 		previous_grips=grips.duplicate()
 		var handles:=grips.duplicate()

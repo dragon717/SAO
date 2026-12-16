@@ -7,6 +7,9 @@ const Lookout=preload("res://scripts/world/aincrad/lookout.gd")
 const Lake=preload("res://scripts/world/aincrad/lake.gd")
 const Face=preload("res://art/fonts/NotoSansCJKsc-Regular.otf")
 const ROOT:="res://art/world/aincrad/"
+const SURFACE=preload("res://shaders/aincrad_surface.gdshader")
+const MASONRY=preload("res://shaders/aincrad_masonry.gdshader")
+const WOVEN=preload("res://shaders/aincrad_woven.gdshader")
 const PLAZA:=Vector3(.2,.09,348.16)
 const FIELD:=Vector3(.2,.09,11.4)
 const HOST:=Vector3(0.,.019,336.76)
@@ -28,7 +31,11 @@ var shallows:Lake
 var reflection:=preload("res://scripts/world/aincrad/lake_reflection.gd").new()
 var crystal:MeshInstance3D
 var beryl:ShaderMaterial
+var prism_light:=OmniLight3D.new()
+var motes:=MultiMeshInstance3D.new()
 var environment_parts:Array[ShaderMaterial]=[]
+var stall_surfaces:Array[ShaderMaterial]=[]
+var last_fill:=Vector3.INF
 var posts:Array[Dictionary]=[]
 var last_time:=-1.
 var cooldown:=.0
@@ -69,6 +76,7 @@ func populate(game) -> void:
 		if mat.shader==preload("res://shaders/aincrad_floor.gdshader"):LOOK.north_gate(game,mat)
 	_track(country)
 	_track(town)
+	_light_crystal()
 	LOOK.stall(town,mobile)
 	_register("北门原野",Geo.START,FIELD)
 	_register("转移门广场",Vector3(4.22,0.,11.39),PLAZA,true)
@@ -87,6 +95,7 @@ func populate(game) -> void:
 	saved_shadows=game.sun.directional_shadow_max_distance
 	saved_orientation=game.sun.rotation
 	LOOK.install(game,mobile)
+	apply_picture(game)
 	game.vista.position=Vector3(-6.5,3.01,351.1)
 	game.vista.look_at(Vector3(-1.39,3.81,332.1))
 	game.keep.lens.far=1450.
@@ -96,10 +105,70 @@ func populate(game) -> void:
 	game.sky_material.set_shader_parameter("floor_one",true)
 	visible_sets(game)
 
+func _light_crystal() -> void:
+	# The socket light and airborne salt from plaza.py share the crystal's motion and clock.
+	crystal.add_child(prism_light)
+	prism_light.position=Vector3(0,-1.87,.13)
+	prism_light.light_color=Color("#64eaff")
+	prism_light.light_energy=6.
+	prism_light.omni_range=4.7
+	prism_light.light_specular=.56
+	prism_light.distance_fade_enabled=true
+	prism_light.distance_fade_begin=24.
+	prism_light.distance_fade_length=9.
+	var stream:=MultiMesh.new()
+	stream.transform_format=MultiMesh.TRANSFORM_3D
+	stream.mesh=QuadMesh.new()
+	stream.instance_count=109
+	for i in stream.instance_count:stream.set_instance_transform(i,Transform3D.IDENTITY)
+	stream.custom_aabb=AABB(Vector3(-2.5,-3.,-2.5),Vector3(5.,5.7,5.))
+	motes.multimesh=stream
+	motes.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var salt:=ShaderMaterial.new()
+	salt.shader=preload("res://shaders/aincrad_salt.gdshader")
+	motes.material_override=salt
+	motes.visibility_range_end=43.
+	crystal.add_child(motes)
+	environment_parts.append(salt)
+
+func apply_picture(game) -> void:
+	var picture=game.picture
+	game.sky_material.set_shader_parameter("morning_light",picture.on("sun") and game.paint_style==2)
+	if beryl:beryl.set_shader_parameter("luminous",picture.on("crystal"))
+	prism_light.visible=picture.on("crystal")
+	motes.visible=picture.on("crystal")
+	for mat in environment_parts:
+		if mat.shader==preload("res://shaders/aincrad_floor.gdshader"):
+			mat.set_shader_parameter("wet_roughness",.345 if picture.on("sun") else LOOK.wet_roughness)
+	if observation.air:observation.air.set_shader_parameter("fine_clouds",picture.on("cloud"))
+	for mat in stall_surfaces:
+		mat.set_shader_parameter("fine_produce",picture.on("surface"))
+		mat.set_shader_parameter("sky_occlusion",picture.on("sky"))
+	for light in town.get_children():
+		if light is SpotLight3D:light.visible=picture.on("lamps")
+	last_fill=Vector3.INF
+
+func update_fill(game) -> void:
+	# The cabin owns the environment while aboard. Pick up the current grade on return.
+	var contrast:float=LOOK.mobile_contrast if mobile else LOOK.print_contrast
+	if game.picture.on("grade") and game.paint_style==2:contrast+=.17
+	if not is_equal_approx(game.environment.tonemap_agx_contrast,contrast):
+		game.environment.tonemap_agx_contrast=contrast
+	var illumination:=Vector3.ZERO if game.picture.on("sky") else -Vector3.ONE
+	if game.picture.on("bounce"):
+		var sky:Color=game.environment.ambient_light_color.srgb_to_linear()
+		illumination=Vector3(sky.r,sky.g,sky.b)*game.environment.ambient_light_energy
+	if illumination==last_fill:return
+	last_fill=illumination
+	for mat in stall_surfaces:mat.set_shader_parameter("stall_fill",illumination)
+
 func _exit_tree() -> void:
 	reflection.stop()
 
 func _track(set_piece:Node) -> void:
+	# The lake mirror clips the country and disc. Only the town and exterior
+	# can omit that test. Keep the source materials shared by the packed scene intact.
+	var solids:Dictionary={}
 	for part:GeometryInstance3D in set_piece.find_children("*","GeometryInstance3D",true,false):
 		if part.get_meta("role","")=="crystal":
 			crystal=part as MeshInstance3D
@@ -108,12 +177,24 @@ func _track(set_piece:Node) -> void:
 			beryl.set_shader_parameter("court",preload("res://art/world/aincrad/court_probe.res"))
 			crystal.material_override=beryl
 		var surface:=part.material_override as ShaderMaterial
+		if surface and surface.shader==SURFACE and (set_piece==town or set_piece==observation.castle):
+			var variant:=_solid_shader(part.get_meta("role",""),surface.get_shader_parameter("kind"))
+			if variant:
+				if not solids.has(surface):
+					var solid:=surface.duplicate() as ShaderMaterial
+					solid.shader=variant
+					solids[surface]=solid
+				surface=solids[surface]
+				part.material_override=surface
 		if surface and not environment_parts.has(surface):
 			environment_parts.append(surface)
 			LOOK.apply_material(surface)
 			surface.set_shader_parameter("mobile",mobile)
-			if surface.shader==preload("res://shaders/aincrad_surface.gdshader"):
+			if surface.shader in [SURFACE,MASONRY,WOVEN]:
 				LOOK.map_weather(surface,town.get_meta("layers"))
+				if set_piece==town and surface.get_shader_parameter("kind") in [0,8]:
+					surface.set_shader_parameter("stall_transport",preload("res://art/world/aincrad/stall_transport.res"))
+					stall_surfaces.append(surface)
 		if mobile:
 			var tag:String=part.get_meta("role","")
 			if tag=="produce":part.visibility_range_end=20.4
@@ -127,6 +208,16 @@ func _track(set_piece:Node) -> void:
 		if set_piece==town and part.get_meta("role","") in ["plaza","perimeter","abbey","district","outskirts","highstreet","crystal","trees"]:
 			rooflines.append(part)
 			street_ranges.append(part.visibility_range_end)
+
+static func _solid_shader(role:String,kind:int) -> Shader:
+	# The market and garden also contain alpha-cut flowers using kind 0.
+	# Unknown roles and materials keep the general two-sided cutout shader.
+	if kind==0 and role in ["plaza","abbey","highstreet","district","outskirts","perimeter",
+			"floorband","outerwall","keel","buttress","sky_pier","crown"]:return MASONRY
+	if kind==8 and role=="produce":return MASONRY
+	if kind==2 and role=="traveller":return WOVEN
+	if kind in [3,4] and role in ["plaza","market","highstreet"]:return WOVEN
+	return null
 
 func roof_view(game,eye:Vector3) -> void:
 	var above:bool=not outside and eye.y>(11.2 if over_town else 15.4) and Vector2(eye.x,eye.z-323.).length_squared()<(820.*820. if over_town else 760.*760.)
@@ -312,6 +403,7 @@ func set_region(game) -> void:
 		if not loaded:
 			_track(observation.castle)
 			LOOK.apply_material(observation.air)
+			observation.air.set_shader_parameter("fine_clouds",game.picture.on("cloud"))
 		observation.get_node("Upper").visible=Geo.deck(game.player.position)==Geo.ABOVE
 		observation.get_node("Lower").visible=Geo.deck(game.player.position)==Geo.BELOW
 		observation.clock(game.land.weather_time)

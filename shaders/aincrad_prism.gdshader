@@ -13,6 +13,7 @@ uniform float radiance_gain=2.36;
 uniform vec3 sunlight=vec3(.93328,.32803,.14621);
 uniform vec3 daylight=vec3(1.);
 uniform bool mobile=false;
+uniform bool luminous=false;
 varying vec3 point;
 varying vec3 cut_normal;
 varying flat vec3 axis_x;
@@ -86,6 +87,14 @@ void fragment(){
 		ray=reflect(ray,normal);
 	}
 	float girdle=exp(-23.6*abs(point.y));
+	if(luminous){
+		// Light scattered near the centre and along the inner facets of the moving stone.
+		float rim=pow(1.-abs(dot(n,incident)),2.);
+		float vein=pow(abs(sin(point.y*3.2+dot(point.xz,vec2(.87,1.3))+world_time*.48)),14.);
+		float core=exp(-1.48*length(point.xz))*(.9+.1*sin(world_time*1.036));
+		radiance*=vec3(.68,1.22,1.94);
+		radiance+=daylight*(vec3(.03,.82,1.92)*(core+.47*rim+.16*vein)+vec3(.35,1.37,1.92)*girdle);
+	}
 	ALBEDO=vec3(.006,.027,.045);
 	METALLIC=.13;
 	ROUGHNESS=.101;

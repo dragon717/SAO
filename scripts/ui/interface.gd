@@ -42,6 +42,7 @@ var rail_ripple_point:=Vector2.ZERO
 var rail_ripple_age:=RAIL_RIPPLE_TIME
 const GLASS_PREFS:="user://lens.cfg"
 var lens_path:=GLASS_PREFS
+var picture_panel:=preload("res://scripts/ui/picture_panel.gd").new()
 var glass:=preload("res://scripts/ui/glass_layer.gd").new()
 var cover:=TextureRect.new()
 var previews:=preload("res://scripts/ui/spell_previews.gd").new()
@@ -133,7 +134,7 @@ func set_rail_hand(view_pixel:Vector2) -> void:
 	rail_hand_pixel=view_pixel
 
 func _step_rail_glass(dt:float) -> void:
-	if game.mode!="pause" or not pending_item.is_empty() or pending_destination!="":
+	if game.mode!="pause" or picture_panel.opened or not pending_item.is_empty() or pending_destination!="":
 		rail_hand_pixel=Vector2(-1,-1)
 		rail_bend_id=""
 		rail_bend=Vector2.ZERO
@@ -374,7 +375,7 @@ func _focus_lenses(point:Vector2,mixed:bool) -> void:
 	var visible_count:=0
 	for b in buttons:
 		var id:String=b.id
-		if id.begins_with("move_") or id=="thickness":continue
+		if id.begins_with("move_") or id=="thickness" or glass.targets.has(id):continue
 		var level:float=hover_levels.get(id,0.)
 		if level<=0. and lens_rest!=id:continue
 		if visible_count==glass.lenses.size():break
@@ -564,6 +565,7 @@ func detail_sheet(rect:Rect2,title:String) -> bool:
 	return false
 
 func on_menu_open() -> void:
+	if picture_panel.opened:picture_panel.close(self)
 	pending_destination=""
 	rail_hand_pixel=Vector2(-1,-1)
 	rail_bend_id=""
@@ -592,6 +594,7 @@ func show_droplets() -> void:
 	menu_tween.tween_property(self,"rail_open",1.,.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func select_category(index: int) -> void:
+	if picture_panel.opened:picture_panel.close(self)
 	pending_destination=""
 	rail_only=false
 	category=index
@@ -603,6 +606,9 @@ func select_category(index: int) -> void:
 	game.sound.menu_click()
 
 func _menu() -> void:
+	if picture_panel.opened:
+		picture_panel.draw(self)
+		return
 	if pending_destination!="":
 		var destination:String={"meadow":game.home_region,"coast":"风见海岸","arena":"回廊竞技场","room":"现实空间"}[pending_destination]
 		_dialog("转移至"+destination+"？","transfer_yes","transfer_no")
@@ -617,10 +623,12 @@ func _menu() -> void:
 	if category==0:
 		_profile()
 	else:
-		_sheet(Rect2(261,192,251,331),TABS[category])
+		var pictures:bool=category==4 and "picture" in game
+		_sheet(Rect2(261,176,251,347) if pictures else Rect2(261,192,251,331),TABS[category])
 		if category==4:
-			_category_icon(Vector2(386,302),category,55.)
-			_row(Rect2(274,353,225,49),"glass_tint","玻璃　　"+("暗色" if glass.smoked else "通透")+"    ⇄")
+			if pictures:picture_panel.system(self)
+			else:_category_icon(Vector2(386,302),category,55.)
+			picture_panel.toggle(self,Rect2(274,366 if pictures else 353,225,49),"glass_tint","暗色玻璃",glass.smoked)
 			_row(Rect2(274,421,225,49),"grip_edge","拖拽条　"+("下方" if handles_below else "上方")+"    ⇄")
 		else:
 			_category_icon(Vector2(386,335),category,69.)
@@ -698,7 +706,7 @@ func _menu() -> void:
 					else:
 						_text(Vector2(899,402),"讨伐中" if game.trial.active() else game.trial_hint if game.place=="meadow" else "靠近青色水晶接受委托",15,TYPE)
 		4:
-			_row(Rect2(x,223,275,40),"sound","声音    "+("关" if game.sound.muted else "开"))
+			picture_panel.toggle(self,Rect2(x,223,275,40),"sound","声音",not game.sound.muted)
 			if game.xr_active():
 				if game.place!="room": _row(Rect2(x,273,275,40),"travel","转移到视线落点")
 				if game.xr.supports_mixed(): _row(Rect2(x,423,275,40),"mixed","返回虚拟世界" if game.place=="room" else "进入现实空间")
@@ -725,7 +733,7 @@ func _menu() -> void:
 		if game.xr_active():
 			_row(Rect2(924,273,294,40),"hands","操作手    "+("左手" if game.xr.left_handed else "右手"))
 			_row(Rect2(924,323,294,40),"layout","法术栏    "+("扇形" if game.xr.fan_layout else "竖列"))
-			_row(Rect2(924,465,285,40),"gaze","注视反馈    "+("开" if game.xr.gaze_enabled else "关"))
+			picture_panel.toggle(self,Rect2(924,465,285,40),"gaze","注视反馈",game.xr.gaze_enabled)
 		else: _row(Rect2(924,323,294,40),"layout","法术栏    "+("扇形" if desktop_fan else "竖列"))
 	if game.xr_active() and category==0 and item_page=="items":
 		group("Items")
@@ -1130,7 +1138,7 @@ func navigate(direction:Vector2) -> void:
 		if buttons[i].id==hover: index=i
 	if index<0:
 		var initial:String=buttons[0].id
-		for candidate in ["tab%d"%category,"spell%d"%game.slot,"skill%d"%book_index,"begin"]:
+		for candidate in ["pic_master" if picture_panel.opened else "tab%d"%category,"spell%d"%game.slot,"skill%d"%book_index,"begin"]:
 			if buttons.any(func(b):return b.id==candidate):
 				initial=candidate
 				break
@@ -1160,6 +1168,13 @@ func click(view_pos:Vector2) -> void:
 
 func activate(id:String,view_point:=Vector2(-1,-1)) -> void:
 	if id=="" or drawn_mode!=game.mode or not buttons.any(func(b):return b.id==id): return
+	if id.begins_with("pic_"):
+		if game.mode!="pause" or category!=4 or not "picture" in game:return
+		if not picture_panel.opened and id not in ["pic_master","pic_edit"]:return
+		set_focus(id)
+		picture_panel.activate(self,id)
+		queue_redraw()
+		return
 	set_focus(id)
 	if id.begins_with("dance"):
 		game.learn(id.trim_prefix("dance").to_int()-1)

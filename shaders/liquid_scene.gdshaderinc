@@ -53,6 +53,7 @@ vec4 transmit(vec2 p,vec2 uv,vec2 px,vec2 shift){
 	vec3 color=mix(base,g.tint,g.gloss);
 	// The curved bar transmits the local background, with stronger
 	// contrast at grazing angles and reflected light on the high side.
+	color=mix(color,g.switch_glass.rgb,g.switch_glass.a);
 	color*=1.-g.contact;
 	color=mix(color,color*.58+vec3(.038,.082,.116),g.grip);
 	color+=g.shine;
@@ -64,7 +65,8 @@ vec4 transmit(vec2 p,vec2 uv,vec2 px,vec2 shift){
 	float opacity=clamp((smoked?.58:.067)+.25*ink+.17*g.edge+.54*f.z+.23*f.w
 		+length(g.shine)*.56+g.contact+.56*g.grip,.0,.99);
 	vec3 shell=mix(vec3(.018,.034,.052),g.tint*g.tint*.64,max(f.z,f.w))+g.shine;
-	return vec4(mix(shell,color,coverage),g.alpha*mix(opacity,1.,coverage));
+	shell=mix(shell,g.switch_glass.rgb,g.switch_glass.a);
+	return vec4(mix(shell,color,coverage),g.alpha*mix(max(opacity,g.switch_glass.a),1.,coverage));
 	#else
 	return vec4(color,g.alpha);
 	#endif

@@ -1,8 +1,15 @@
 extends "res://scripts/meadow.gd"
 ## Keep combat, save history, controller/hand input and the other regions in the shared controller.
 const FirstFloor=preload("res://scripts/world/aincrad/first_floor.gd")
+const Picture=preload("res://scripts/world/aincrad/picture.gd")
 var aincrad:=FirstFloor.new()
 var orchestra:=preload("res://scripts/world/aincrad/orchestra.gd").new()
+var picture:=Picture.new("" if "--review" in OS.get_cmdline_user_args() else "user://picture.cfg")
+
+func apply_picture() -> void:
+	if place=="meadow" and aincrad.is_inside_tree():
+		aincrad.apply_picture(self)
+		_meadow_light()
 
 func _init() -> void:
 	home_region="艾恩葛朗特"
@@ -52,6 +59,7 @@ func travel_to(destination:String) -> bool:
 	if place=="meadow":
 		player.max_extent=9800.
 		FirstFloor.LOOK.install(self,aincrad.mobile)
+		aincrad.apply_picture(self)
 		aincrad.set_region(self)
 	else:
 		if place!="coast":player.max_extent=52.
@@ -68,6 +76,7 @@ func travel_to(destination:String) -> bool:
 			sun.directional_shadow_max_distance=aincrad.saved_shadows
 			sun.rotation=aincrad.saved_orientation
 		environment.tonemap_white=1.
+		sky_material.set_shader_parameter("morning_light",false)
 		sky_material.set_shader_parameter("floor_one",false)
 		sky_material.set_shader_parameter("outer_shell",false)
 	return true
@@ -86,13 +95,15 @@ func _meadow_light() -> void:
 	if place!="meadow" or not is_instance_valid(aincrad) or not aincrad.is_inside_tree():return
 	aincrad.weather(self)
 	FirstFloor.LOOK.reflections(self,aincrad)
-	if keep.cabin.aboard() or paint_style!=2:return
-	FirstFloor.LOOK.daylight(self,aincrad)
+	if keep.cabin.aboard():return
+	if paint_style==2:FirstFloor.LOOK.daylight(self,aincrad)
+	aincrad.update_fill(self)
 
 func next_style() -> void:
 	super()
-	if place=="meadow" and paint_style==2:
-		FirstFloor.LOOK.install(self,aincrad.mobile)
+	if place=="meadow":
+		if paint_style==2:FirstFloor.LOOK.install(self,aincrad.mobile)
+		apply_picture()
 
 func _physics_process(dt:float) -> void:
 	super(dt)

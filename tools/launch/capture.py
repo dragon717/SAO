@@ -47,9 +47,12 @@ MODES = {
     "bake": ("tools/art/bake_meadow.gd", "Meadow bake result 0", 60),
     "aincrad": ("tests/aincrad_views.gd", "Aincrad views complete", 60),
     "aincrad-cost": ("tests/aincrad_cost.gd", "Aincrad load analysis complete", 60),
+    "aincrad-frames": ("tests/aincrad_frames.gd", "Aincrad timing complete", 60),
+    "aincrad-picture": ("tests/aincrad_picture.gd", "Picture controls complete 0 failures", 60),
     "aincrad-probe": ("tools/art/aincrad/bake_reflection.gd", "Court probe 0", 60),
     "aincrad-match": ("tests/aincrad_match.gd", "Aincrad calibration complete", 60),
     "aincrad-scenery": ("tools/art/aincrad/bake_city.gd", "Aincrad bake ", 60),
+    "aincrad-stall": ("tools/art/aincrad/bake_stall.gd", "Stall transport 0", 60),
     "aincrad-clouds": ("tools/art/aincrad/bake_clouds.gd", "Cloud volume 0", 60),
     "aincrad-ground": ("tools/art/aincrad/bake_floor.gd", "Floor bake 0", 60),
 }
@@ -95,6 +98,11 @@ def render(options):
     script, expected, fps = MODES[options.mode]
     env = dict(os.environ, SAO_SHOTS=str(folder), SAO_FRAMES=str(options.frames),
                SAO_SUBJECTS=options.subjects)
+    if options.mode == "aincrad-frames":
+        if options.movie:
+            raise ValueError("计时不能同时写入录像。")
+        env["SAO_FRAME_MODE"] = options.upscale or "native"
+        env["SAO_FRAME_SCALE"] = str(options.scale if options.scale is not None else 1.0)
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen(1)
@@ -109,13 +117,15 @@ def render(options):
                    "--fixed-fps", str(fps),
                    "--resolution", "1280x720", "--script", script, "--quit-after", str(17000 if options.mode=="elements" else 1800+options.frames*14),
                    "--", "--review"]
-        if options.mode in ("elements","materials","layers") or (options.mode=="portrait" and "perf" in options.subjects):
+        if options.mode in ("elements","materials","layers","aincrad-frames") or (options.mode=="portrait" and "perf" in options.subjects):
             command.insert(1, "--disable-vsync")
         if options.movie:
             command[1:1]=["--write-movie", str(folder / (options.mode+".avi"))]
-        if options.full_hd and options.movie:
+        if (options.full_hd or options.qhd) and options.movie:
             raise ValueError("录像沿用项目分辨率，高清参数仅用于取景。")
-        if options.full_hd:
+        if options.qhd:
+            command[command.index("1280x720")]="2560x1440"
+        elif options.full_hd:
             command[command.index("1280x720")]="1920x1080"
         if sys.platform == "darwin":
             command[:0] = ["/usr/bin/arch","-arm64","-x86_64"]
@@ -132,11 +142,21 @@ if __name__ == "__main__":
     cli.add_argument("mode", choices=["live", *MODES])
     cli.add_argument("--movie", action="store_true", help="Record the game mix and submitted frames with Godot Movie Maker")
     cli.add_argument("--mobile", action="store_true")
-    cli.add_argument("--full-hd", action="store_true")
+    resolution = cli.add_mutually_exclusive_group()
+    resolution.add_argument("--full-hd", action="store_true")
+    resolution.add_argument("--qhd", action="store_true")
+    cli.add_argument("--upscale", choices=["bilinear", "spatial", "temporal"],
+                     help="aincrad-frames only. Temporal runs without MSAA.")
+    cli.add_argument("--scale", type=float, help="Internal 3D scale for --upscale, e.g. 0.75")
     cli.add_argument("--out")
     cli.add_argument("--frames", type=int, default=180)
     cli.add_argument("--subjects", default="")
     args = cli.parse_args()
+    if args.upscale or args.scale is not None:
+        if args.mode != "aincrad-frames" or not args.upscale or args.scale is None or not 0 < args.scale < 1:
+            cli.error("仅 aincrad-frames 可配对使用 --upscale 和 --scale，比例必须在 0 和 1 之间。")
+        if args.mobile and args.upscale == "temporal":
+            cli.error("时间超分测试只在 Forward+ 运行。")
     try:
         live() if args.mode == "live" else render(args)
     except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as error:

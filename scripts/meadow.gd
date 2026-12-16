@@ -765,6 +765,15 @@ func _unhandled_input(event:InputEvent) -> void:
 			sound.muted=not sound.muted
 			note("声音关闭" if sound.muted else "声音开启")
 			return
+		if mode=="pause" and hud.picture_panel.opened:
+			match key:
+				KEY_ESCAPE,KEY_TAB,KEY_P:hud.picture_panel.close(hud)
+				KEY_UP:hud.navigate(Vector2.UP)
+				KEY_DOWN:hud.navigate(Vector2.DOWN)
+				KEY_LEFT:hud.navigate(Vector2.LEFT)
+				KEY_RIGHT:hud.navigate(Vector2.RIGHT)
+				KEY_ENTER,KEY_KP_ENTER,KEY_SPACE:hud.activate(hud.hover)
+			return
 		if mode=="pause" and hud.pending_destination!="":
 			if key==KEY_ESCAPE:hud.pending_destination=""
 			elif key in [KEY_ENTER,KEY_KP_ENTER]:hud.confirm_transfer()

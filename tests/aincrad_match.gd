@@ -41,10 +41,11 @@ func record() -> Dictionary:
 func local_lamps() -> Array:
 	var active:Array=[]
 	for fixture:Node in game.aincrad.town.get_children():
-		if fixture is OmniLight3D:
+		if fixture is SpotLight3D:
 			active.append({"name":fixture.name,"position":numbers(fixture.global_position),
 				"color":numbers(fixture.light_color),"energy":fixture.light_energy,"specular":fixture.light_specular,
-				"size":fixture.light_size,"attenuation":fixture.omni_attenuation,"range":fixture.omni_range,
+				"size":fixture.light_size,"attenuation":fixture.spot_attenuation,"range":fixture.spot_range,
+				"direction":numbers(-fixture.global_basis.z),"half_angle":fixture.spot_angle,
 				"shadow":fixture.shadow_enabled,"fade_from":fixture.distance_fade_begin})
 	return active
 
@@ -78,6 +79,42 @@ func write_json(filename:String,data:Variant) -> void:
 	assert(f!=null)
 	f.store_string(JSON.stringify(data,"\t",true,true))
 	f.close()
+
+func mean_difference(a:Image,b:Image) -> float:
+	# Subpixel motion and shadow dithering can change isolated bytes in a frozen view.
+	var total:=0.
+	var count:=0
+	for y in range(0,a.get_height(),4):
+		for x in range(0,a.get_width(),4):
+			var diff:=a.get_pixel(x,y)-b.get_pixel(x,y)
+			total+=absf(diff.r)+absf(diff.g)+absf(diff.b)
+			count+=3
+	return 255.*total/count
+
+func check_stall(image:Image) -> void:
+	# Keep the pose, direct lamps and material response fixed. Isolate diffuse bounce,
+	# then remove the visibility term too. Restore before shooting the next view.
+	var mats:Array=game.aincrad.stall_surfaces
+	assert(not mats.is_empty())
+	var fill:Vector3=mats[0].get_shader_parameter("stall_fill")
+	assert(fill.x>0.)
+	var previous:=image
+	for trial in [Vector3.ZERO,-Vector3.ONE,fill]:
+		for mat:ShaderMaterial in mats:mat.set_shader_parameter("stall_fill",trial)
+		for n in 3:await process_frame
+		await RenderingServer.frame_post_draw
+		var shot:=root.get_texture().get_image()
+		if trial==fill:
+			var delta:=mean_difference(shot,image)
+			print("Stall restored MAE ",delta)
+			if delta>.05:push_error("The restored market view changed")
+			return
+		var change:=mean_difference(shot,previous)
+		print("Stall change MAE ",change)
+		if change<.08:push_error("No visible change in stall transport")
+		var label:="no-bounce" if trial==Vector3.ZERO else "no-volume"
+		assert(shot.save_png(folder.path_join("0631-"+label+".png"))==OK)
+		previous=shot
 
 func capture() -> void:
 	folder=OS.get_environment("SAO_SHOTS")
@@ -137,6 +174,7 @@ func capture() -> void:
 		var name:="%04d.png"%f
 		assert(image.save_png(folder.path_join(name))==OK)
 		print("MATCH ",name,"   ",pos,"  vertical ",sensor.fov,"  ",live.calls," draws")
+		if f==631 and OS.get_environment("SAO_CHECK_STALL")=="1":await check_stall(image)
 		report.append(live)
 	assert(not report.is_empty())
 	if not mask.is_empty():assert(report.size()==mask.size(),"Unknown reference frame")

@@ -390,7 +390,9 @@ func _support_press(action: StringName) -> void:
 	if action not in [&"trigger_click",&"menu_button",&"ax_button"]: return
 	pinching = false
 	travel = false
-	if game.mode=="pause" and game.hud.pending_destination!="":
+	if game.mode=="pause" and game.hud.picture_panel.opened:
+		game.hud.picture_panel.close(game.hud)
+	elif game.mode=="pause" and game.hud.pending_destination!="":
 		game.hud.pending_destination=""
 	elif game.mode=="pause" and game.hud.pending_item!="":
 		game.hud.pending_item=""
