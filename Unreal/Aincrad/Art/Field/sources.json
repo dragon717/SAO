@@ -1,0 +1,94 @@
+{
+  "license": "CC0 1.0",
+  "terms": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "tracks": [
+    {
+      "name": "798842_17200815-hq.mp3",
+      "author": "WhisperingEarth",
+      "title": "Morning Birds in a Quiet Urban Garden",
+      "source": "https://freesound.org/people/WhisperingEarth/sounds/798842/",
+      "url": "https://cdn.freesound.org/previews/798/798842_17200815-hq.mp3",
+      "sha256": "1839c3ffb2da81d02ae5bb354999f55b61515508c319e720a9b5c57d2e24bca9"
+    },
+    {
+      "name": "footstep_concrete_000.ogg",
+      "author": "Kenney",
+      "title": "Impact Sounds",
+      "source": "https://cc0-sounds.exi.software/collection/kenney_impactsounds/",
+      "url": "https://cc0-sounds.exi.software/sounds/kenney_impactsounds/Audio/footstep_concrete_000.ogg",
+      "sha256": "d7267e183067757c92c169de2a379abea592cfca6b39bb2e8feea15221ad79fe"
+    },
+    {
+      "name": "footstep_concrete_001.ogg",
+      "author": "Kenney",
+      "title": "Impact Sounds",
+      "source": "https://cc0-sounds.exi.software/collection/kenney_impactsounds/",
+      "url": "https://cc0-sounds.exi.software/sounds/kenney_impactsounds/Audio/footstep_concrete_001.ogg",
+      "sha256": "507a75eb19b897087855a3be3cf11a12d7fa37d143ad535eeebe0b8031c7325d"
+    },
+    {
+      "name": "footstep_concrete_002.ogg",
+      "author": "Kenney",
+      "title": "Impact Sounds",
+      "source": "https://cc0-sounds.exi.software/collection/kenney_impactsounds/",
+      "url": "https://cc0-sounds.exi.software/sounds/kenney_impactsounds/Audio/footstep_concrete_002.ogg",
+      "sha256": "b21fa546d74941196b25da8a20b7010abd8c05c4fcf93545d1f344e66a664e13"
+    },
+    {
+      "name": "footstep_concrete_003.ogg",
+      "author": "Kenney",
+      "title": "Impact Sounds",
+      "source": "https://cc0-sounds.exi.software/collection/kenney_impactsounds/",
+      "url": "https://cc0-sounds.exi.software/sounds/kenney_impactsounds/Audio/footstep_concrete_003.ogg",
+      "sha256": "8b513c2f0316324060b9174b8f28df6c2147418c506e6a53b77f18e149a5547b"
+    },
+    {
+      "name": "footstep_concrete_004.ogg",
+      "author": "Kenney",
+      "title": "Impact Sounds",
+      "source": "https://cc0-sounds.exi.software/collection/kenney_impactsounds/",
+      "url": "https://cc0-sounds.exi.software/sounds/kenney_impactsounds/Audio/footstep_concrete_004.ogg",
+      "sha256": "24dd8db2413e5b81ad181e1205c12a1c7801da5f85715d471b92a4b2f632e45e"
+    },
+    {
+      "name": "footstep_wood_000.ogg",
+      "author": "Kenney",
+      "title": "Impact Sounds",
+      "source": "https://cc0-sounds.exi.software/collection/kenney_impactsounds/",
+      "url": "https://cc0-sounds.exi.software/sounds/kenney_impactsounds/Audio/footstep_wood_000.ogg",
+      "sha256": "5f1c252942a220d658121bd9417448cd19649ded9fff2ff15f6e50899373ce8e"
+    },
+    {
+      "name": "footstep_wood_001.ogg",
+      "author": "Kenney",
+      "title": "Impact Sounds",
+      "source": "https://cc0-sounds.exi.software/collection/kenney_impactsounds/",
+      "url": "https://cc0-sounds.exi.software/sounds/kenney_impactsounds/Audio/footstep_wood_001.ogg",
+      "sha256": "e4f68e1c9fd55b4dc8ca89ed2bbab6f200171bc54bdc18aa96b80d8e7336f462"
+    },
+    {
+      "name": "footstep_wood_002.ogg",
+      "author": "Kenney",
+      "title": "Impact Sounds",
+      "source": "https://cc0-sounds.exi.software/collection/kenney_impactsounds/",
+      "url": "https://cc0-sounds.exi.software/sounds/kenney_impactsounds/Audio/footstep_wood_002.ogg",
+      "sha256": "9ff095b05cee5eec40b081defe3f0eef7232bb16d4865ce03b9f6dbab875cfdd"
+    },
+    {
+      "name": "footstep_wood_003.ogg",
+      "author": "Kenney",
+      "title": "Impact Sounds",
+      "source": "https://cc0-sounds.exi.software/collection/kenney_impactsounds/",
+      "url": "https://cc0-sounds.exi.software/sounds/kenney_impactsounds/Audio/footstep_wood_003.ogg",
+      "sha256": "2a68a083daa9eda08fed0ea5da5280dfbe0de226196c576be02f95259dd139d9"
+    },
+    {
+      "name": "footstep_wood_004.ogg",
+      "author": "Kenney",
+      "title": "Impact Sounds",
+      "source": "https://cc0-sounds.exi.software/collection/kenney_impactsounds/",
+      "url": "https://cc0-sounds.exi.software/sounds/kenney_impactsounds/Audio/footstep_wood_004.ogg",
+      "sha256": "b33e0854e2b3f6b6492e25c25ef8f90447a332f7c6bb25dd02edced9581d3441"
+    }
+  ]
+}

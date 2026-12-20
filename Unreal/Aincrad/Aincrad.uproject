@@ -1,0 +1,14 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "5.9",
+    "Modules": [
+        { "Name": "Aincrad", "Type": "Runtime", "LoadingPhase": "Default" }
+    ],
+    "Plugins": [
+        { "Name": "XRBase", "Enabled": true },
+        { "Name": "OpenXR", "Enabled": true, "PlatformAllowList": ["VisionOS"] },
+        { "Name": "OpenXRHandTracking", "Enabled": true, "PlatformAllowList": ["VisionOS"] },
+        { "Name": "OpenXRVisionOS", "Enabled": true, "PlatformAllowList": ["VisionOS"] },
+        { "Name": "ProceduralMeshComponent", "Enabled": true }
+    ]
+}
