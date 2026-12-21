@@ -14,7 +14,7 @@ for f in "$src"/{Play,Spatial}/*.cpp;do
     clang++ -O2 -std=c++17 -Wall -Wextra -Werror -DAINCRAD_VISIONOS=1 -I"$src" -I"$src/Play" -c "$f" -o "$name"
   fi
 done
-for name in LensBounds Immersion FrameGeometry WeaponTest Drag FieldGesture ResumeMovement WristRoll CombatXR TargetedCombat HandClutch GripScene ReelPlay Play Residents StaffSpeech LegacySpell Weight Turn Contact;do
+for name in LensBounds Immersion FrameGeometry WeaponTest Drag FieldGesture ResumeMovement WristRoll CombatXR TargetedCombat HandClutch GripScene ReelPlay Play Residents Travelers Armory StaffSpeech LegacySpell Weight Turn Contact;do
   clang++ -O2 -std=c++17 -Wall -Wextra -Werror -DAINCRAD_VISIONOS=1 -I"$src" -I"$src/Play" "$out"/*.o "Tests/$name.cpp" -o "$out/$name"
   if [[ "$name" == Immersion && -n "${2:-}" ]];then "$out/$name" "$2";else "$out/$name";fi
 done

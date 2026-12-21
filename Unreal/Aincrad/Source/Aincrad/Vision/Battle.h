@@ -10,6 +10,12 @@
 namespace ain::play::xr {
 struct Loadout {
     Weapon sword,staff,second;
+    int heroRole=0;
+    void fitBlades(int role){
+        heroRole=role==1?1:0;
+        sword.form=playerBlade(heroRole);
+        second.form=playerBlade(heroRole,true);
+    }
     Stroke edge;
     BareFist fist;
     SelectedPoint selected;
@@ -202,6 +208,7 @@ struct Loadout {
         auto& w=active();
         if(!recall && (w.grounded()||w.state==Weapon::State::Falling)){w.side=hand;return;}
         w.select(t,hand,eye,forwardDir);
+        if(t==Tool::Sword)w.form=playerBlade(heroRole);
     }
     bool lockAt(Session& s,V o,V d,bool explicitToggle=false){
         if(s.elapsed-lastLock<.28)return false;
@@ -244,7 +251,10 @@ struct Loadout {
     }
     void update(Session& s,Command& c,const World& world,double dt,V eye,V look,bool reserved){
         c.physical=true;
-        if(s.mode==Entry::Field)supportItems(s,c,dt,eye,look,world);
+        if(s.mode==Entry::Field){
+            fitBlades(heroRole);
+            supportItems(s,c,dt,eye,look,world);
+        }
         if(!s.sim.boar.active() || length(flat(s.sim.boar.p-s.feet()))>32.)locked=false;
         const bool inField=s.mode==Entry::Field;
         if(inField && (!hasLoadout || s.equipped!=equipped || s.dominant!=dominant)){

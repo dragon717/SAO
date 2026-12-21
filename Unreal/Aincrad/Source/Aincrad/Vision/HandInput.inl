@@ -369,6 +369,7 @@
     const bool activeTool=K.active().owned() && S.mode==field::Entry::Field && S.page==field::Page::Hidden;
     const bool inputBusy=L.Neutral || V.Bag.owner==S.dominant || X.orbit.drag==S.dominant ||
         (!activeTool && (X.consumed || X.orbit.drag>=0 || V.Bag.owner>=0));
+    K.fitBlades(L.HeroVariant);
     K.update(S,C,L.Base,Dt,eye,field::forward(C.yaw,C.pitch),inputBusy);
     if(const int speech=V.Speech.apply(S,C,V.VoiceEnabled && !L.Neutral && K.staff.held()))
         field::speakSpells(speech>0);

@@ -178,6 +178,7 @@ void ComposeVision(FFieldRuntime& L,UProceduralMeshComponent* Held,UDirectionalL
                     }
                     L.People->Show(0,L.HeroVariant);actor.Next=S.elapsed+(style==Move::Roll?0.:.021);
                 }
+                actor.State.prop.form=kit.sword.form;
                 drawWeapon(Gear,actor.State.prop,dye::Inlay);
                 ain::people::SwordHarness straps(actor.State.pose,int(S.clothing.layer));
                 straps.draw(Gear,kit.sword);straps.draw(Gear,kit.second);
@@ -196,9 +197,13 @@ void ComposeVision(FFieldRuntime& L,UProceduralMeshComponent* Held,UDirectionalL
                 if(V.Variant[slot]!=variant){
                     Model local;
                     if(slot==2)drawShield(local,{},{},variant!=0);
-                    else{
+                    else if(slot==3){
+                        Weapon wand;wand.tool=Tool::Spell;
+                        field::smith::StarStaff(local,wand).wood();
+                    }else{
                         Weapon blade;blade.tool=Tool::Sword;
-                        blade.state=variant?Weapon::State::Sheathed:Weapon::State::Gripped;
+                        blade.form=static_cast<BladeForm>(variant>>1);
+                        blade.state=(variant&1)?Weapon::State::Sheathed:Weapon::State::Gripped;
                         drawWeapon(local,blade);
                     }
                     UpdateModel(mesh,local);V.Variant[slot]=variant;
@@ -212,12 +217,18 @@ void ComposeVision(FFieldRuntime& L,UProceduralMeshComponent* Held,UDirectionalL
                     if(V.Rigid[slot])V.Rigid[slot]->SetVisibility(false);
                     return;
                 }
-                rigid(slot,int(w.onBack()),{w.center,{w.across,cross(w.axis,w.across),w.axis}});
-                drawWeapon(Gear,w,dye::Inlay,0,true);
+                rigid(slot,2*int(w.form)+int(w.onBack()),{w.center,{w.across,cross(w.axis,w.across),w.axis}});
+                const double fill=slot==0 && S.attack.tool==Tool::Sword && S.attack.casting?
+                    sat(S.attack.charge/1.14):0.;
+                drawWeapon(Gear,w,dye::Inlay,fill,true);
             };
             sword(0,kit.sword);sword(1,kit.second);
             constexpr int colors[]={dye::Orange,dye::Ice,dye::Dew,dye::Green,dye::Heat,dye::Indigo,dye::Glacier,dye::Gold,dye::Flare,dye::Blue};
-            drawWeapon(Gear,kit.staff,colors[std::clamp(S.magic,0,9)],ChargeState::read(S).fill);
+            if(kit.staff.visible() && kit.staff.state!=Weapon::State::Lost){
+                auto& wand=kit.staff;
+                rigid(3,0,{wand.center,{wand.across,cross(wand.axis,wand.across),wand.axis}});
+                drawWeapon(Gear,wand,colors[std::clamp(S.magic,0,9)],ChargeState::read(S).fill,true);
+            }else if(V.Rigid[3])V.Rigid[3]->SetVisibility(false);
             if((!kit.second.owned() && (kit.shield||S.page==Page::Hidden))||kit.shieldDropped||kit.shieldFalling){
                 rigid(2,int(kit.shieldArmed),{kit.shieldCentre,kit.shieldAxes()});
             }else if(V.Rigid[2])V.Rigid[2]->SetVisibility(false);

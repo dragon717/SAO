@@ -2,6 +2,7 @@
 #include "People/Performance.h"
 #include "People/Traveler.h"
 #include "People/SwordHarness.h"
+#include "People/PowerGrip.h"
 #include "People/Face.h"
 #include "People/Motion.h"
 #include "People/Hair.h"
@@ -98,10 +99,10 @@ struct Cast {
         const Basis boot[]={frame.bones[17].r,frame.bones[29].r};
         if(!out.wardrobe.place(out.parts[Fabric],p,int(actor.info.role),now,detailed,boot))return false;
         actor.draw(out.parts[Fabric],frame,p,out.wardrobe.floorZ,int(out.wardrobe.kit.layer));
-        hands(out,p,gear,side,now,now,actor.info.role?.777:.846);
+        hands(out,p,gear,side,now,now,actor.info.role?.777:.846,playerBlade(int(actor.info.role)));
         return true;
     }
-    void hands(Person& out,const BodyPose& p,Tool gear,int side,double t,double now,double handScale=1.)const{
+    void hands(Person& out,const BodyPose& p,Tool gear,int side,double t,double now,double handScale=1.,BladeForm form=BladeForm::Night)const{
         for(int j=0;j<2;++j){
             using Form=renhands::Pose;
             const bool holding=gear!=Tool::Palm && side==j;
@@ -109,6 +110,25 @@ struct Cast {
             auto points=arms[j].script(shape,source(p.wrist[j]),source(p.fingers[j]),source(p.palm[j]),
                 holding?1.f:float(.24+.105*p.stride+.04*std::sin(t*1.4)));
             auto& skin=out.parts[Hands];const auto start=skin.vertices.size();
+            if(holding && handScale!=1.){
+                auto& grasping=out.fingers[j];grasping={};grasping.valid=grasping.hasJoints=true;
+                V wrist=p.wrist[j];
+                for(int k=0;k<21;++k)grasping.joints[k]=wrist+(game(points[k])-wrist)*handScale;
+                Weapon::Contact contact;
+                if(Weapon::palm(grasping,j,contact)){
+                    PowerGrip grip(contact,j,gear,form);grip.solve(grasping);
+                    for(int k=0;k<21;++k)points[k]=source(wrist+(grasping.joints[k]-wrist)/handScale);
+                    palmMesh(skin,j,points,p.elbow[j]);
+                    for(size_t k=start;k<skin.vertices.size();++k){
+                        auto& v=skin.vertices[k];v.position=wrist+(v.position-wrist)*handScale;
+                        grip.seat(v);
+                    }
+                    auto& prop=out.prop;prop.state=Weapon::State::Gripped;prop.tool=gear;prop.form=form;
+                    prop.side=side;prop.axis=grip.shaft.r.z;prop.center=grip.shaft.p;
+                    prop.across=grip.shaft.r.x;prop.clock=now;prop.apply(grasping);
+                    continue;
+                }
+            }
             palmMesh(skin,j,points,p.elbow[j]);
             if(handScale!=1.){
                 V wrist=p.wrist[j];

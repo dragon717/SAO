@@ -22,7 +22,12 @@ struct LetGo {
     }
 };
 // World metres. The hand supplies contact constraints, never the spell ray.
+enum class BladeForm:uint8_t { Night, Glacial, Rose };
+inline BladeForm playerBlade(int role,bool support=false){
+    return support?BladeForm::Glacial:role==1?BladeForm::Rose:BladeForm::Night;
+}
 struct Weapon {
+    BladeForm form=BladeForm::Night;
     enum class State : uint8_t { Stowed, Waiting, Near, Gripped, Lost, Falling, Grounded, Sheathed, Returning };
     State state=State::Stowed;
     Tool tool=Tool::Palm;
@@ -90,6 +95,10 @@ struct Weapon {
     bool held()const{return state==State::Gripped;}
     bool visible()const{return state!=State::Stowed;}
     bool busy()const{return returning() || held() || state==State::Near || state==State::Lost;}
+    double restDepth()const{
+        if(tool==Tool::Spell)return .086;
+        return form==BladeForm::Rose?.057:form==BladeForm::Glacial?.034:.028;
+    }
     V root()const{return tool==Tool::Sword?center+axis*.104:center;}
     V tip()const{return center+axis*(tool==Tool::Sword?1.0126:.4907412);}
     void apply(Finger& finger)const{
@@ -116,7 +125,8 @@ struct Weapon {
     }
     void select(Tool kind,int hand,V eye,V forward){
         const bool interrupted=hold;
-        *this=Weapon{};
+        const BladeForm keepForm=form;
+        *this=Weapon{};form=keepForm;
         cancel=interrupted;pendingCancel=interrupted;
         tool=kind;side=hand==0?0:1;
         if(kind==Tool::Palm)return;
@@ -422,13 +432,15 @@ private:
             test(center-axis*(tool==Tool::Sword?.15:.52),tool==Tool::Sword?.052:.015);
             if(tool==Tool::Sword){
                 for(double s:{-1.,1.}){
-                    test(center+axis*.104+across*(s*.133),.021);
-                    test(center+axis*.5395+across*(s*.0714),.024);
+                    test(center+axis*.107+across*(s*.111),.013);
+                    test(center+axis*.114+cross(axis,across)*(s*(restDepth()-.005)),.005);
+                    test(center+axis*.5395+across*(s*(form==BladeForm::Rose?.006:.022)),.006);
                 }
             }else{
-                test(center+axis*.40-across*.048-Z*.105,.016);
-                // The halo is light, only the wood and crystal touch the floor.
-                for(double s:{-1.,1.})test(center+axis*.419+across*(s*.060),.011);
+                // The gilt meridian and the moving gimbals are solid. The
+                // optical halo and charge sparks do not support the staff.
+                test(tip(),.084);test(tip()+axis*.14,.004);
+                for(double s:{-1.,1.})test(tip()+across*(s*.121),.011);
             }
             if(correction>=0){
                 // Rest the blade on its side. Keep the hilt reachable and
@@ -440,7 +452,7 @@ private:
                 across=unit(cross(axis,Z));
                 double top=std::max(ground(center),ground(tip()));
                 top=std::max(top,ground(center-axis*(tool==Tool::Sword?.15:.52)));
-                center.z=top+(tool==Tool::Sword?.035:.061);
+                center.z=top+restDepth();
                 velocity=spin=V{};state=State::Grounded;elapsed=0;pendingPickup=false;return;
             }
         }

@@ -56,9 +56,10 @@ struct FFieldVision {
     ain::play::GroundRows<ain::play::GroundPass::Scorch> Scorch;
     UProceduralMeshComponent* FlowerMesh[decltype(Flowers)::count]{};
     UProceduralMeshComponent* ScorchMesh[decltype(Scorch)::count]{};
-    // Two independent swords and the shield. Geometry changes only on a variant change.
-    UProceduralMeshComponent* Rigid[3]{};
-    int Variant[3]{-1,-1,-1};
+    // Sword pair, shield, then the static staff frame. Only its orbiting
+    // rings, facets and spell light need to be resubmitted every frame.
+    UProceduralMeshComponent* Rigid[4]{};
+    int Variant[4]{-1,-1,-1,-1};
     TFuture<FProcMeshSection> PendingBoar;
     bool DiscardBoar=false;
     void HideRigid(){for(auto* mesh:Rigid)if(mesh)mesh->SetVisibility(false);}
