@@ -1,0 +1,152 @@
+// Included in FieldPawn.cpp after the shared procedural mesh helpers.
+// Characters keep smooth normals and UVs, independent from the environment.
+struct FResidentScene {
+    using Mesh=ain::people::Mesh;
+    using Person=ain::people::Person;
+    struct Figure {
+        UProceduralMeshComponent* Meshes[ain::people::PartCount]{};
+        UProceduralMeshComponent* Article=nullptr;
+        double Next=-1;
+        bool Visible=false;
+        Person State;
+        int Variant=-1;
+        void Hide(){
+            if(!Visible)return;
+            for(auto* Part:Meshes)if(Part)Part->SetVisibility(false);
+            if(Article)Article->SetVisibility(false);
+            Visible=false;
+        }
+    };
+    ain::people::Cast Cast;
+    TStrongObjectPtr<UMaterialInterface> Materials[7];
+    AActor* Scene=nullptr;
+    TStrongObjectPtr<UMaterialInterface> Finish;
+    std::array<Figure,9> Figures;
+    bool Open(AActor* Actor){
+        Scene=Actor;
+        Finish.Reset(LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Runtime/Landscape/M_Land.M_Land")));
+        auto read=[](const char* name,auto& asset){
+#if AINCRAD_VISIONOS
+            std::vector<uint8_t> bytes;
+            return field::readCharacter(name,bytes) && asset.load(bytes.data(),bytes.size());
+#else
+            const auto file=FPaths::Combine(FPaths::ProjectDir(),TEXT("Art/People"),FString(UTF8_TO_TCHAR(name))+TEXT(".bin"));
+            TArray<uint8> bytes;
+            return FFileHelper::LoadFileToArray(bytes,*file) && asset.load(bytes.GetData(),bytes.Num());
+#endif
+        };
+        if(!Cast.load(read))return false;
+        int i=0;
+        for(const TCHAR* name:{TEXT("M_Cloth"),TEXT("M_Ren"),TEXT("M_Cornea"),TEXT("M_Groom"),
+                             TEXT("M_Ren_Hands"),TEXT("M_Ada"),TEXT("M_Ada_Hands")}){
+            FString file=FString::Printf(TEXT("/Game/Runtime/People/%s.%s"),name,name);
+            auto* mat=LoadObject<UMaterialInterface>(nullptr,*file);
+            if(!mat)return false;
+            Materials[i++].Reset(mat);
+        }
+        return true;
+    }
+    static void Upload(UProceduralMeshComponent* Target,const Mesh& Body){
+        if(Body.vertices.empty() || Body.indices.empty()){Target->SetVisibility(false);return;}
+        FProcMeshSection section;section.bEnableCollision=false;
+        auto& verts=section.ProcVertexBuffer;auto& tris=section.ProcIndexBuffer;
+        verts.Reserve(int(Body.vertices.size()));tris.Reserve(int(Body.indices.size()));
+        for(auto& v:Body.vertices){
+            FProcMeshVertex a;
+            a.Position=FieldCM(v.position);a.Normal=FieldCM(v.normal).GetSafeNormal();
+            FColor rgb{uint8(v.color>>16),uint8(v.color>>8),uint8(v.color),255};
+            a.Color=FLinearColor::FromSRGBColor(rgb).ToFColor(false);
+            a.UV0=FVector2D(v.u,v.v);a.UV1=FVector2D(double(v.rough),double(v.metal));
+            a.Tangent=FProcMeshTangent(FVector::ZeroVector,false);
+            section.SectionLocalBox+=a.Position;verts.Add(a);
+        }
+        for(size_t i=0;i+2<Body.indices.size();i+=3){
+            const auto x=Body.indices[i],y=Body.indices[i+1],z=Body.indices[i+2];
+            auto& a=verts[x];auto& b=verts[y];auto& c=verts[z];
+            auto ab=b.Position-a.Position,ac=c.Position-a.Position;
+            auto n=FVector::CrossProduct(ac,ab);
+            if(n.SizeSquared()<1.e-16)continue;
+            bool reverse=FVector::DotProduct(n,a.Normal+b.Normal+c.Normal)<0.;
+            tris.Add(x);tris.Add(reverse?z:y);tris.Add(reverse?y:z);
+            auto s=b.UV0-a.UV0,t=c.UV0-a.UV0;
+            double det=s.X*t.Y-s.Y*t.X;
+            const auto dir=FMath::Abs(det)>1.e-13?((ab*t.Y-ac*s.Y)*(det<0?-1.:1.)).GetSafeNormal():ab.GetSafeNormal();
+            for(auto* v:{&a,&b,&c}){
+                v->Tangent.TangentX+=dir;
+                v->Tangent.bFlipTangentY=reverse?(det<0):(det>0);
+            }
+        }
+        for(auto& v:verts){
+            auto& d=v.Tangent.TangentX;
+            d=(d-v.Normal*FVector::DotProduct(v.Normal,d)).GetSafeNormal();
+            if(d.IsNearlyZero()){
+                d=FVector::CrossProduct(FMath::Abs(v.Normal.Z)>.95?FVector::ForwardVector:FVector::UpVector,v.Normal).GetSafeNormal();
+            }
+        }
+        Complete(Target,section);Target->SetVisibility(true);
+    }
+    void Show(int index,int variant){
+        auto& f=Figures[index];
+        for(int i=0;i<ain::people::PartCount;++i){
+            auto*& element=f.Meshes[i];
+            int slot=i;
+            if(variant==1 && i==ain::people::Complexion)slot=5;
+            if(variant==1 && i==ain::people::Hands)slot=6;
+            if(!element)element=FieldMesh(Scene,Materials[slot].Get());
+            else if(variant!=f.Variant)element->SetMaterial(0,Materials[slot].Get());
+            Upload(element,f.State.parts[i]);
+        }
+        f.Variant=variant;f.Visible=true;
+    }
+    void HideAll(){for(auto& f:Figures)f.Hide();}
+    void Populate(const field::Session& s){
+        using namespace ain::people;using ain::V;
+        // The north field witness walks to actual fallen masonry following a
+        // victory. The six market residents occupy verified walkable patches.
+        constexpr V market[]={{72.94,-4789,0},{68.7,-4788.4,0},{72.94,-4771.5,0},
+                              {68.7,-4770.9,0},{72.1,-4754,0},{68.7,-4753.4,0}};
+        constexpr int identity[]={1,2,0,1,2,0};
+        for(int i=0;i<=6;i++){
+            auto& actor=Figures[i+1];
+            bool witness=i==0;
+            auto at=witness?s.kept.witness:market[i-1]-origin;
+            // The witness's original home may be flooded. Keep it on the bank.
+            if(witness && s.sim.water(at))at.x=std::max(at.x,-2.43);
+            auto to=s.head()-at;
+            const double distance=length(to);
+            if(s.mode!=Entry::Field || distance>24. || dot(unit(to),-s.aim())<-.24){
+                actor.Hide();continue;
+            }
+            if(AINCRAD_VISIONOS && actor.Visible && actor.Next>s.elapsed)continue;
+            auto m=i%3==1?Motion::Talk:Motion::Idle;
+            int variant=witness?2:identity[i-1];
+            double yaw=witness?1.15:(i%2?-1.:1.)*ain::pi*.5;
+            double stamp=s.elapsed*.87+i*.621;
+            if(witness && (s.kept.task==Errand::Inspect || s.kept.task==Errand::Carry)){
+                const bool coming=s.kept.task==Errand::Carry;
+                auto target=coming?V{-3.82,.315,0}:s.kept.salvage;
+                auto delta=flat(target-at);
+                if(length(delta)>.25 && s.kept.worldTime-s.kept.noticed>2.1){
+                    m=coming?Motion::Carry:Motion::Walk;yaw=std::atan2(delta.x,delta.y);
+                }
+            }
+            if(m==Motion::Idle || m==Motion::Talk){
+                if(distance<4.)yaw+=std::clamp(std::remainder(std::atan2(to.x,to.y)-yaw,2*ain::pi),-.62,.62);
+            }
+            auto lookAt=distance<3.?s.head():at+heading(yaw)*2.4+Z*1.55;
+            bool detailed=distance<(AINCRAD_VISIONOS?2.45:6.5);
+            if(!witness && (i%2)){
+                field::Model props;
+                ain::people::trade(Cast,actor.State,props,(i-1)/2,variant,at,-.5*ain::pi,s.sim.now,detailed);
+                if(!actor.Article)actor.Article=FieldMesh(Scene,Finish.Get(),true);
+                FProcMeshSection articles;
+                for(auto& part:props.w.parts)for(auto& tri:part.tris)Triangle(articles,tri,int(tri.tone));
+                Complete(actor.Article,articles);actor.Article->SetVisibility(true);
+            }else{
+                Cast.evaluate(actor.State,m,std::fmod(stamp/Cast.clips.duration(m),1.),at,yaw,variant,s.sim.now+.44*i,
+                              detailed,Tool::Palm,1,.29,-1.,&lookAt);
+            }
+            Show(i+1,variant);actor.Next=s.elapsed+(distance<3.?(AINCRAD_VISIONOS?.042:.026):distance<8.?.11:.235);
+        }
+    }
+};
