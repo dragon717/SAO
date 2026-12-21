@@ -18,6 +18,25 @@ struct FResidentScene {
         }
     };
     ain::people::Cast Cast;
+    ain::people::Traveler Player;
+    int LoadedRole=-1;
+    bool OpenPlayer(int role){
+        if(LoadedRole==role)return true;
+        if(role<0 || role>1)return false;
+        const char* name=role?"Traveler1":"Traveler0";
+#if AINCRAD_VISIONOS
+        std::vector<uint8_t> data;
+        bool loaded=field::readCharacter(name,data) && Player.load(data.data(),data.size());
+#else
+        TArray<uint8> data;
+        FString file=FPaths::Combine(FPaths::ProjectDir(),TEXT("Art/People"),FString(UTF8_TO_TCHAR(name))+TEXT(".bin"));
+        bool loaded=FFileHelper::LoadFileToArray(data,*file) && Player.load(data.GetData(),data.Num());
+#endif
+        LoadedRole=(loaded && int(Player.info.role)==role)?role:-1;
+        UE_LOG(LogTemp,Display,TEXT("SAO_PLAYER loaded=%d vertices=%d motions=%d"),LoadedRole,
+            int(Player.points.size()),LoadedRole<0?0:int(Player.bank.clips()));
+        return LoadedRole==role;
+    }
     TStrongObjectPtr<UMaterialInterface> Materials[7];
     AActor* Scene=nullptr;
     TStrongObjectPtr<UMaterialInterface> Finish;

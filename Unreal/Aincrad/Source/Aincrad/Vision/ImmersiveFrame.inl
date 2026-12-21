@@ -163,14 +163,24 @@ void ComposeVision(FFieldRuntime& L,UProceduralMeshComponent* Held,UDirectionalL
                     suit.floorZ=S.feet().z;
                     suit.wind=S.sim.weather.cloudDirection*(S.sim.weather.shade()*4.1);
                     suit.rain=S.sim.weather.rain();
-                    if(style==Move::Roll)
-                        L.People->Cast.evaluateRoll(actor.State,sat(S.bodyAge/S.bodySpan),S.feet(),yaw,S.player.yaw,0,
-                            S.sim.now,false,kit.active().owned()?S.equipped:Tool::Palm,S.dominant);
-                    else L.People->Cast.evaluate(actor.State,style,sat(S.bodyAge/S.bodySpan),S.feet(),yaw,0,S.sim.now,
-                        false,kit.active().owned()?S.equipped:Tool::Palm,S.dominant);
-                    L.People->Show(0,0);actor.Next=S.elapsed+(style==Move::Roll?0.:.021);
+                    const auto tool=kit.active().owned()?S.equipped:Tool::Palm;
+                    const unsigned take=k==8?53:k==9?54:k==12?55:k==10?10:k==11?11:8;
+                    const double progress=sat(S.bodyAge/S.bodySpan);
+                    const ain::V attention=S.sim.boar.p+Z*.64;
+                    if(L.People->LoadedRole!=L.HeroVariant ||
+                       !L.People->Cast.player(actor.State,L.People->Player,take,progress,S.feet(),S.player.yaw,
+                                             S.sim.now,false,tool,S.dominant,kit.locked?&attention:nullptr)){
+                        if(style==Move::Roll)
+                            L.People->Cast.evaluateRoll(actor.State,progress,S.feet(),yaw,S.player.yaw,L.HeroVariant,
+                                S.sim.now,false,tool,S.dominant);
+                        else L.People->Cast.evaluate(actor.State,style,progress,S.feet(),yaw,L.HeroVariant,S.sim.now,
+                            false,tool,S.dominant);
+                    }
+                    L.People->Show(0,L.HeroVariant);actor.Next=S.elapsed+(style==Move::Roll?0.:.021);
                 }
                 drawWeapon(Gear,actor.State.prop,dye::Inlay);
+                ain::people::SwordHarness straps(actor.State.pose,int(S.clothing.layer));
+                straps.draw(Gear,kit.sword);straps.draw(Gear,kit.second);
             }else{
                 avatar::draw(Gear,S.feet(),S.bodyYaw,S.bodyMove,sat(S.bodyAge/S.bodySpan),
                     ain::length(flat(S.feet()-S.bodyStart)),kit.active().owned()?S.equipped:Tool::Palm,S.dominant,

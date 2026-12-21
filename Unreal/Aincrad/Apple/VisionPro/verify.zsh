@@ -53,7 +53,14 @@ print('PASS regional data:',pages,'pages',length,'bytes')
 # A replaced executable can still be paired with stale geometry. Check the
 # assembled bundle byte for byte against the files used by this build.
 import filecmp
-for model in ('Grove','Motion','RenLeft','RenRight','RenFace','AdaFace','RenHair','AdaHair','SmithHair'):
+for i in range(6):
+    name=f'Look{i}.usdz'
+    assert filecmp.cmp(root/'Showroom'/name,pathlib.Path('Art/Showroom')/name,shallow=False),name
+for locale in ('zh-Hans','zh-Hant','en'):
+    table=pathlib.Path(locale+'.lproj')/'Outfits.strings'
+    assert filecmp.cmp(root/table,pathlib.Path('Apple/VisionPro/Launch/Fitting')/table,shallow=False),table
+print('PASS six fitting models and three language tables')
+for model in ('Grove','Motion','RenLeft','RenRight','RenFace','AdaFace','RenHair','AdaHair','SmithHair','Traveler0','Traveler1'):
     name=model+'.bin'
     assert filecmp.cmp(root/'People'/name,pathlib.Path('Art/People')/name,shallow=False),name
 for source,destination in [('LocalProof/Stream/Plants.bin','People/Plants.bin'),

@@ -27,7 +27,7 @@ xcrun --sdk xros swiftc -swift-version 5 -parse-as-library -whole-module-optimiz
   -target "arm64-apple-xros${XROS_DEPLOYMENT_TARGET:-26.0}" -O -module-name LaunchSwift \
   -Xcc -DPLATFORM_VISIONOS=1 -Xcc "-I$engine/Source/Runtime/ApplicationCore/Public" \
   -import-objc-header "$here/Bridge.h" "${flags[@]}" -emit-object \
-  "${hover[@]}" "$here/Startup.swift" "$here/SAOApp.swift" -o "$tmp/SAO.swift.o"
+  "${hover[@]}" "$here/Startup.swift" "$here/RoleSelection.swift" "$here/Wardrobe.swift" "$here/SAOApp.swift" -o "$tmp/SAO.swift.o"
 # Reject a changed engine layout rather than silently shipping its sample app.
 python3 - "$rsp" "$tmp" "${XROS_DEPLOYMENT_TARGET:-26.0}" <<'PY'
 import pathlib, re, sys
@@ -51,7 +51,7 @@ cd "$engine/Source"
 # Resolve both prebuilt UE callers in this executable only.
 xcrun --sdk xros clang++ -target "arm64-apple-xros${XROS_DEPLOYMENT_TARGET:-26.0}" \
   -std=c++20 -fobjc-arc -c "$here/Drawable.mm" -o "$tmp/Drawable.o"
-xcrun --sdk xros clang++ "@$tmp/Launch.rsp" "$tmp/Drawable.o" \
+xcrun --sdk xros clang++ "@$tmp/Launch.rsp" "$tmp/Drawable.o" -framework RealityKit \
   -Wl,-alias,_SAOQueryDrawable,_cp_frame_query_drawable
 # A later UBT build can rewrite project .o files while the headset still has
 # this executable. Snapshot symbols now, before a subsequent build can do so.

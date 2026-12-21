@@ -45,8 +45,11 @@ if [[ "$dest" != *.app || "$exe" != "$dest/"* ]];then print -u2 'error: Invalid 
 mkdir -p "$dest/cookeddata"
 /bin/zsh "$root/Apple/VisionPro/regions.zsh" "$dest"
 ditto "$root/Art/Avatar/FieldSwordsman.bin" "$dest/FieldSwordsman.bin"
-mkdir -p "$dest/People"
-for model in Grove Motion RenLeft RenRight RenFace AdaFace RenHair AdaHair SmithHair;do
+mkdir -p "$dest/People" "$dest/Showroom"
+for model in Look{0..5}; do
+  /usr/bin/ditto "$root/Art/Showroom/$model.usdz" "$dest/Showroom/$model.usdz"
+done
+for model in Grove Motion RenLeft RenRight RenFace AdaFace RenHair AdaHair SmithHair Traveler0 Traveler1;do
   ditto "$root/Art/People/$model.bin" "$dest/People/$model.bin"
 done
 /bin/zsh "$root/Apple/VisionPro/Launch/link.zsh"
@@ -56,6 +59,9 @@ for locale in en zh-Hans zh-Hant; do
     /usr/bin/plutil -lint "$folder/$name.strings" >/dev/null
   done
   /usr/bin/ditto "$folder" "$dest/$locale.lproj"
+  outfit="$root/Apple/VisionPro/Launch/Fitting/$locale.lproj/Outfits.strings"
+  /usr/bin/plutil -lint "$outfit" >/dev/null
+  /usr/bin/ditto "$outfit" "$dest/$locale.lproj/Outfits.strings"
 done
 rsync -a --delete "$stage/cookeddata/" "$dest/cookeddata/"
 # UE's default Metal queue opts out of retaining command resources. Layer

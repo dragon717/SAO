@@ -44,6 +44,7 @@
 #include "SpatialLens.h"
 #endif
 #include "Play/StageInput.h"
+#include "Play/PlayerLook.h"
 #include "Spatial/Finish.h"
 
 #if AINCRAD_VISIONOS
@@ -55,6 +56,19 @@ struct FFieldRuntime
 {
 #if AINCRAD_VISIONOS
     FFieldVision Vision;
+    int HeroVariant=0;
+    bool LookApplied=false;
+    void ApplyEntrance(){
+        if(LookApplied)return;
+        const int saved=field::entranceLook();
+        if(saved<0)return;
+        const auto pick=field::PlayerLook::decode(saved);
+        HeroVariant=pick.hero;
+        Game.tryWardrobe=true;
+        Game.clothing.layer=pick.layer;
+        LookApplied=true;
+        UE_LOG(LogTemp,Display,TEXT("SAO_TRAVELER hero=%d layer=%d"),HeroVariant,int(pick.layer));
+    }
 #endif
     ain::World Base;
     field::Session Game;
@@ -291,10 +305,15 @@ void AFieldPawn::BeginPlay(){
 #endif
         }
     }
+#if AINCRAD_VISIONOS
+    L.ApplyEntrance();
+#endif
     FString TrialArmour;
     if(FParse::Value(FCommandLine::Get(),TEXT("SAOArmor="),TrialArmour)){
         using Layer=ain::wear::Layer;
-        if(TrialArmour.Equals(TEXT("cloth"),ESearchCase::IgnoreCase))L.Game.tryWardrobe=true;
+        if(TrialArmour.Equals(TEXT("cloth"),ESearchCase::IgnoreCase)){
+            L.Game.tryWardrobe=true;L.Game.clothing.layer=Layer::Cloth;
+        }
         if(TrialArmour.Equals(TEXT("soft"),ESearchCase::IgnoreCase)){
             L.Game.tryWardrobe=true;L.Game.clothing.layer=Layer::Quilted;
         }
@@ -313,6 +332,7 @@ void AFieldPawn::BeginPlay(){
     View.VoiceEnabled=field::voiceOptIn();
     L.People=MakeShared<FResidentScene>();
     if(!L.People->Open(Stage))L.People.Reset();
+    else if(L.LookApplied)L.People->OpenPlayer(L.HeroVariant);
     UE_LOG(LogTemp,Display,TEXT("SAO_CAST loaded=%d"),int(L.People.IsValid()));
     const bool FromSource=field::avatarReady();
     UE_LOG(LogTemp,Display,TEXT("SAO_AVATAR mesh=%d"),int(FromSource));
@@ -514,6 +534,12 @@ void AFieldPawn::Tick(float DeltaSeconds){
         L.Reel->Render(this,Eyes,Actors,Glass,L);
         KeyLight->SetIntensity(float(5.73-4.41*L.Game.sim.weather.shade()));
         return;
+    }
+#endif
+#if AINCRAD_VISIONOS
+    if(!L.LookApplied){
+        L.ApplyEntrance();
+        if(L.LookApplied && L.People)L.People->OpenPlayer(L.HeroVariant);
     }
 #endif
     if(L.Ticks==0)L.FrameStart=FPlatformTime::Seconds();

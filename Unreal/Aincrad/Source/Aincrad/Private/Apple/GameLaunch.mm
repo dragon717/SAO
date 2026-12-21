@@ -4,6 +4,12 @@
 #if AINCRAD_VISIONOS
 #import "IOS/IOSAppDelegate.h"
 #import <CompositorServices/CompositorServices.h>
+#include "Play/PlayerLook.h"
+#include <atomic>
+namespace ain::play {
+static std::atomic<int> playerLookAtEntry{-1};
+int entranceLook(){return playerLookAtEntry.load(std::memory_order_acquire);}
+}
 extern bool GShowSplashScreen;
 extern void KickoffWithCompositingLayer(CP_OBJECT_cp_layer_renderer* Layer);
 
@@ -27,7 +33,13 @@ extern "C" void SAOAttachLayer(CP_OBJECT_cp_layer_renderer* layer) {
     static dispatch_once_t attached;
     if(!layer)return;
     dispatch_once(&attached, ^{
-        NSLog(@"[SAO] launch.attach first compositor");
+        // UE starts before the user sees the settings sheet. Latch the final
+        // selection at the compositor hand-off, never at application launch.
+        NSUserDefaults* defaults=[NSUserDefaults standardUserDefaults];
+        NSInteger choice=[defaults boolForKey:@"SAODeveloperMode"]?[defaults integerForKey:@"SAOPlayerLook"]:0;
+        if(choice<0 || choice>5)choice=0;
+        ain::play::playerLookAtEntry.store(int(choice),std::memory_order_release);
+        NSLog(@"[SAO] launch.attach first compositor look=%ld",(long)choice);
         KickoffWithCompositingLayer(layer);
     });
 }

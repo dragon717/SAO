@@ -99,6 +99,7 @@ struct EntryWindow: View {
                     Text(verbatim: localized("launch.voiceSpells"))
                 }
                 .frame(maxWidth: 325)
+                SelectedTraveler()
                 Button(action: enter) {
                     Label(localized(gate.phase == .ready ? "launch.enter" : "launch.retry"),
                           systemImage: "vision.pro")
@@ -114,6 +115,7 @@ struct EntryWindow: View {
         }
         .padding(.horizontal, 38).padding(.vertical, 28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay(alignment: .topTrailing) { EntryGear { EmptyView() } }
         .onAppear { session.start(); advance() }
         .onChange(of: session.gate.phase) { _, _ in advance() }
         .onChange(of: phase) { _, _ in advance() }
