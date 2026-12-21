@@ -1,0 +1,8 @@
+// pull in the shared settings for all configs for this target
+#include "Aincrad.xcconfig"
+
+// Unreal per-config variables
+UE_TARGET_CONFIG = Development
+UE_UBT_BINARY_SUBPATH = Aincrad
+UE_VISIONOS_EXECUTABLE_NAME = Aincrad
+PRODUCT_NAME = Aincrad

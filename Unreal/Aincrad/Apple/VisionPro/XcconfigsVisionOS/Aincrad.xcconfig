@@ -1,0 +1,61 @@
+UE_VISIONOS_BUILD_VERSION = 61469031.0
+#include? "/Users/Shared/Epic Games/UE_5.9/Engine/Intermediate/Build/Versions.xcconfig"
+#include? "$(SRCROOT)/../../Intermediate/Build/Versions.xcconfig"
+
+// Unreal project-wide variables
+UE_XCODE_BUILD_MODE = Default
+UE_PRODUCT_NAME = Aincrad
+UE_PRODUCT_NAME_STRIPPED = Aincrad
+UE_DISPLAY_NAME = $(UE_PRODUCT_NAME)
+UE_SIGNING_PREFIX = local.sao
+UE_PLATFORM_NAME = VisionOS
+UE_TARGET_NAME = Aincrad
+UE_TARGET_PLATFORM_NAME = VisionOS
+UE_ENGINE_DIR = /Users/Shared/Epic Games/UE_5.9/Engine
+UE_BINARIES_DIR = $(SRCROOT)/../../Binaries/VisionOS
+UE_STAGED_BINARIES_DIR_BASE = Aincrad
+UE_PROJECT_DIR = $(SRCROOT)/../..
+
+// Constant settings (same for all platforms and targets)
+INFOPLIST_OUTPUT_FORMAT = xml
+COMBINE_HIDPI_IMAGES = YES
+USE_HEADERMAP = NO
+ONLY_ACTIVE_ARCH = YES
+
+// Platform settings
+SUPPORTED_PLATFORMS = xros
+SDKROOT = xros
+
+// These settings combined will tell Xcode to write to Binaries/VisionOS (instead of something like Binaries/Development-iphoneos)
+
+
+
+
+// Misc settings
+VALID_ARCHS = arm64
+ARCHS = arm64
+INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES
+
+// Project settings
+TARGETED_DEVICE_FAMILY = 7
+PRODUCT_BUNDLE_IDENTIFIER = $(UE_SIGNING_PREFIX).$(UE_PRODUCT_NAME_STRIPPED)
+XROS_DEPLOYMENT_TARGET = 26.0
+
+// Plist settings
+INFOPLIST_FILE = Info.plist
+GENERATE_INFOPLIST_FILE = YES
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO
+CURRENT_PROJECT_VERSION = $(UE_VISIONOS_BUILD_VERSION)
+MARKETING_VERSION = 1.0
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.games
+
+// Code-signing settings
+CODE_SIGN_STYLE = Automatic
+
+
+UE_DISPLAY_NAME = SAO
+INFOPLIST_KEY_CFBundleDisplayName = SAO
+ENABLE_USER_SCRIPT_SANDBOXING = NO
+INFOPLIST_KEY_UIApplicationSceneManifest_Generation = NO
+#include? "../Local.xcconfig"

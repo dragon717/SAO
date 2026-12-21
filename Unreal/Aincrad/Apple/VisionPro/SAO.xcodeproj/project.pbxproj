@@ -1,0 +1,401 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+/* Begin PBXBuildFile section */
+		ED1744448CB1D6E5DD690A9E = {isa = PBXBuildFile; fileRef = 85298C1B42DB52C7F53F60E1; }; /* Aincrad.cpp */
+		34DF11C154FDF0362167540D = {isa = PBXBuildFile; fileRef = 2F008AEE3D88088F114E01A8; }; /* AincradMode.cpp */
+		6B0C7E7D351AE9A1E94149B6 = {isa = PBXBuildFile; fileRef = 47F00FC30A347AC1AF17BF82; }; /* Arts.cpp */
+		80FF7F1AF79A07B90E6CEC7E = {isa = PBXBuildFile; fileRef = 6C054E8E5CBF89C8A7543AC6; }; /* Boar.cpp */
+		384FF913400B369512423F9A = {isa = PBXBuildFile; fileRef = AF458209253F91ACB69765B7; }; /* Clock.cpp */
+		9D3862906B1DE4AF845E4A02 = {isa = PBXBuildFile; fileRef = 4B1CC9E6B219A2894CD2748B; }; /* Draw.cpp */
+		C989C445854E370B1FED956B = {isa = PBXBuildFile; fileRef = 49A20F81A6717A6A11CB1CC6; }; /* Encounter.cpp */
+		D2E68ECEBA42B54F8DDC068C = {isa = PBXBuildFile; fileRef = AD5165CC0CED15A3BDC7C6A0; }; /* Hands.cpp */
+		30043712803D133D4BDA8E1F = {isa = PBXBuildFile; fileRef = 88BC2412082F55D0339BF2F5; }; /* Holding.cpp */
+		61B660DC505A16544DFB4E25 = {isa = PBXBuildFile; fileRef = 14A483EF9B4B4A4A1696F250; }; /* Interface.cpp */
+		E569453691E463E50A202B61 = {isa = PBXBuildFile; fileRef = 7E4BE64E5D5C61024296DC69; }; /* Matter.cpp */
+		BAFB5E7E7C357A0A4B5048F9 = {isa = PBXBuildFile; fileRef = 1CF8D97217A411B543898E3C; }; /* Meadow.cpp */
+		9B335E85F351BF6F1D501258 = {isa = PBXBuildFile; fileRef = 6E57F6CCC82D7577CAB5293E; }; /* Play.cpp */
+		28350F564CE40B20BC576651 = {isa = PBXBuildFile; fileRef = B9833DD320A398DA5437730F; }; /* Props.cpp */
+		BB529AB0944FE3F0C1002752 = {isa = PBXBuildFile; fileRef = 3B3D75B34FDB360E64065B2E; }; /* Save.cpp */
+		70926C0D0EEF9ECAC4107DDB = {isa = PBXBuildFile; fileRef = 9D5BBE95D1764EC3C01D54D1; }; /* Sorcery.cpp */
+		2EFAA8CEAB08078A1BAB1E36 = {isa = PBXBuildFile; fileRef = 77F207657CCF44224FBEDC57; }; /* Wildlife.cpp */
+		EF4835D0D23B8F4E2E780A8F = {isa = PBXBuildFile; fileRef = 91576388BB2BDC5D37B84782; }; /* Capital.cpp */
+		4F618ADDB3FD7EAA94CD6810 = {isa = PBXBuildFile; fileRef = 1800A5F80894364BE2C00C6F; }; /* Context.cpp */
+		A29F55F8F53F468E541A6819 = {isa = PBXBuildFile; fileRef = 05C2CDCD59D240962AE885BA; }; /* Craft.cpp */
+		31B059E3802CD5A833A5A282 = {isa = PBXBuildFile; fileRef = 244B0E8C7D6023D594DC67D2; }; /* Envelope.cpp */
+		39B8472992BB28B91A9BE6C3 = {isa = PBXBuildFile; fileRef = 286A54E8A6C6D160A78F5DDD; }; /* Space.cpp */
+		113116DC3A6C74A147A51A3D = {isa = PBXBuildFile; fileRef = 707BA0903C476858E569FE71; }; /* Stair.cpp */
+		C25AAB251DFD2B3601B2B01A = {isa = PBXBuildFile; fileRef = 6E64E46A5247985D8C2B8A28; }; /* Walk.cpp */
+		797E1E3D15F4697ECE97215E = {isa = PBXBuildFile; fileRef = 9D54BA2392781896844DE671; }; /* Assets.xcassets */
+		3C2F6304F9DE202B98AC836A = {isa = PBXBuildFile; fileRef = AA59AC67F3BB6C633817536E; }; /* LaunchScreen.storyboardc */
+		03A06C1219F00A23A0B921F2 = {isa = PBXBuildFile; fileRef = BA0D1049FAB28924DCF4AFAC; }; /* UEMetadata */
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F519DBC82B7C343B37F88500 = {isa = PBXFileReference; explicitFileType = file.txt; name = "Aincrad.uproject"; path = "../../Aincrad.uproject"; sourceTree = SOURCE_ROOT; };
+		940AC694D607EE88F16DFF10 = {isa = PBXFileReference; explicitFileType = file.txt; name = "README.md"; path = "../../README.md"; sourceTree = SOURCE_ROOT; };
+		CF746C0FF4BEC24D1E04EB4B = {isa = PBXFileReference; explicitFileType = file.txt; name = "Aincrad.Target.cs"; path = "../../Source/Aincrad.Target.cs"; sourceTree = SOURCE_ROOT; };
+		41EBE02959780581CD9540E8 = {isa = PBXFileReference; explicitFileType = file.txt; name = "Aincrad.Build.cs"; path = "../../Source/Aincrad/Aincrad.Build.cs"; sourceTree = SOURCE_ROOT; };
+		85298C1B42DB52C7F53F60E1 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Aincrad.cpp"; path = "../../Source/Aincrad/Aincrad.cpp"; sourceTree = SOURCE_ROOT; };
+		2F008AEE3D88088F114E01A8 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "AincradMode.cpp"; path = "../../Source/Aincrad/AincradMode.cpp"; sourceTree = SOURCE_ROOT; };
+		8E5BEBAFA0496DD996D2FA59 = {isa = PBXFileReference; explicitFileType = sourcecode.c.h; name = "AincradMode.h"; path = "../../Source/Aincrad/AincradMode.h"; sourceTree = SOURCE_ROOT; };
+		1F92DD429397E0D13FAF87F2 = {isa = PBXFileReference; explicitFileType = sourcecode.c.h; name = "InputRecovery.h"; path = "../../Source/Aincrad/InputRecovery.h"; sourceTree = SOURCE_ROOT; };
+		47F00FC30A347AC1AF17BF82 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Arts.cpp"; path = "../../Source/Aincrad/Play/Arts.cpp"; sourceTree = SOURCE_ROOT; };
+		6C054E8E5CBF89C8A7543AC6 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Boar.cpp"; path = "../../Source/Aincrad/Play/Boar.cpp"; sourceTree = SOURCE_ROOT; };
+		AF458209253F91ACB69765B7 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Clock.cpp"; path = "../../Source/Aincrad/Play/Clock.cpp"; sourceTree = SOURCE_ROOT; };
+		4B1CC9E6B219A2894CD2748B = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Draw.cpp"; path = "../../Source/Aincrad/Play/Draw.cpp"; sourceTree = SOURCE_ROOT; };
+		B66012B1488EEBB00C5A0612 = {isa = PBXFileReference; explicitFileType = sourcecode.c.h; name = "Draw.h"; path = "../../Source/Aincrad/Play/Draw.h"; sourceTree = SOURCE_ROOT; };
+		49A20F81A6717A6A11CB1CC6 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Encounter.cpp"; path = "../../Source/Aincrad/Play/Encounter.cpp"; sourceTree = SOURCE_ROOT; };
+		18EF4D57BEF6C4AFADF35AA4 = {isa = PBXFileReference; explicitFileType = sourcecode.c.h; name = "Gait.h"; path = "../../Source/Aincrad/Play/Gait.h"; sourceTree = SOURCE_ROOT; };
+		AD5165CC0CED15A3BDC7C6A0 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Hands.cpp"; path = "../../Source/Aincrad/Play/Hands.cpp"; sourceTree = SOURCE_ROOT; };
+		9ACAAD11E7852BD56BB0F05F = {isa = PBXFileReference; explicitFileType = sourcecode.c.h; name = "Hands.h"; path = "../../Source/Aincrad/Play/Hands.h"; sourceTree = SOURCE_ROOT; };
+		88BC2412082F55D0339BF2F5 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Holding.cpp"; path = "../../Source/Aincrad/Play/Holding.cpp"; sourceTree = SOURCE_ROOT; };
+		14A483EF9B4B4A4A1696F250 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Interface.cpp"; path = "../../Source/Aincrad/Play/Interface.cpp"; sourceTree = SOURCE_ROOT; };
+		D0B9D50503F48107585839B5 = {isa = PBXFileReference; explicitFileType = sourcecode.c.h; name = "Interface.h"; path = "../../Source/Aincrad/Play/Interface.h"; sourceTree = SOURCE_ROOT; };
+		7E4BE64E5D5C61024296DC69 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Matter.cpp"; path = "../../Source/Aincrad/Play/Matter.cpp"; sourceTree = SOURCE_ROOT; };
+		1CF8D97217A411B543898E3C = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Meadow.cpp"; path = "../../Source/Aincrad/Play/Meadow.cpp"; sourceTree = SOURCE_ROOT; };
+		F05EFD7040B835EB2A1C45F8 = {isa = PBXFileReference; explicitFileType = sourcecode.c.h; name = "Pelt.h"; path = "../../Source/Aincrad/Play/Pelt.h"; sourceTree = SOURCE_ROOT; };
+		6E57F6CCC82D7577CAB5293E = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Play.cpp"; path = "../../Source/Aincrad/Play/Play.cpp"; sourceTree = SOURCE_ROOT; };
+		79B61096DBF926BB532D2A38 = {isa = PBXFileReference; explicitFileType = sourcecode.c.h; name = "Play.h"; path = "../../Source/Aincrad/Play/Play.h"; sourceTree = SOURCE_ROOT; };
+		8C0D5EA62BCE563E10BC4AB4 = {isa = PBXFileReference; explicitFileType = sourcecode.c.h; name = "PoseWeights.h"; path = "../../Source/Aincrad/Play/PoseWeights.h"; sourceTree = SOURCE_ROOT; };
+		B9833DD320A398DA5437730F = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Props.cpp"; path = "../../Source/Aincrad/Play/Props.cpp"; sourceTree = SOURCE_ROOT; };
+		3B3D75B34FDB360E64065B2E = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Save.cpp"; path = "../../Source/Aincrad/Play/Save.cpp"; sourceTree = SOURCE_ROOT; };
+		9D5BBE95D1764EC3C01D54D1 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Sorcery.cpp"; path = "../../Source/Aincrad/Play/Sorcery.cpp"; sourceTree = SOURCE_ROOT; };
+		77F207657CCF44224FBEDC57 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Wildlife.cpp"; path = "../../Source/Aincrad/Play/Wildlife.cpp"; sourceTree = SOURCE_ROOT; };
+		C20E04B55726E26650F95B62 = {isa = PBXFileReference; explicitFileType = sourcecode.c.h; name = "Architecture.h"; path = "../../Source/Aincrad/Spatial/Architecture.h"; sourceTree = SOURCE_ROOT; };
+		91576388BB2BDC5D37B84782 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Capital.cpp"; path = "../../Source/Aincrad/Spatial/Capital.cpp"; sourceTree = SOURCE_ROOT; };
+		1800A5F80894364BE2C00C6F = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Context.cpp"; path = "../../Source/Aincrad/Spatial/Context.cpp"; sourceTree = SOURCE_ROOT; };
+		05C2CDCD59D240962AE885BA = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Craft.cpp"; path = "../../Source/Aincrad/Spatial/Craft.cpp"; sourceTree = SOURCE_ROOT; };
+		244B0E8C7D6023D594DC67D2 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Envelope.cpp"; path = "../../Source/Aincrad/Spatial/Envelope.cpp"; sourceTree = SOURCE_ROOT; };
+		C0DFEC0991256D24514D2A76 = {isa = PBXFileReference; explicitFileType = sourcecode.c.h; name = "Finish.h"; path = "../../Source/Aincrad/Spatial/Finish.h"; sourceTree = SOURCE_ROOT; };
+		624438EDC63E9083C7D2C35B = {isa = PBXFileReference; explicitFileType = sourcecode.c.h; name = "Geography.h"; path = "../../Source/Aincrad/Spatial/Geography.h"; sourceTree = SOURCE_ROOT; };
+		286A54E8A6C6D160A78F5DDD = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Space.cpp"; path = "../../Source/Aincrad/Spatial/Space.cpp"; sourceTree = SOURCE_ROOT; };
+		FD92DB7BD359044A04752300 = {isa = PBXFileReference; explicitFileType = sourcecode.c.h; name = "Space.h"; path = "../../Source/Aincrad/Spatial/Space.h"; sourceTree = SOURCE_ROOT; };
+		707BA0903C476858E569FE71 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Stair.cpp"; path = "../../Source/Aincrad/Spatial/Stair.cpp"; sourceTree = SOURCE_ROOT; };
+		734D8304340686A0FBD35252 = {isa = PBXFileReference; explicitFileType = sourcecode.c.h; name = "Transient.h"; path = "../../Source/Aincrad/Spatial/Transient.h"; sourceTree = SOURCE_ROOT; };
+		6E64E46A5247985D8C2B8A28 = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.objcpp; name = "Walk.cpp"; path = "../../Source/Aincrad/Spatial/Walk.cpp"; sourceTree = SOURCE_ROOT; };
+		6EF1EB4E659A8BF798C986A9 = {isa = PBXFileReference; explicitFileType = file.txt; name = "check.zsh"; path = "../../check.zsh"; sourceTree = SOURCE_ROOT; };
+		EFA7FCB6E7B0CD71B6E05FB8 = {isa = PBXFileReference; explicitFileType = wrapper.application; name = "Aincrad"; path = "Aincrad"; sourceTree = BUILT_PRODUCTS_DIR; };
+		9D54BA2392781896844DE671 = {isa = PBXFileReference; explicitFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "Assets.xcassets"; sourceTree = SOURCE_ROOT; };
+		AA59AC67F3BB6C633817536E = {isa = PBXFileReference; explicitFileType = wrapper.storyboardc; name = "LaunchScreen.storyboardc"; path = "/Users/Shared/Epic Games/UE_5.9/Engine/Build/IOS/Resources/Interface/LaunchScreen.storyboardc"; sourceTree = "<absolute>"; };
+		BA0D1049FAB28924DCF4AFAC = {isa = PBXFileReference; explicitFileType = file.txt; name = "UEMetadata"; path = "/Users/Shared/Epic Games/UE_5.9/Engine/Build/IOS/Resources/UEMetadata"; sourceTree = "<absolute>"; };
+		4E5A49480D2FCE9A2B5863CB = {isa = PBXFileReference; explicitFileType = test.xcconfig; name = "Aincrad.xcconfig"; path = "XcconfigsVisionOS/Aincrad.xcconfig"; sourceTree = "<group>"; };
+		694117AC2514803B9E87E61D = {isa = PBXFileReference; explicitFileType = test.xcconfig; name = "Aincrad_DebugGame.xcconfig"; path = "XcconfigsVisionOS/Aincrad_DebugGame.xcconfig"; sourceTree = "<group>"; };
+		4B5FB52CECB2221327B77ABC = {isa = PBXFileReference; explicitFileType = test.xcconfig; name = "Aincrad_Development.xcconfig"; path = "XcconfigsVisionOS/Aincrad_Development.xcconfig"; sourceTree = "<group>"; };
+		DA946F525A6DC537975D61C6 = {isa = PBXFileReference; explicitFileType = test.xcconfig; name = "Aincrad_Shipping.xcconfig"; path = "XcconfigsVisionOS/Aincrad_Shipping.xcconfig"; sourceTree = "<group>"; };
+		1A3C2D3443086D4C0A63A32E = {isa = PBXFileReference; explicitFileType = text.plist; name = "Info.plist"; path = "Info.plist"; sourceTree = "<group>"; };
+		36384FC7F8864DB48EA99B52 = {isa = PBXFileReference; lastKnownFileType = folder; name = "Launch"; path = "Launch"; sourceTree = SOURCE_ROOT; };
+		36384FC7F8864DB48EA99B53 = {isa = PBXFileReference; lastKnownFileType = folder; name = "Languages"; path = "Resources"; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		28ED2A4E31767FF7391FA37F = {
+			isa = PBXGroup;
+			children = (
+				303A7FC56C988E0DD72EDD70 /* Source */,
+				36384FC7F8864DB48EA99B52 /* Launch */,
+				36384FC7F8864DB48EA99B53 /* Languages */,
+				F519DBC82B7C343B37F88500 /* Aincrad.uproject */,
+				940AC694D607EE88F16DFF10 /* README.md */,
+				6EF1EB4E659A8BF798C986A9 /* check.zsh */,
+				A32BB998C47DE9DC11F3B2D7 /* Products */,
+				D02324CB4B667404056715C2 /* Resources */,
+				9D53E36FE4FE6CB1A9BDFBA0 /* Xcconfigs */,
+				C52128DE22E0E8FCE11C7E92 /* Metadata */,
+			);
+			sourceTree = "<group>";
+		};
+		303A7FC56C988E0DD72EDD70 = {
+			isa = PBXGroup;
+			children = (
+				6C899648E6B9F5B8CF8AF6A0 /* Aincrad */,
+				CF746C0FF4BEC24D1E04EB4B /* Aincrad.Target.cs */,
+			);
+			name = "Source";
+			path = "../../Source";
+			sourceTree = "<absolute>";
+		};
+		6C899648E6B9F5B8CF8AF6A0 = {
+			isa = PBXGroup;
+			children = (
+				9013A9E71121472CA2FBD3B5 /* Play */,
+				E92E445A2FFC6EFA10BAE2A8 /* Spatial */,
+				41EBE02959780581CD9540E8 /* Aincrad.Build.cs */,
+				85298C1B42DB52C7F53F60E1 /* Aincrad.cpp */,
+				2F008AEE3D88088F114E01A8 /* AincradMode.cpp */,
+				8E5BEBAFA0496DD996D2FA59 /* AincradMode.h */,
+				1F92DD429397E0D13FAF87F2 /* InputRecovery.h */,
+			);
+			name = "Aincrad";
+			path = "../../Source/Aincrad";
+			sourceTree = "<absolute>";
+		};
+		9013A9E71121472CA2FBD3B5 = {
+			isa = PBXGroup;
+			children = (
+				47F00FC30A347AC1AF17BF82 /* Arts.cpp */,
+				6C054E8E5CBF89C8A7543AC6 /* Boar.cpp */,
+				AF458209253F91ACB69765B7 /* Clock.cpp */,
+				4B1CC9E6B219A2894CD2748B /* Draw.cpp */,
+				B66012B1488EEBB00C5A0612 /* Draw.h */,
+				49A20F81A6717A6A11CB1CC6 /* Encounter.cpp */,
+				18EF4D57BEF6C4AFADF35AA4 /* Gait.h */,
+				AD5165CC0CED15A3BDC7C6A0 /* Hands.cpp */,
+				9ACAAD11E7852BD56BB0F05F /* Hands.h */,
+				88BC2412082F55D0339BF2F5 /* Holding.cpp */,
+				14A483EF9B4B4A4A1696F250 /* Interface.cpp */,
+				D0B9D50503F48107585839B5 /* Interface.h */,
+				7E4BE64E5D5C61024296DC69 /* Matter.cpp */,
+				1CF8D97217A411B543898E3C /* Meadow.cpp */,
+				F05EFD7040B835EB2A1C45F8 /* Pelt.h */,
+				6E57F6CCC82D7577CAB5293E /* Play.cpp */,
+				79B61096DBF926BB532D2A38 /* Play.h */,
+				8C0D5EA62BCE563E10BC4AB4 /* PoseWeights.h */,
+				B9833DD320A398DA5437730F /* Props.cpp */,
+				3B3D75B34FDB360E64065B2E /* Save.cpp */,
+				9D5BBE95D1764EC3C01D54D1 /* Sorcery.cpp */,
+				77F207657CCF44224FBEDC57 /* Wildlife.cpp */,
+			);
+			name = "Play";
+			path = "../../Source/Aincrad/Play";
+			sourceTree = "<absolute>";
+		};
+		E92E445A2FFC6EFA10BAE2A8 = {
+			isa = PBXGroup;
+			children = (
+				C20E04B55726E26650F95B62 /* Architecture.h */,
+				91576388BB2BDC5D37B84782 /* Capital.cpp */,
+				1800A5F80894364BE2C00C6F /* Context.cpp */,
+				05C2CDCD59D240962AE885BA /* Craft.cpp */,
+				244B0E8C7D6023D594DC67D2 /* Envelope.cpp */,
+				C0DFEC0991256D24514D2A76 /* Finish.h */,
+				624438EDC63E9083C7D2C35B /* Geography.h */,
+				286A54E8A6C6D160A78F5DDD /* Space.cpp */,
+				FD92DB7BD359044A04752300 /* Space.h */,
+				707BA0903C476858E569FE71 /* Stair.cpp */,
+				734D8304340686A0FBD35252 /* Transient.h */,
+				6E64E46A5247985D8C2B8A28 /* Walk.cpp */,
+			);
+			name = "Spatial";
+			path = "../../Source/Aincrad/Spatial";
+			sourceTree = "<absolute>";
+		};
+		A32BB998C47DE9DC11F3B2D7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				EFA7FCB6E7B0CD71B6E05FB8 /* Aincrad */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D02324CB4B667404056715C2 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				9D54BA2392781896844DE671 /* Assets.xcassets */,
+				AA59AC67F3BB6C633817536E /* LaunchScreen.storyboardc */,
+				BA0D1049FAB28924DCF4AFAC /* UEMetadata */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+		9D53E36FE4FE6CB1A9BDFBA0 /* Xcconfigs */ = {
+			isa = PBXGroup;
+			children = (
+				4E5A49480D2FCE9A2B5863CB /* Aincrad.xcconfig */,
+				694117AC2514803B9E87E61D /* Aincrad_DebugGame.xcconfig */,
+				4B5FB52CECB2221327B77ABC /* Aincrad_Development.xcconfig */,
+				DA946F525A6DC537975D61C6 /* Aincrad_Shipping.xcconfig */,
+			);
+			name = Xcconfigs;
+			sourceTree = "<group>";
+		};
+		C52128DE22E0E8FCE11C7E92 /* Metadata */ = {
+			isa = PBXGroup;
+			children = (
+				1A3C2D3443086D4C0A63A32E /* Info.Template.plist */,
+			);
+			name = Metadata;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+/* Begin PBXProject section */
+		DF37107F29EBAFA543DF3558 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 2000;
+				ORGANIZATIONNAME = "Epic Games, Inc.";
+				TargetAttributes = {
+					759B89D31CFC8FD5310108D9 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 6D874E97B9934D85C7C25257 /* Build configuration list for PBXProject "Aincrad" */;
+			compatibilityVersion = "Xcode 8.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				"zh-Hans",
+				"zh-Hant",
+			);
+			mainGroup = 28ED2A4E31767FF7391FA37F;
+			productRefGroup = A32BB998C47DE9DC11F3B2D7;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				759B89D31CFC8FD5310108D9 /* Aincrad */,
+			);
+		};
+/* End PBXProject section */
+/* Begin PBXNativeTarget section (Run_App) */
+		759B89D31CFC8FD5310108D9 /* Aincrad */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 10C802B74B2D7209F8EB6B88 /* Build configuration list for PBXNativeTarget "Aincrad" */;
+			buildPhases = (
+				4B69908299805E6107245D21 /* Resources */,
+				7766DF9521EE6139BFB4E542 /* Copy Executable and Staged Data into .app */,
+				9C27C5B317F752F67C1175A4 /* Generate dsym for archive, and strip */,
+			);
+			dependencies = (
+			);
+			name = "Aincrad";
+			passBuildSettingsInEnvironment = 1;
+			productType = "com.apple.product-type.application";
+			productReference = EFA7FCB6E7B0CD71B6E05FB8;
+			productName = "Aincrad";
+		};
+/* End PBXNativeTarget section (Run_App)*/
+		10C802B74B2D7209F8EB6B88 /* Build configuration list for target Aincrad */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FFB71260ED70F2FED8580A8E /* DebugGame */,
+				62DB8946505F27ED9E22A51F /* Development */,
+				AD1525886E55BF893000D464 /* Shipping */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Development";
+		};
+		FFB71260ED70F2FED8580A8E /* DebugGame */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 694117AC2514803B9E87E61D /* Aincrad_DebugGame.xcconfig */;
+			buildSettings = {
+				SWIFT_VERSION = 5.0;
+			};
+			name = "DebugGame";
+		};
+		62DB8946505F27ED9E22A51F /* Development */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4B5FB52CECB2221327B77ABC /* Aincrad_Development.xcconfig */;
+			buildSettings = {
+				SWIFT_VERSION = 5.0;
+			};
+			name = "Development";
+		};
+		AD1525886E55BF893000D464 /* Shipping */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = DA946F525A6DC537975D61C6 /* Aincrad_Shipping.xcconfig */;
+			buildSettings = {
+				SWIFT_VERSION = 5.0;
+			};
+			name = "Shipping";
+		};
+/* Begin PBXResourcesBuildPhase section */
+		4B69908299805E6107245D21 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				797E1E3D15F4697ECE97215E /* Assets.xcassets in Resources */,
+				3C2F6304F9DE202B98AC836A /* LaunchScreen.storyboardc in Resources */,
+				03A06C1219F00A23A0B921F2 /* UEMetadata in Resources */,
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+/* Begin PBXShellScriptBuildPhase section */
+		7766DF9521EE6139BFB4E542 = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			name = "Build SAO and bundle the cooked world";
+			alwaysOutOfDate = 1;
+			inputPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+                "$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Field.regions",
+                "$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/FieldSwordsman.bin",
+                "$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/People",
+                "$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/uecommandline.txt",
+                "$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/cookeddata",
+                "$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/en.lproj",
+                "$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/zh-Hans.lproj",
+                "$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/zh-Hant.lproj",
+			);
+			shellPath = /bin/sh;
+			shellScript = "/bin/zsh \"$SRCROOT/assemble.zsh\"";
+		};
+/* End PBXShellScriptBuildPhase section */
+/* Begin PBXShellScriptBuildPhase section */
+		9C27C5B317F752F67C1175A4 = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			name = "Generate dsym for archive, and strip";
+			inputPaths = (
+				"\"$(CONFIGURATION_BUILD_DIR)/$(EXECUTABLE_PATH)\""
+			);
+			outputPaths = (
+				"\"$(DWARF_DSYM_FOLDER_PATH)/$(DWARF_DSYM_FILE_NAME)\""
+			);
+			shellPath = /bin/sh;
+			shellScript = "set -e\n\n# Run the wrapper dsym generator\n\"${UE_ENGINE_DIR}/Build/BatchFiles/Mac/GenerateUniversalDSYM.sh\" \"${CONFIGURATION_BUILD_DIR}/${EXECUTABLE_PATH}\" \"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}\"\nstrip -S -no_code_signature_warning -D \"${CONFIGURATION_BUILD_DIR}/${EXECUTABLE_PATH}\"\n\n# Remove any unused architectures from dylibs in the .app (param1) that don't match the executable (param2). Also error if a dylib is missing arches\n\"${UE_ENGINE_DIR}/Build/BatchFiles/Mac/ThinApp.sh\" \"${CONFIGURATION_BUILD_DIR}/${CONTENTS_FOLDER_PATH}\" \"${CONFIGURATION_BUILD_DIR}/${EXECUTABLE_PATH}\"";
+			runOnlyForDeploymentPostprocessing = 1;
+		};
+/* End PBXShellScriptBuildPhase section */
+		6D874E97B9934D85C7C25257 /* Build configuration list for target Aincrad */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				42CFB8BAF2422438B9217CEB /* DebugGame */,
+				F48BB299CF777B715348E4D2 /* Development */,
+				1E2D7D0310DBFF9C02F7A995 /* Shipping */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Development";
+		};
+		42CFB8BAF2422438B9217CEB /* DebugGame */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SWIFT_VERSION = 5.0;
+				SUPPORTED_PLATFORMS = "xros";
+				ONLY_ACTIVE_ARCH = YES;
+			};
+			name = "DebugGame";
+		};
+		F48BB299CF777B715348E4D2 /* Development */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SAO_SYSTEM_HOVER = YES;
+				SWIFT_VERSION = 5.0;
+				SUPPORTED_PLATFORMS = "xros";
+				ONLY_ACTIVE_ARCH = YES;
+			};
+			name = "Development";
+		};
+		1E2D7D0310DBFF9C02F7A995 /* Shipping */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SWIFT_VERSION = 5.0;
+				SUPPORTED_PLATFORMS = "xros";
+				ONLY_ACTIVE_ARCH = YES;
+			};
+			name = "Shipping";
+		};
+	};
+	rootObject = DF37107F29EBAFA543DF3558 /* Project object */;
+}

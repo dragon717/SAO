@@ -1,0 +1,8 @@
+// pull in the shared settings for all configs for this target
+#include "Aincrad.xcconfig"
+
+// Unreal per-config variables
+UE_TARGET_CONFIG = DebugGame
+UE_UBT_BINARY_SUBPATH = Aincrad-VisionOS-DebugGame
+UE_VISIONOS_EXECUTABLE_NAME = Aincrad-VisionOS-DebugGame
+PRODUCT_NAME = Aincrad-VisionOS-DebugGame

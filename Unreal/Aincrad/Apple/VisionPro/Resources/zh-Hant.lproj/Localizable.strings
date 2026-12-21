@@ -1,0 +1,14 @@
+"launch.preparing" = "正在準備起始之層…";
+"launch.delayed" = "遊戲啟動時間過長。可以繼續等待，或結束 SAO 後重新開啟。";
+"launch.ready" = "進入後，點選「Link Start」或開啟語音啟動。";
+"launch.opening" = "正在開啟沉浸空間…";
+"launch.attaching" = "正在連接雙眼畫面…";
+"launch.cancelled" = "已取消進入。準備好後可以再試。";
+"launch.failed" = "無法開啟沉浸空間。如果其他 App 正在使用沉浸空間，請先結束再重試。";
+"launch.entered" = "正在進入起始之層…";
+"launch.reconnect" = "沉浸畫面尚未就緒。請稍候，若仍無畫面請結束 SAO 後重新開啟。";
+"launch.enter" = "進入沉浸空間";
+"launch.retry" = "重新進入";
+"launch.close" = "關閉視窗";
+"launch.nickname" = "角色名稱";
+"launch.voiceSpells" = "持杖時啟用中文語音施法";

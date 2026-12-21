@@ -1,0 +1,5 @@
+"NSHandsTrackingUsageDescription" = "在原野中用手拿取物品、施法、格挡和触碰菜单。";
+"NSWorldSensingUsageDescription" = "跟踪头显与虚拟场景的相对位置，让手和物体对齐。";
+"NSAccessoryTrackingUsageDescription" = "跟踪已配对的空间手柄，用于瞄准和操作物品。";
+"NSMicrophoneUsageDescription" = "仅在启用语音启动或持杖语音施法时听取口令。";
+"NSSpeechRecognitionUsageDescription" = "在设备上识别启动口令、法术名和发射指令。不授权仍可用手势操作。";

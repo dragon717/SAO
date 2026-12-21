@@ -16,3 +16,15 @@
 *.blend1
 .DS_Store
 __pycache__/
+
+/Apple/VisionPro/Local.xcconfig
+/Apple/VisionPro/SAO.xcodeproj/xcuserdata/
+/Apple/VisionPro/SAO.xcodeproj/project.xcworkspace/
+
+!/Apple/VisionPro/SAO.xcodeproj/
+!/Apple/VisionPro/SAO.xcodeproj/project.pbxproj
+!/Apple/VisionPro/SAO.xcodeproj/xcshareddata/
+!/SAO.xcworkspace/
+/SAO.xcworkspace/xcuserdata/
+/Apple/VisionPro/SAO.xcodeproj/xcuserdata/
+/Apple/VisionPro/SAO.xcodeproj/project.xcworkspace/

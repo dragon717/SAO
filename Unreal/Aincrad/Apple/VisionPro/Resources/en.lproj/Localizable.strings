@@ -1,0 +1,14 @@
+"launch.preparing" = "Preparing the first floor…";
+"launch.delayed" = "Setup is taking longer than usual. Keep waiting, or quit SAO and reopen it.";
+"launch.ready" = "The first floor is ready. Tap Link Start inside or enable voice control.";
+"launch.opening" = "Opening the immersive space…";
+"launch.attaching" = "Connecting the stereo display…";
+"launch.cancelled" = "Entry cancelled. Try again when you’re ready.";
+"launch.failed" = "The space couldn’t open. Close any other immersive experience and try again.";
+"launch.entered" = "Entering the first floor…";
+"launch.reconnect" = "The display isn’t ready yet. If it stays blank, quit and reopen SAO.";
+"launch.enter" = "Enter immersive space";
+"launch.retry" = "Try again";
+"launch.close" = "Close window";
+"launch.nickname" = "Character name";
+"launch.voiceSpells" = "Voice spells while holding a staff";
