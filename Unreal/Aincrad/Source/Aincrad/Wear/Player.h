@@ -61,14 +61,16 @@ struct PlayerDress {
     V wind{};
     double rain=0.,floorZ=0.,last=-1.;
     int wearer=-1;
-    bool place(Mesh& dest,const BodyPose& src,int variant,double now,bool detailed){
+    bool place(Mesh& dest,const BodyPose& src,int variant,double now,bool detailed,const Basis* soles=nullptr){
         if(!enabled)return false;
         bool lady=variant==1;
         if(variant!=wearer||last<0||now<last||now-last>.16){
             auto draft=Tailoring::fitted(lady);
-            draft.waistX=std::max(draft.waistX,length(src.thigh[0]-src.thigh[1])*.53+.063);
-            draft.waistY+=.019;
-            draft.back+=.027;draft.front+=.022;
+            if(!soles){
+                draft.waistX=std::max(draft.waistX,length(src.thigh[0]-src.thigh[1])*.53+.063);
+                draft.waistY+=.019;
+                draft.back+=.027;draft.front+=.022;
+            }
             if(!solver.cut(draft))return false;
             last=now-Cloth::dt;wearer=variant;
         }
@@ -76,6 +78,16 @@ struct PlayerDress {
         solver.advance(cage,std::max(0.,now-last),wind,rain);
         if(!solver.ready)solver.step(cage,wind,rain);
         last=now;
+        if(soles){
+            // The fitted travelers already include the cloth underlayer and
+            // ankle pivots. Cut and dress their own body rather than padding it.
+            Tailor cut(dest,src,solver,kit,detailed);cut.floorZ=floorZ;
+            cut.poseSoles=true;
+            for(int j:{0,1})cut.footFrames[j]=soles[j];
+            cut.clothes();
+            Armour plates(dest,src,solver,kit,detailed);plates.make();
+            return true;
+        }
         BodyPose visual=src;
         for(int j:{0,1}){
             // Existing residents store the ankle joint high inside the boot.

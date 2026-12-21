@@ -22,7 +22,7 @@ struct Armour:Tailor{
                 double angle=base+a*(1.568-.591*armhole);
                 double top=.943-.042*std::cos(tau*u+pi);
                 double bottom=.109+.049*std::abs(a);
-                double lift=.022+offset+wadding(7.4*u,5.74*v)-.004*armhole;
+                double lift=(metal(part)?.013:.022)+offset+wadding(7.4*u,5.74*v)-.004*armhole;
                 return upper(angle,average(bottom,top,v),lift);
             };
             patch(fine?64:24,fine?55:15,dye.quilt,[&](double u,double v){return vest(u,v,0.);});
@@ -30,7 +30,7 @@ struct Armour:Tailor{
                 patch(3,N/2,dye.belting,[&](double u,double v){return vest(x+.039*u,v,.0038);});
                 patch(N/2,3,dye.belting,[&](double u,double v){return vest(u,x+.039*v,.0038);});
             }
-            if(!side){
+            if(!side && !metal(part)){
                 patch(5,25,dye.shoes,[&](double u,double v){return vest(.466+.068*u,v,.005);});
                 for(int i=0;i<5;i++){
                     double t=.139+i*.172;
@@ -42,7 +42,7 @@ struct Armour:Tailor{
     }
     void cuirass(bool back){
         if(!metal(back?Zone::Back:Zone::Chest))return;
-        double k=back?-1.:1.,depth=back?.117:lady?.158:.151;
+        double k=back?-1.:1.,depth=back?.117:lady?.155:.146;
         auto point=[&](double u,double v,double extra){
             double x=2.*u-1.,a=x*(1.285-.196*ease((v-.472)/.47));
             double mid=std::cos(a),edge=std::abs(x);
@@ -50,7 +50,7 @@ struct Armour:Tailor{
             double w=(lady?.161:.176)*shape;
             double top=.031+.024*std::pow(1.-edge,2)+.017*edge*edge;
             double lower=(lady?.214:.239)-.048*edge+.007*std::cos(pi*x);
-            double ridge=std::exp(-std::abs(x)*12.4)*.016;
+            double ridge=std::exp(-std::abs(x)*12.4)*(back?.016:.009);
             double z=-average(lower,top,v);
             double y=(depth-.036*std::pow(2.*v-1.,2.)+.012*std::sin(pi*v)+ridge)*(mid+.147*edge);
             return b.neck+b.chest.world({(w+extra)*std::sin(a),k*(y+extra*mid),z})*s;
@@ -69,7 +69,7 @@ struct Armour:Tailor{
             for(int n=0;n<4;n++)rivet(point(.5+.472*side,.106+.251*n,.004),b.chest,.0045);
         }
         if(!back){
-        auto emblem=point(.5,.57,.005);
+        auto emblem=point(.5,.57,-.0015);
         tool.pad(emblem,b.chest,.030,.007,.040,dye.shadow,.72,12);
         tool.pad(emblem+b.chest.y*(k*.008),b.chest,.023,.007,.031,dye.gold,.58,10);
         tool.pad(emblem+b.chest.y*(k*.016),b.chest,.012,.008,.024,dye.accent,1.14,8);

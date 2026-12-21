@@ -1,5 +1,7 @@
 #pragma once
 #include "People/Performance.h"
+#include "People/Traveler.h"
+#include "People/SwordHarness.h"
 #include "People/Face.h"
 #include "People/Motion.h"
 #include "People/Hair.h"
@@ -72,13 +74,49 @@ struct Cast {
         hair[std::clamp(variant,0,2)].draw(out.parts[Locks],p,detailed);
         const double lift=Face::browLift(t,expression);
         for(auto& v:out.parts[Locks].vertices)if(v.u>.56&&v.u<.79)v.position=v.position+p.skull.z*(lift*p.scale);
+        hands(out,p,gear,side,t,now);
+    }
+    bool player(Person& out,const Traveler& actor,unsigned take,double phase,V foot,double yaw,
+                double now,bool detailed,Tool gear=Tool::Palm,int side=1,const V* attention=nullptr)const{
+        Traveler::SkinFrame frame;
+        if(!valid || !out.wardrobe.enabled || !actor.sample(take,phase,foot,yaw,frame))return false;
+        if(attention)frame.focus(*attention);
+        BodyPose p=frame.pose;
+        if(take==1){
+            frame.expression[0]=.067+.933*frame.expression[0];
+            for(int j:{0,1}){
+                V axis=p.chest.y;
+                double swing=(j?1.:-1.)*(actor.info.role?.105:.059);
+                auto freeArm=[&](V v){return wear::rotate(v,axis,-swing);};
+                p.wrist[j]=p.shoulder[j]+freeArm(p.wrist[j]-p.shoulder[j]);
+                p.elbow[j]=p.shoulder[j]+freeArm(p.elbow[j]-p.shoulder[j]);
+                p.fingers[j]=freeArm(p.fingers[j]);p.palm[j]=freeArm(p.palm[j]);
+            }
+        }
+        wear::articulate(p,out.wardrobe.kit);
+        out.clear();out.pose=p;
+        const Basis boot[]={frame.bones[17].r,frame.bones[29].r};
+        if(!out.wardrobe.place(out.parts[Fabric],p,int(actor.info.role),now,detailed,boot))return false;
+        actor.draw(out.parts[Fabric],frame,p,out.wardrobe.floorZ,int(out.wardrobe.kit.layer));
+        hands(out,p,gear,side,now,now,actor.info.role?.777:.846);
+        return true;
+    }
+    void hands(Person& out,const BodyPose& p,Tool gear,int side,double t,double now,double handScale=1.)const{
         for(int j=0;j<2;++j){
             using Form=renhands::Pose;
             const bool holding=gear!=Tool::Palm && side==j;
             auto shape=holding?(gear==Tool::Spell?Form::Staff:Form::Sword):Form::Sword;
             auto points=arms[j].script(shape,source(p.wrist[j]),source(p.fingers[j]),source(p.palm[j]),
                 holding?1.f:float(.24+.105*p.stride+.04*std::sin(t*1.4)));
-            palmMesh(out.parts[Hands],j,points,p.elbow[j]);
+            auto& skin=out.parts[Hands];const auto start=skin.vertices.size();
+            palmMesh(skin,j,points,p.elbow[j]);
+            if(handScale!=1.){
+                V wrist=p.wrist[j];
+                for(size_t k=start;k<skin.vertices.size();++k){
+                    auto& v=skin.vertices[k];v.position=wrist+(v.position-wrist)*handScale;
+                }
+                for(auto& knot:points)knot=source(wrist+(game(knot)-wrist)*handScale);
+            }
             auto& palm=out.fingers[j];
             palm={};palm.valid=palm.hasJoints=true;
             for(int k=0;k<21;k++)palm.joints[k]=game(points[k]);
