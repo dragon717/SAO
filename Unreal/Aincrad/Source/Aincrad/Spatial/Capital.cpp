@@ -81,7 +81,21 @@ void forum(World& w){
                 w.beam(p+up*6.90,q+up*6.90,.76,.24,.32);
                 w.beam(p+up*.47,q+up*.47,.79,.946,.52);
                 V mid=(p+q)*.5-c*.34;
-                w.box(mid+up*4.2,{.2,1.3,1.98},.21,j*turn/n);
+                // Recessed lancets and a continuous stone dado, only on closed bays.
+                double angle=j*turn/n;
+                V tangent=spoke(angle+pi/2);
+                w.box(mid+up*1.13,{.35,6.32,.17},.62,angle);
+                w.box(mid+up*3.04,{.49,2.04,.19},.66,angle);
+                w.box(mid+up*4.15,{.2,1.3,2.10},.21,angle);
+                for(int s:{-1,1}){
+                    w.box(mid+tangent*(s*.704)+up*4.15,{.37,.17,2.11},.65,angle);
+                    V wing=mid+tangent*(s*1.78);
+                    w.box(wing+up*3.97,{.19,.81,1.62},.285,angle);
+                    w.box(wing+up*3.07,{.36,1.17,.14},.59,angle);
+                    band(w,wing+up*4.78,tangent,.39,.53,.32,0,pi,8,.61);
+                }
+                w.box(mid-c*.124+up*4.14,{.093,.083,2.09},.59,angle);
+                w.box(mid-c*.125+up*4.62,{.094,1.30,.092},.59,angle);
                 band(w,mid+up*5.17,spoke(j*turn/n+pi/2),.58,.75,.28,0,pi,12,.64);
             }
             double top=7.76+length(q-p)*.5+.24;
@@ -178,7 +192,13 @@ void clock(World& w) {
         column(w,p+spoke((j+.5)*pi/2)*1.94+up*13.44,.26,2.35);
     }
     w.box(p+up*13.26,{3.96,3.96,.363},.40);
-    w.cylinder(p+up*13.77,.99,.42,1.52,18,.38);
+    // Headstock and straps carry the bell under the belfry roof.
+    w.box(p+up*15.60,{3.28,.36,.34},.27);
+    for(int side:{-1,1})w.box(p+east*(side*.24)+up*15.36,{.11,.43,.53},.19);
+    w.cylinder(p+up*13.77,.99,.97,.12,18,.46);
+    w.cylinder(p+up*13.89,.97,.68,.32,18,.38);
+    w.cylinder(p+up*14.21,.68,.51,.90,18,.38);
+    w.cylinder(p+up*15.11,.51,.31,.18,18,.42);
     w.box(p+up*15.87,{3.96,3.96,.24},.57);
     w.cylinder(p+up*15.99,3.08,.21,3.9,4,.32,pi/4);
     pinnacle(w,p+up*19.82,.29,1.70);

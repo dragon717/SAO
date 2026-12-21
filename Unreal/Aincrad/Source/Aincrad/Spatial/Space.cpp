@@ -1,3 +1,4 @@
+#include "Frontier.h"
 #include "Space.h"
 namespace ain {
 void World::begin(const std::string& name,int floor) {
@@ -91,6 +92,7 @@ void build(World& w) {
     buildCapital(w);
     buildStair(w);
     buildCraft(w);
+    frontier::buildVerge(w);
     indexSpace(w);
 }
 } // namespace ain

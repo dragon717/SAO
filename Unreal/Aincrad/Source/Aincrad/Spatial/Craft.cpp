@@ -95,7 +95,8 @@ void gateCraft(World& w){
             pinnacle(w,p+up*13.46,.218,.94);
         }
         for(int side:{-1,1}){
-            V root=clockAt+d*1.41+u*(side*1.08)+up*8.78;
+            // Seat each raking strut inside the diagonal face of the octagonal shaft.
+            V root=clockAt+(d+u*side)*.91+up*8.78;
             V head=clockAt+d*1.81+u*(side*1.67)+up*10.33;
             w.beam(root,head,.33,.358,.445);
             w.beam(head,head-u*(side*1.745),.447,.391,.637);
@@ -175,6 +176,8 @@ void stalls(World& w){
 // Clusters of bent sprays with a clear trunk and an irregular outer silhouette.
 // Use the same geometry for the shadow and primary camera.
 void yew(World& w,V p,double height,double width,int seed){
+    auto& part=w.parts.back();
+    const auto first=part.tris.size();
     V lean=spoke(seed*17.5)*(.13*width);
     V stem=p+up*(height*.79)+lean;
     w.beam(p,stem,.14*width,.13*width,.214);
@@ -214,6 +217,7 @@ void yew(World& w,V p,double height,double width,int seed){
             }
         }
     }
+    part.plant(first,p,height,seed*17.5,1);
 }
 void upperGarden(World& w){
     const V c{0,stairEnd+22,levelRise};
@@ -393,6 +397,7 @@ void marketCraft(World& w){
             V building{66.+s*12.65,y,0};
             if(std::abs(y+4800)<11||std::abs(y+4684)<7||(s<0&&length(building-plaza)<57))continue;
             V p{66.+s*8.17,y,0};
+            if((i+2*s)%3==0 && !(s>0 && i==4))continue;
             V bracket=p+V{0,-5.9,5.46},tip=bracket-east*(s*2.69);
             w.beam(bracket,tip,.094,.114,.21);
             w.beam(bracket-up*.81,bracket-east*(s*1.27),.071,.086,.289);
@@ -400,6 +405,24 @@ void marketCraft(World& w){
             for(int j:{-1,1}){
                 V a=crest+east*(j*.56);
                 w.beam(a+up*.52,a+up*1.22,.054,.062,.34);
+            }
+            if((i+s)%3!=0){
+                // Painted board, with relief readable from either approach.
+                w.box(crest,{1.69,.135,1.16},.30);
+                for(int k:{-1,1}){
+                    w.box(crest+up*(k*.54),{1.78,.19,.088},.54);
+                    V face=crest+north*(k*.08);
+                    if(i%2==0 && i!=6){
+                        w.beam(face-east*.43+up*.15,face-east*.22-up*.22,.074,.073,.71);
+                        w.beam(face+east*.43+up*.15,face+east*.22-up*.22,.074,.073,.71);
+                        w.box(face-up*.22,{.50,.057,.071},.71);
+                        w.box(face+up*.15,{.97,.061,.077},.71);
+                    }else{
+                        w.beam(face-east*.38-up*.34,face+east*.33+up*.30,.08,.095,.71);
+                        w.beam(face+east*.14+up*.40,face+east*.46+up*.06,.11,.16,.71);
+                    }
+                }
+                continue;
             }
             band(w,crest,east,.836,.967,.157,0,tau,24,.566);
             band(w,crest,east,.77,.818,.182,0,tau,26,.64);
@@ -419,6 +442,7 @@ void marketCraft(World& w){
                 }
                 w.beam(c-north*.07,c+north*.07,.245,.245,.57);
             }
+            if((i+s)%2==0)continue;
             V pot=p+V{-s*3.325,-5.49,0};
             course(w,pot,.44,.115,.39,11);
             w.cylinder(pot+up*.115,.39,.672,.73,14,.448);

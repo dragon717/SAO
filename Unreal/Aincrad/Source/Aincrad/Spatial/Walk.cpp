@@ -128,6 +128,9 @@ void indexSpace(World& w){
     w.faces.clear(); w.tree.clear();
     for(int j=0;j<int(w.parts.size());++j){
         const auto& part=w.parts[j];
+        // Ruts, planted rows, and individual blades of grass are surface
+        // detail. Posts, stones, barrels and shelters must block the body.
+        if(part.name=="F01.Wainway"||part.name=="F01.FrontierGrass")continue;
         for(int i=0;i<int(part.tris.size());++i){
             const Tri& t=part.tris[i];
             if(std::min({t.a.z,t.b.z,t.c.z})<=w.floors[1].z+bodyHeight &&

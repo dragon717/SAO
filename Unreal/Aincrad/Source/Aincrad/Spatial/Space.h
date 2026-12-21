@@ -24,7 +24,17 @@ inline double length(V a){return std::sqrt(dot(a,a));}
 inline V unit(V a){double n=length(a); return n>1e-12?a/n:V{};}
 struct Floor { int number; double radius,z,clear; };
 struct Tri { V a,b,c; double tone; };
-struct Part { std::string name; int floor; std::vector<Tri> tris; };
+// Half-open ranges refer only to decorative paint. The world and its collision index stay intact.
+struct PlantRange { size_t first,end; V position; double height,yaw; int species; };
+struct Part {
+    std::string name;
+    int floor;
+    std::vector<Tri> tris;
+    std::vector<PlantRange> plants{};
+    void plant(size_t first,V p,double h,double yaw,int species){
+        plants.push_back({first,tris.size(),p,h,yaw,species});
+    }
+};
 struct FaceRef { int part,index; };
 struct Cell { V lo,hi; int left=-1,right=-1,first=0,count=0; };
 struct World {

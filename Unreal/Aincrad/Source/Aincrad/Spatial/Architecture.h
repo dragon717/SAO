@@ -50,6 +50,8 @@ inline void pinnacle(World& w,V p,double base,double h){
     w.cylinder(p+up*(h*.82),base*.34,.012,h*.18,10,.56);
 }
 inline void tree(World& w,V p,double h,double r,int seed,bool spruce=false){
+    auto& part=w.parts.back();
+    const auto first=part.tris.size();
     w.cylinder(p,r*.096,r*.07,h*.67,7,.28,seed);
     if(spruce){
         for(int k=0;k<3;k++){
@@ -67,6 +69,7 @@ inline void tree(World& w,V p,double h,double r,int seed,bool spruce=false){
             w.cylinder(c+up*(h*.144),rr*.59,.01,h*.107,7,.42,a);
         }
     }
+    part.plant(first,p,h,seed*2.4,spruce?1:0);
 }
 inline void lightpost(World& w,V p,double h){
     double s=h/4.2;

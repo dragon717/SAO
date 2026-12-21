@@ -30,6 +30,87 @@ void house(World& w,V p,double width,double depth,double h,double yaw,int seed,b
             }
         };
         if(!near){
+            // The south approach, the gate road and the lanes facing the forum.
+            // Keep the original footprint and sill levels on every elevation.
+            bool street=(std::abs(p.x)<53 && p.y< -4500 && p.y> -4970) ||
+                        (std::abs(p.x)<114 && std::abs(p.y+4800)<42);
+            if(street){
+                int style=int(noise1(seed*13)*2.999);
+                double angle=yaw+wall*pi/2.;
+                auto trim=[&](double u,double v,double breadth,double height,double reach,double tone){
+                    w.box(origin+side*u+up*v+facing*(reach*.5),{reach,breadth,height},tone,angle);
+                };
+                auto at=[&](double u,double z,double out){return origin+side*u+up*z+facing*out;};
+                trim(0,.34,span,.68,.13,.43);
+                trim(0,3.41,span+.28,.23,.27,.22);
+                trim(0,h-.15,span+.54,.27,.36,.214);
+                for(int s:{-1,1}){
+                    trim(s*(span*.5-.12),h*.5,.24,h,.17,style==1?.218:.45);
+                    trim(s*.94,1.29,.18,2.58,.24,.47);
+                    if(wall%2){
+                        double pitch=2.42+noise1(seed*7)*2.6;
+                        w.beam(at(s*(span*.5+.42),h,.45),at(0,h+pitch,.45),.19,.22,.22);
+                        w.beam(at(s*span*.31,h,.45),at(0,h+pitch*.67,.45),.14,.14,.22);
+                    }
+                    if(style==1)trim(s*span*.147,(h+3.5)*.5,.16,h-3.5,.16,.218);
+                }
+                trim(0,2.54,2.26,.23,.36,.52);
+                frame(0,1.21,1.59,2.42,.149,.1,.215);
+                frame(0,1.19,.053,2.38,.166,.1,.173);
+                for(int s:{-1,1})for(double z:{.46,1.94})
+                    frame(s*.54,z,.51,.088,.17,.1,.175);
+                for(int bay=-1;bay<=1;bay++){
+                    double u=bay*span*.294;
+                    for(double z=bay?1.69:4.76;z<h-.49;z+=z<3?3.07:2.93){
+                        // A dark reveal behind a divided light and projecting drip sill.
+                        frame(u,z,1.64,1.98,.055,.1,.218);
+                        frame(u,z,1.36,1.72,.079,.1,.137);
+                        frame(u,z+.57,1.32,.51,.084,.1,.153);
+                        trim(u,z-.924,1.84,.146,.35,.52);
+                        trim(u,z+.93,1.74,.15,.23,.45);
+                        for(int s:{-1,1})trim(u+s*.737,z,.119,1.72,.18,.223);
+                        frame(u,z,.075,1.72,.15,.1,.56);
+                        frame(u,z+.27,1.36,.083,.15,.1,.56);
+                        if(style==2 && bay){
+                            frame(u+bay*1.075,z,.46,1.71,.128,.1,.231);
+                            for(double d:{-.53,.53})frame(u+bay*1.075,z+d,.48,.085,.14,.1,.173);
+                        }
+                    }
+                }
+                if(style==1 && wall%2 && dot(facing,plaza-p)>0){
+                    // The guild gallery bears on the storey beam above the door.
+                    double end=span*.34;
+                    trim(0,3.62,2*end+.12,.18,1.01,.224);
+                    for(int k=-5;k<=5;k++){
+                        double u=end*k/5;
+                        w.beam(at(u,3.67,.94),at(u,4.51,.94),.075,.075,.222);
+                        if(k%2)w.beam(at(u,3.05,.08),at(u,3.57,.93),.12,.12,.218);
+                    }
+                    w.beam(at(-end,4.5,.94),at(end,4.5,.94),.13,.105,.213);
+                    for(int sign:{-1,1})w.beam(at(sign*end,4.5,0),at(sign*end,4.5,.94),.12,.11,.22);
+                }else if(style!=2 && dot(facing,plaza-p)>0){
+                    // Suspended trade pennant and a shallow, braced shop canopy.
+                    double u=span*.294;
+                    w.beam(at(-1.36,3.29,0),at(-1.36,3.29,1.47),.099,.105,.174);
+                    w.beam(at(-1.36,2.77,.06),at(-1.36,3.29,.59),.074,.078,.174);
+                    V a=at(-1.36,3.27,.55),b=a+facing*.83;
+                    w.quad(a,b,b-up*.86,a-up*.86,.211);
+                    w.tri(a-up*.86,b-up*.86,(a+b)*.5-up*1.19,.211);
+                    for(int s:{-1,1}){
+                        V c=(a+b)*.5-up*.54+side*(s*.012);
+                        w.quad(c+up*.31,c+facing*.19,c-up*.31,c-facing*.19,.75);
+                        w.beam(at(u+s*1.29,2.34,.03),at(u+s*1.29,2.66,1.21),.08,.09,.22);
+                    }
+                    for(int k=0;k<7;k++){
+                        double l=u-1.47+k*.42;
+                        V c=at(l,3.15,.04),d=at(l,2.69,1.32);
+                        double tone=k%2?.68:.23;
+                        w.quad(c,d,d+side*.42,c+side*.42,tone);
+                        w.quad(d,d-up*.17,d+side*.42-up*.17,d+side*.42,tone);
+                    }
+                }
+                continue;
+            }
             frame(0,h-.32,span,.35,.042,.2,.211);
             frame(0,3.48,span,.17,.041,.2,.228);
             frame(0,1.23,1.72,2.46,.046,.18,.20);
@@ -155,6 +236,60 @@ void town(World& w){
             house(w,p-east*(side*14.79),11,14,8.+3.5*noise1(j*9),0,j*side+5,true);
     }
 }
+// Open vessels share a turned profile. Only the visible inner lip and bowl
+// are lined, so a row of cups costs less than a stack of closed cylinders.
+void earthenware(World& w,V p,double r,double h,bool jug,double clay){
+    const int n=jug?12:9;
+    auto strip=[&](double z,double a,double top,double b,double tone){
+        for(int i=0;i<n;i++){
+            V u=spoke(turn*i/n)*r,v=spoke(turn*(i+1)/n)*r;
+            w.quad(p+u*a+up*(z*h),p+v*a+up*(z*h),p+v*b+up*(top*h),p+u*b+up*(top*h),tone);
+        }
+    };
+    double neck=jug?.49:1.;
+    strip(0,.53,.55, jug?1.:.86,clay);
+    strip(.55,jug?1.:.86,.9,neck,clay);
+    strip(.9,neck,1,neck+.05,.803);
+    strip(1,neck+.05,1,neck-.10,clay);
+    strip(1,neck-.10,.45,0,.782);
+    if(jug){
+        V handle=p+north*(1.29*r)+up*(h*.75);
+        w.beam(p+north*(r*.48)+up*(h*.91),handle,.036,.036,clay);
+        w.beam(handle,p+north*(r*.95)+up*(h*.49),.036,.036,clay);
+    }
+}
+void potter(World& w,V a,V inward){
+    V rack=a+inward*.97-north*1.67+up*1.0435;
+    for(int s:{-1,1})for(int e:{-1,1})
+        w.box(rack+north*(1.08*s)+inward*(.28*e)+up*.524,{.06,.07,1.048},.29);
+    for(int row=0;row<3;row++){
+        V shelf=rack+up*(.46*row+.05);
+        w.box(shelf-up*.025,{.7,2.31,.05},.41);
+        for(int k=-2;k<=2;k++)
+            if(row!=2||k!=1)earthenware(w,shelf+north*(k*.388),.134,.18+.17*noise1(k+row*3),row!=1,k%2?.791:.814);
+    }
+    for(int i=0;i<6;i++){
+        V q=a+inward*(.53+.52*noise1(i))+north*(i*.52-.19)+up*1.0435;
+        earthenware(w,q,.19,i%3?.265:.49,i%3==0,i%2?.791:.814);
+    }
+}
+void greengrocer(World& w,V a,V inward){
+    for(int i=-2;i<=2;i++){
+        V q=a+inward*(.63+.25*noise1(i))+north*(i*1.106)+up*1.0435;
+        w.box(q+up*.032,{.88,1,.064},.43);
+        for(int s:{-1,1}){
+            w.box(q+north*(.48*s)+up*.15,{.87,.043,.25},.39);
+            w.box(q+inward*(.412*s)+up*.125,{.05,.93,.19},.34);
+        }
+        for(int k=0;k<15;k++){
+            V c=q+inward*((k%3-1)*.235)+north*((k/3-2)*.174)+up*.071;
+            double r=.082+.018*noise1(k+i*17);
+            double color=i==1?.826:(i<0?.58:.73);
+            w.cylinder(c,r*.57,r,r*1.25,6,color);
+            w.cylinder(c+up*(r*1.25),r,r*.37,r*.82,6,color);
+        }
+    }
+}
 void market(World& w){
     w.begin("F01.Shopfronts",1);
     for(int side:{-1,1})for(int j=0;j<15;j++){
@@ -163,6 +298,37 @@ void market(World& w){
         if(std::abs(y+4800)<11 || std::abs(y+4684)<7)continue;
         if(side<0 && length(p-plaza)<57)continue;
         house(w,p,9.03,14.42,8.20+3.7*noise1(j*side),0,j+side,true);
+        const V out=east*(-side),wall=p+out*(9.03*.5);
+        V door=wall+north*(14.42*.21);
+        w.box(door+out*.31+up*.068,{.64,1.76,.136},.55);
+        for(int k:{-1,1})w.box(door+north*(k*.725)+out*.20+up*1.31,{.18,.125,2.61},.256);
+        for(double z:{.55,2.12})w.box(door+out*.21+up*z,{.064,1.27,.098},.172);
+        for(int k=-1;k<=1;k++){
+            V window=wall+north*(14.42*.24*k)+up*4.41;
+            if((j+k+side)%3==0){
+                for(int e:{-1,1}){
+                    V leaf=window+out*.16+north*(.30*e);
+                    w.box(leaf,{.135,.574,1.62},.256);
+                    for(double z:{-.51,.51})w.box(leaf+out*.088+up*z,{.06,.55,.073},.196);
+                }
+            }else w.box(window+out*.13+up*.23,{.09,1.15,.065},.44);
+        }
+        if(j==6 && side>0){
+            V display=wall+out*.24-north*1.18+up*1.65;
+            w.box(display,{.12,4.5,1.53},.122);
+            for(int k=-3;k<=3;k++)w.box(display+out*.11+north*(.73*k),{.14,.083,1.57},.26);
+            for(int e:{-1,1})w.box(display+out*.08+up*(e*.806),{.48,4.74,.145},.33);
+            w.box(display+out*.09+up*.176,{.12,4.5,.075},.24);
+            // Timber samples and a saw-horse stand on the private side of the sill.
+            V horse=wall+out*1.05-north*1.26;
+            w.box(horse+up*.86,{.21,2.08,.15},.28);
+            for(int e:{-1,1})for(int leg:{-1,1}){
+                V end=horse+north*(e*.74);
+                w.beam(end+out*(leg*.40),end+up*.85,.095,.115,.27);
+            }
+            for(int k=0;k<3;k++)
+                w.box(horse+up*(.986+.103*k)+north*(k*.13),{.36,2.71-.23*k,.10},.31+.03*k);
+        }
     }
     w.begin("F01.Market",1);
     for(int side:{-1,1})for(int j=0;j<15;j++){
@@ -171,29 +337,58 @@ void market(World& w){
         if(std::abs(y+4800)<11 || std::abs(y+4684)<7)continue;
         if(side<0 && length(p-plaza)<57)continue;
         if(j>10)continue;
+        if(side>0 && j>=4 && j<=6){
+            // Shallow, walkable stone channel follows the street, independent of stall depth.
+            V drain=p-east*(side*9.25);
+            w.box(drain+up*.006,{.28,17.49,.012},.851);
+            for(int k=-8;k<=8;k++){
+                V block=drain+north*(k*17.5/17.);
+                for(int e:{-1,1})w.box(block+east*(e*.20)+up*.021,{.15,1.015,.042},.874);
+            }
+            for(int k=-3;k<=3;k++)
+                w.box(drain+north*(k*.084)+up*.023,{.30,.036,.027},.855);
+        }
+        if(side>0 && j==6)continue;
+        if(side<0 && j%3==1)continue;
         V a=p-east*(side*(7.99+.71*noise1(j+side)));
+        const V inward=east*side;
+        const double reach=std::abs(p.x-a.x)-9.03*.5;
+        const V head=a+up*2.71,ledger=head+inward*reach+up*(reach*.92/4.46);
+        w.beam(head-north*3.4,head+north*3.4,.145,.15,.31);
+        w.beam(ledger-north*3.4,ledger+north*3.4,.19,.19,.29);
         for(int k:{-1,1}){
             w.box(a+north*(3.31*k)+up*1.41,{.12,.12,2.82},.27);
-            w.beam(a+north*(3.3*k)+up*2.71,a+north*(3.3*k)+east*(side*4.24)+up*3.37,.12,.12,.32);
+            const V end=head+north*(3.31*k);
+            w.beam(end,ledger+north*(3.31*k),.12,.15,.32);
+            w.beam(end-up*.64,end-north*(k*.71),.096,.12,.34);
+            w.beam(end-up*.64,end+inward*.79+up*.163,.096,.12,.34);
         }
         for(int k=0;k<9;k++){
             V u=a+north*(k*.76-3.42)+up*2.79,v=u+north*.76,t=east*(side*4.46)+up*.92;
-            w.quad(u,v,v+t,u+t,k%2?.43:.66);
+            w.quad(u,v,v+t,u+t,(j%3==2||k%2==0)?.66:.43);
             w.quad(u-up*.21,v-up*.21,v,u,k%2?.36:.62);
             V b=(u+v)*.5-up*.374;
             w.tri(u-up*.209,b,v-up*.209,k%2?.39:.68);
             w.beam(u-up*.21,b,.045,.05,.650);
             w.beam(b,v-up*.21,.045,.05,.650);
         }
-        w.box(a+east*(side*.84)+up*.48,{1.72,5.78,.96},.36);
+        // Recess the boards and keep the frame inside the counter overhang.
+        w.box(a+inward*.90+up*.48,{1.60,5.78,.96},.36);
+        for(double h:{.16,.84})w.box(a+inward*.051+up*h,{.108,5.78,.12},.28);
+        for(int k=-2;k<=2;k++)w.box(a+inward*.036+north*(1.404*k)+up*.48,{.15,.14,.96},.31);
         w.box(a+east*(side*.84)+up*.995,{1.99,6.12,.097},.55);
-        for(int k=-2;k<=2;k++){
-            V q=a+east*(side*.7)+north*(k*1.117)+up*1.06;
+        if(side>0 && j==4)potter(w,a,inward);
+        else if(side>0 && j==5)greengrocer(w,a,inward);
+        else for(int k=-2;k<=2;k++){
+            const int lot=17*j+3*k+side;
+            V q=a+inward*(.65+.48*noise1(lot))+north*(k*1.117)+up*1.0435;
             w.cylinder(q,.331,.482,.345,10,.32);
             for(int m=0;m<6;m++)
-                w.cylinder(q+spoke(m*pi/3)*.24+up*.319,.139,.093,.20,7,.514+.17*noise1(k*10+m));
-            w.cylinder(q+up*.379,.176,.119,.188,8,.65);
+                w.cylinder(q+spoke(m*pi/3+noise1(lot))*.24+up*.319,.139,.093,
+                           .13+.14*noise1(lot+m),7,.514+.17*noise1(lot*10+m));
+            w.cylinder(q+up*.34,.176,.119,.15+.14*noise1(lot+7),8,.65);
         }
+        if(side>0 && (j==4 || j==5))continue;
         for(int k:{-1,1})w.box(p-east*(side*5.61)+north*(k*4.5)+up*.62,{1.45,1.89,1.24},.36);
     }
     for(int j=0;j<9;j++){
@@ -204,6 +399,8 @@ void market(World& w){
             w.cylinder(at,.135,.082,7.91,8,.27);
             course(w,at+up*7.88,.161,.17,.66,10);
         }
+        if(j%2==0)lightpost(w,p+east*3.83,4.04);
+        if(j%3!=0)continue;
         for(int k=0;k<9;k++){
             double x=-6+k*1.5;
             V a=p+east*x+up*(5.71+1.27*std::pow(x/6,2)),
@@ -213,7 +410,6 @@ void market(World& w){
             if(k==8)w.beam(b,p+V{8.24,0,7.49},.05,.05,.246);
             w.tri(a,b,(a+b)*.5-up*(.68+.51*noise1(k*j+71)),k%2?.46:.65);
         }
-        if(j%2==0)lightpost(w,p+east*3.83,4.04);
     }
 }
 void watercourt(World& w){
@@ -367,19 +563,24 @@ void terrain(World& w){
         double bank=std::sqrt(4821.*4821.-y*y)-std::abs(axis(y));
         double x=axis(y)+dir*(42.+bank*std::pow(noise1(74*i+17),1.9));
         if((x>axis(y)&&x<600&&y>-2870&&y<-2170)||lakeShape(x,y)<1.08||std::hypot(x,y)>4816||std::abs(x-axis(y))<44.)continue;
+        if(std::hypot(x+92.,y+4336.)<53.)continue;
         if(x>0 && y<740 && noise1(i)<.6)continue;
         if(std::abs(x)<359 && y>4170)continue;
         if(std::abs(x)<740 && y>4420)continue;
         V p=hill(x,y);
         double h=10+13*noise1(i*311);
+        auto& part=w.parts.back();
+        const auto first=part.tris.size();
         w.cylinder(p-up*6,1.01,.76,6+h*.52,5,.28,i);
         w.cylinder(p+up*(h*.30),h*.318,.05,h*.88,6,.23+.118*noise1(i*17),i);
+        part.plant(first,p,h*1.18,i,1);
     }
     w.begin("F01.HighRoad",1);
     for(int k=0;k<670;k++){
         double y=-4330+8900*noise1(k*45+51),sign=k%2==0?1.:-1.;
         double x=axis(y)+sign*(11+noise1(k*673+56)*27);
         if((sign>0 && y>-2745 && y<-2260) || lakeShape(x,y)<1.09 || (y>3890 && y<4580))continue;
+        if(std::hypot(x+92.,y+4336.)<52.)continue;
         V p=hill(x,y);
         if(k%4==0){
             double h=7.38+6.07*noise1(k*127);

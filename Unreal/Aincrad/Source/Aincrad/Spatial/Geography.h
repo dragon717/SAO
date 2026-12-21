@@ -46,6 +46,9 @@ inline double field(double x,double y){
     // pebble bar, leaving a view across the lake without a camera cut.
     double cove=ramp((y+3000.)/290)*ramp((-y-2050.)/300)*ramp((x-axis(y)-7)/79.);
     h=h*(1-cove)+(1.86+.37*std::sin(y*.1))*cove;
-    return border*std::max(.61,h);
+    // The encounter yard lies on the first floor, west of the north road.
+    // Blend the level patch back into the surveyed valley before the road.
+    double clearing=1.-ramp((std::hypot(x+92.,y+4336.)-36.)/22.);
+    return border*std::max(.61,h)*(1-clearing)+9.40*clearing;
 }
 } // namespace ain::land

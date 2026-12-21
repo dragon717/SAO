@@ -188,10 +188,10 @@ void undercroft(World& w){
         for(int sign:{-1,1}){
             V last=point(11330.,-683.,sign*39.);
             for(int k=1;k<=16;k++){
-                double a=k*pi/32;
-                V next=point(11330.+1036*std::sin(a),-683.-362.*(1-std::cos(a)),sign*39.);
+                double sweep=k*pi/32;
+                V next=point(11330.+1036*std::sin(sweep),-683.-362.*(1-std::cos(sweep)),sign*39.);
                 w.beam(last,next,22,27,.443);
-                if(k%4==2)w.beam(next,point(11330.+1036*std::sin(a),-635.,sign*39.),16,17,.55);
+                if(k%4==2)w.beam(next,point(11330.+1036*std::sin(sweep),-635.,sign*39.),16,17,.55);
                 last=next;
             }
         }

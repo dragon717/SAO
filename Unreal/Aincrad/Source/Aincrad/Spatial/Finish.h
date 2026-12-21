@@ -15,6 +15,16 @@ inline Finish finishOf(const Part& part,const Tri& t){
     std::string_view name=part.name;
     V p=(t.a+t.b+t.c)/3.;
     const double tone=t.tone;
+    if(name=="F01.Wainway" || name=="F01.Supply" || name=="F01.FrontierGrass"){
+        if(tone<.3)return F::Timber;
+        if(tone<.43)return F::Road;
+        if(tone<.50)return F::Meadow;
+        if(tone<.60)return F::Leaves;
+        if(tone<.69)return F::LeavesGold;
+        if(tone<.81)return F::FieldStone;
+        if(tone<.84)return F::DarkIron;
+        return tone<.9?F::Flag:F::Chalk;
+    }
     if(name=="F01.Lanterns"||name=="F01.ShopLamps")return tone>.89?F::Lumen:(tone<.28?F::DarkIron:F::Bronze);
     if(name=="F01.BellBronze"||name=="F01.Balustrade") return tone>.61?F::Limestone:F::Bronze;
     if(name=="F01.PierSculpture")return tone<.39?F::Bronze:F::Limestone;
@@ -90,6 +100,13 @@ inline Finish finishOf(const Part& part,const Tri& t){
         return tone<.42?F::Bronze:F::Limestone;
     }
     if(name=="F01.Market"){
+        if(tone>.865)return F::Pavers;
+        if(tone>.84)return F::DarkIron;
+        if(tone>.82)return F::Leaves;
+        if(tone>.81)return F::BlueSlate;
+        if(tone>.80)return F::Chalk;
+        if(tone>.78)return F::Tile;
+        if(p.z>1.08&&p.z<1.37&&tone>.49)return F::Berry;
         if(p.z>4.36)return F::Flag;
         if(p.z>2.53&&p.z<3.89)return tone>.60?F::Chalk:F::Flag;
         if(p.z>1.35&&p.z<1.84&&tone>.49)return F::Berry;
