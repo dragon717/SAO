@@ -59,9 +59,21 @@ struct Weapon {
     bool onBack()const{return state==State::Sheathed;}
     bool stowCue()const{return shoulderPrimed;}
     bool activeGrip()const{return state==State::Gripped && releaseArmed;}
+    // Tracked hands can only enter the visible shoulder gate. It is not a
+    // render attachment. The scabbards ride on the thorax, behind both eyes.
     V socket(V eye,V forward)const{
         V f=horizontal(forward);
         return eye+f*.104+unit(cross(f,Z))*(side?.216:-.216)-Z*.147;
+    }
+    void carryOnBack(V shoulders,Basis chest){
+        const double sign=side?1.:-1.;
+        center=shoulders+chest.x*(.134*sign)-chest.y*(side?.144:.191)+chest.z*.032;
+        axis=unit(-chest.z-chest.x*(sign*.244)+chest.y*.012);
+        across=unit(chest.x-axis*dot(chest.x,axis));
+    }
+    void carryOnBack(V eye,V forward){
+        const V f=horizontal(forward);
+        carryOnBack(eye-f*.082-Z*.207,Basis{unit(cross(f,Z)),f,Z});
     }
     static int hooks(const Finger& raw){
         if(!raw.valid)return 0;
@@ -158,14 +170,12 @@ struct Weapon {
             return;
         }
         if(state==State::Sheathed){
-            center=socket(eye,forward);
-            axis=unit(-horizontal(forward)*.51-Z*.86);
-            across=unit(cross(horizontal(forward),Z));
+            carryOnBack(eye,forward);
             // The decision is completed in the visible shoulder corridor.
             // No finger pose, blind grab or exact hit on a hidden hilt required.
             Contact shown;
             if(!allowed || !read(raw,shown)){drawNear=false;return;}
-            const V forwardAxis=horizontal(forward),rel=shown.p-center;
+            const V forwardAxis=horizontal(forward),rel=shown.p-socket(eye,forward);
             const double d=length(rel),front=dot(rel,forwardAxis);
             if(d>.233){drawReady=true;drawNear=false;return;}
             if(drawReady && !drawNear && d<=.203 && front>.042){
@@ -210,7 +220,7 @@ struct Weapon {
             // The only exception is the intentional shoulder pass already
             // confirmed in view. A fast slash has no dwell and cannot arm it.
             if(held() && tool==Tool::Sword && shoulderPrimed && clock-primeAt<.32 && sentBack){
-                holster();return;
+                holster();carryOnBack(eye,forward);return;
             }
             if(held()){stop();state=State::Lost;velocity=spin={};releaseArmed=false;gripOpen=0;letGo.reset();}
             if(state==State::Near)state=State::Waiting;
@@ -262,7 +272,7 @@ struct Weapon {
                     shoulderPrimed=false;shoulderTime=0;
                 }else{
                     sentBack=back-shoulderStart>.038;
-                    if(sentBack && back>.074){holster();return;}
+                    if(sentBack && back>.074){holster();carryOnBack(eye,forward);return;}
                 }
             }
         }else{shoulderTime=0;shoulderPrimed=false;}

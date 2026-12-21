@@ -118,8 +118,22 @@ inline void drawWeapon(Model& g,const Weapon& w,int tint=dye::Inlay,double charg
                 {0,.016,brass},{.004,.013,gunmetal},{.005,.009,brass},{.008,0,0}});
         }
         if(w.onBack()){
-            g.line(at(.105),at(.373),.024,.014,shade(Leather),9);
-            g.line(at(.13),at(.142),.027,.027,shade(Brass,.78),9);
+            // Flat scabbards cross on separate depth planes. An edge-on
+            // profile leaves space between the blades and the back plate.
+            auto leather=[&](double lo,double hi,double r,double s,double color){
+                auto corner=[&](double z,double w,int k){
+                    const double angle=2.*pi*k/12.;
+                    return at(z)+x*(w*std::cos(angle))+y*(.49*w*std::sin(angle));
+                };
+                for(int k=0;k<12;++k)
+                    g.quad(corner(lo,r,k),corner(lo,r,k+1),corner(hi,s,k+1),corner(hi,s,k),color);
+            };
+            leather(.105,.97,.032,.016,shade(Leather,.78));
+            leather(.97,1.028,.016,.001,gunmetal);
+            for(double z:{.125,.238,.46,.961}){
+                const double r=.035-.018*(z-.105)/.865;
+                leather(z-.009,z+.009,r,r,brass);
+            }
             return;
         }
         // Lenticular shoulders, narrow central ridge and honed bevels along ±across.

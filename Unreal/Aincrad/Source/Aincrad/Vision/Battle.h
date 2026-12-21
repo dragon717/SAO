@@ -247,8 +247,14 @@ struct Loadout {
         if(s.mode==Entry::Field)supportItems(s,c,dt,eye,look,world);
         if(!s.sim.boar.active() || length(flat(s.sim.boar.p-s.feet()))>32.)locked=false;
         const bool inField=s.mode==Entry::Field;
-        if(inField && (!hasLoadout || s.equipped!=equipped || s.dominant!=dominant))
+        if(inField && (!hasLoadout || s.equipped!=equipped || s.dominant!=dominant)){
+            const bool arriving=!hasLoadout;
             choose(s.equipped,s.dominant,eye,look);
+            if(arriving && equipped==Tool::Sword && c.choose<0 && sword.state==Weapon::State::Waiting){
+                sword.holster();
+                sword.carryOnBack(eye,homeForward);
+            }
+        }
         auto ground=[&](V at){
             V hit{};
             if(surfaceRay(world,at+Z*.42,-Z,hit,3.64))return hit.z;

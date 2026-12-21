@@ -184,6 +184,16 @@ void testWeapon(int hz,int side,bool pad){
     assert(w.stowCue());
     for(int i=1;i<=hz/4&&!w.onBack();i++)aimed(gate+Y*(.095-.81*i*dt));
     assert(w.onBack() && !w.owned());
+    assert(dot(w.center-eye,Y)<-.21 && length(w.center-gate)>.30);
+    for(int k=0;k<24;++k){
+        const V f=heading(k*pi/12.),right=unit(cross(f,Z));
+        w.update(dt,Finger{},eye,f,true,floorZ);
+        assert(w.onBack() && std::abs(dot(w.axis,w.across))<.00001);
+        for(double z:{-.192,.104,.57,1.03}){
+            const V at=w.center+w.axis*z-eye;
+            assert(dot(at,f)<-.205 && std::abs(dot(at,right))<.19);
+        }
+    }
     for(int i=0;i<hz/2;i++)feed(4,gate);
     assert(w.onBack());
     feed(0,gate+Y*.35);
