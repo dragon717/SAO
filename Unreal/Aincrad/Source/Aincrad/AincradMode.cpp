@@ -1,4 +1,6 @@
 #include "AincradMode.h"
+#include "FieldPawn.h"
+#include "Misc/CommandLine.h"
 
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
@@ -154,7 +156,7 @@ void BuildSurface(AActor* Stage, const ain::World& Model, UMaterialInterface* Su
 
 AAincradMode::AAincradMode()
 {
-    DefaultPawnClass = AAincradWalker::StaticClass();
+    DefaultPawnClass = FParse::Param(FCommandLine::Get(),TEXT("AincradSurvey")) ? AAincradWalker::StaticClass() : AFieldPawn::StaticClass();
 }
 
 AAincradWalker::AAincradWalker()
