@@ -1,7 +1,7 @@
 #pragma once
 #include "BodyAsset.h"
 namespace rehearsal {
-enum class Item : uint8_t { None,Blade,GreatSword,Staff,Shield,Apple,Crate,Gem,Fist };
+enum class Item : uint8_t { None,Blade,GreatSword,Staff,Shield,Apple,Crate,Gem,Fist,Plant };
 struct Fingers {
     // Free fingers close toward the palm. Loaded fingers have an additional
     // cylindrical or spherical contact constraint before surface skinning.

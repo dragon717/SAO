@@ -29,6 +29,7 @@ inline Grasp poseFingers(const RestSide& r,const Hand& h,int side){
             const double folded[]={1.36,2.913,4.17};
             const double open[]={.008,.041,.105};
             theta=mix(open[q],folded[q],curl);
+            if(grip.item==Item::Plant)theta=mix(theta,-.112+.043*q,match);
             double plane=grip.slant*match;
             if(grip.rod()&&match>.001){
                 V m=v-h.grasp;
@@ -59,10 +60,12 @@ inline Grasp poseFingers(const RestSide& r,const Hand& h,int side){
     const V relaxed[]={{.76,.61,.18},{.89,.38,.21},{.90,.21,.25}};
     const V fruit[]={{.19,.72,.73},{.61,.24,.78},{.94,-.35,.09}};
     double a=std::max(match,grip.amount);
+    const V support[]={{.59,.841,.0},{.813,.579,-.061},{.925,.396,-.021}};
     for(int q=0;q<3;++q){
         f.pad[0][q]=v;
         V origin=q==2?unit(thumb[2]-thumb[1]):unit(thumb[q+1]-thumb[q]);
         V to=(grip.item==Item::Apple||grip.item==Item::Gem)?fruit[q]:closed[q];
+        if(grip.item==Item::Plant)to=support[q];
         V dir=unit(h.basis(mix(relaxed[q],to,a)));
         f.joints[0][q]=Xform::anchor(thumb[q],v,Q::swing(h.attitude(origin),dir)*h.attitude);
         v=v+dir*(q==2?.0161*size:length(thumb[q+1]-thumb[q]));
@@ -130,6 +133,12 @@ struct Skin{
         double t=ctrl.match*weight;
         if(t<.001)return p;
         auto v=p-h.grasp;
+        if(ctrl.item==Item::Plant){
+            // Contact flattens the palmar pads against one supporting plane;
+            // fingers remain spread and retain their original link lengths.
+            double d=dot(p-h.wrist,h.down);
+            if(d>.0085)p=p-h.down*((d-.0085)*t);
+        }
         if(ctrl.rod()){
             V r=reject(v,h.axis);double d=length(r);
             // Skin contact resolves in the same shaft frame as the prop, never in world axes.

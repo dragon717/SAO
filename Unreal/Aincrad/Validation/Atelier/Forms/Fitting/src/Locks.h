@@ -275,6 +275,10 @@ struct Locks{
             position(out,work[i]);
             if(c.w>.001)setNormal(out,mix(f.head.r,f.chest.r,ramp(1.385,1.181,body.raw.points[c.vertex].z))(normal(body.raw.points[c.vertex])));
         }
+        // A compressed tuft can touch the floor even when the skull is clear.
+        for(unsigned i=unsigned(body.hairBegin);i<mesh.points.size();++i){
+            auto& vertex=mesh.points[i];vertex.z=std::max(.0015f,vertex.z);
+        }
         ready=true;
     }
 };
