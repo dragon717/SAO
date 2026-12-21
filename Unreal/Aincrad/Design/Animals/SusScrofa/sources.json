@@ -1,0 +1,82 @@
+[
+  {
+    "name": "File:Locha(js) (cropped).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Locha(js)_(cropped).jpg",
+    "author": "Jerzy Strzelecki",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/2/24/Locha%28js%29_%28cropped%29.jpg",
+    "sha256": "14b877cb0d4c2cc7d496aedfc1daa94e1052359c6d62eb2524228f568a5934a7",
+    "local": "01-191130658.jpg"
+  },
+  {
+    "name": "File:Suidae Sus scrofa scrofa 4.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Suidae_Sus_scrofa_scrofa_4.jpg",
+    "author": "NasserHalaweh",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Suidae_Sus_scrofa_scrofa_4.jpg",
+    "sha256": "02002c53641176347c9b73f3535a0b1e39375549a65c586cd7b492e225ce465a",
+    "local": "02-107711898.jpg"
+  },
+  {
+    "name": "File:Aufgeschreckte Bache Ketscher Rheininsel.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:Aufgeschreckte_Bache_Ketscher_Rheininsel.JPG",
+    "author": "4028mdk09",
+    "license": "CC BY-SA 3.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Aufgeschreckte_Bache_Ketscher_Rheininsel.JPG",
+    "sha256": "bf2ee5324460a1a158ef395df7c2e0f2cab0acae5d6a11408304951eac8f5a56",
+    "local": "03-14894160.jpg"
+  },
+  {
+    "name": "File:Dzik BNP.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Dzik_BNP.jpg",
+    "author": "Lilly M",
+    "license": "CC BY-SA 3.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Dzik_BNP.jpg",
+    "sha256": "9bb479642fbd9686ce0d5deee77d7156cac473399a3479127e12e9699c06a5b4",
+    "local": "04-7744756.jpg"
+  },
+  {
+    "name": "File:Wildschwein März 2012 Frontale.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:Wildschwein_M%C3%A4rz_2012_Frontale.JPG",
+    "author": "4028mdk09",
+    "license": "CC BY-SA 3.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Wildschwein_M%C3%A4rz_2012_Frontale.JPG",
+    "sha256": "2270b6357e0d7c07b9d376c9f5e5c9cfd697369781546b88fc112f9972ac4bf7",
+    "local": "05-20569588.jpg"
+  },
+  {
+    "name": "File:Wildschwein Bayern.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Wildschwein_Bayern.jpg",
+    "author": "Armatus1995",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/2/22/Wildschwein_Bayern.jpg",
+    "sha256": "a8fbd5e06c9f4c1af66830d09a1334affaa3e685ecc08425912c8d77193e93ba",
+    "local": "06-78851706.jpg"
+  },
+  {
+    "name": "File:Showing the Instruments (26977297338).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Showing_the_Instruments_(26977297338).jpg",
+    "author": "Rolf Dietrich Brecher from Germany",
+    "license": "CC BY 2.0",
+    "terms": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Showing_the_Instruments_%2826977297338%29.jpg",
+    "sha256": "fc74f9dc12908afd05286891aaeed020c44f0b420ec79e2bbcb2cbb955646c03",
+    "local": "07-81717746.jpg"
+  },
+  {
+    "name": "File:Hochwildpark04.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Hochwildpark04.jpg",
+    "author": "A.Savin",
+    "license": "CC BY-SA 3.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Hochwildpark04.jpg",
+    "sha256": "ea7f00d2a988dbbca249287f75e1e0bae7e9e89ea9d7c39cc77965a6a63a69b8",
+    "local": "08-1949852.jpg"
+  }
+]
