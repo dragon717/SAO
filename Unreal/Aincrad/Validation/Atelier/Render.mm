@@ -1,0 +1,145 @@
+// macOS GPU backend. All character geometry and posing lives in the UE C++ module.
+#import <Foundation/Foundation.h>
+#import <Metal/Metal.h>
+#import <CoreText/CoreText.h>
+#import <ImageIO/ImageIO.h>
+#import <simd/simd.h>
+#include "Render.h"
+#include <cstdio>
+#include <cstring>
+namespace ain::studio {
+static void check(bool ok,NSError* error, const char* label){
+    if(!ok)throw std::runtime_error(error ? error.localizedDescription.UTF8String : label);
+}
+static simd_float4 xyz(V p,double w=0){return simd_make_float4(float(p.x),float(p.y),float(p.z),float(w));}
+struct Renderer::Implementation{
+    id<MTLDevice> gpu;
+    id<MTLCommandQueue> queue;
+    id<MTLLibrary> shaders;
+    id<MTLRenderPipelineState> meshRaster,lightRaster;
+    id<MTLComputePipelineState> composite;
+    id<MTLDepthStencilState> nearer;
+    id<MTLTexture> zbuf,normals,depth,shadow,film;
+    id<MTLBuffer> vertices,elements;
+    int width,height;
+    Implementation(int w,int h,int s,int side):width(w),height(h){
+        gpu=MTLCreateSystemDefaultDevice();check(gpu,nil,"no Metal GPU");
+        queue=[gpu newCommandQueue];
+        NSError* err=nil;
+        NSString* source=[NSString stringWithContentsOfFile:@"Validation/Atelier/Clay.metal" encoding:NSUTF8StringEncoding error:&err];
+        check(source,err,"Metal source not found");
+        shaders=[gpu newLibraryWithSource:source options:nil error:&err];
+        check(shaders,err,"compile Metal");
+        auto makePipeline=[&](bool shadowPass){
+            auto desc=[MTLRenderPipelineDescriptor new];
+            desc.vertexFunction=[shaders newFunctionWithName:shadowPass?@"shadeMap":@"castView"];
+            if(!shadowPass){
+                desc.fragmentFunction=[shaders newFunctionWithName:@"clay"];
+                desc.colorAttachments[0].pixelFormat=MTLPixelFormatRGBA16Float;
+                desc.colorAttachments[1].pixelFormat=MTLPixelFormatR32Float;
+            }
+            desc.depthAttachmentPixelFormat=MTLPixelFormatDepth32Float;
+            NSError* msg=nil;auto res=[gpu newRenderPipelineStateWithDescriptor:desc error:&msg];
+            check(res,msg,"render pipeline");return res;
+        };
+        meshRaster=makePipeline(false);lightRaster=makePipeline(true);
+        composite=[gpu newComputePipelineStateWithFunction:[shaders newFunctionWithName:@"composite"] error:&err];
+        check(composite,err,"compose");
+        auto ds=[MTLDepthStencilDescriptor new];
+        ds.depthCompareFunction=MTLCompareFunctionLess;ds.depthWriteEnabled=YES;
+        nearer=[gpu newDepthStencilStateWithDescriptor:ds];
+        auto makeTexture=[&](MTLPixelFormat pf,int x,int y,bool output=false){
+            auto desc=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:pf width:x height:y mipmapped:NO];
+            desc.storageMode=output?MTLStorageModeShared:MTLStorageModePrivate;
+            desc.usage=output?MTLTextureUsageShaderWrite:(MTLTextureUsageRenderTarget|MTLTextureUsageShaderRead);
+            auto tex=[gpu newTextureWithDescriptor:desc];check(tex,nil,"texture allocation failed");return tex;
+        };
+        normals=makeTexture(MTLPixelFormatRGBA16Float,w*s,h*s);
+        depth=makeTexture(MTLPixelFormatR32Float,w*s,h*s);
+        zbuf=makeTexture(MTLPixelFormatDepth32Float,w*s,h*s);
+        shadow=makeTexture(MTLPixelFormatDepth32Float,side,side);
+        film=makeTexture(MTLPixelFormatR8Unorm,w,h,true);
+        fprintf(stderr,"Clay  %s  %dx%d  ss=%d  shadow=%d\n",gpu.name.UTF8String,w,h,s,side);
+    }
+    void paint(const Geometry& g,const Camera& c,Image& out){
+        if(out.width!=width||out.height!=height||g.indices.empty()||g.points.empty())throw std::runtime_error("invalid frame");
+        const auto bytes=g.points.size()*sizeof(Geometry::Point),count=g.indices.size()*sizeof(uint32_t);
+        if(!vertices||vertices.length<bytes)vertices=[gpu newBufferWithLength:bytes+8388608 options:MTLResourceStorageModeShared];
+        if(!elements||elements.length<count)elements=[gpu newBufferWithLength:count+4194304 options:MTLResourceStorageModeShared];
+        std::memcpy(vertices.contents,g.points.data(),bytes);
+        std::memcpy(elements.contents,g.indices.data(),count);
+        const V direction=unit(c.center-c.eye),right=unit(cross(direction,Z)),up=cross(right,direction);
+        V key=unit(right*std::sin(c.light)-direction*std::cos(c.light)+Z*.89);
+        const V axis=unit(cross(-key,Z));
+        const double ry=c.span*.5/(c.perspective?length(c.center-c.eye):1.);
+        simd_float4 uniforms[]={xyz(c.eye),xyz(direction,double(c.perspective)),xyz(right,ry*width/height),xyz(up,ry),
+            xyz(c.center,c.shadowSpan),xyz(key),xyz(axis),xyz(cross(axis,-key)),xyz({c.radius,c.backdrop,0}),xyz({double(c.floor),c.base.x,c.base.y},c.stageSize)};
+        auto commands=[queue commandBuffer];
+        auto pass=[&](bool light){
+            auto desc=[MTLRenderPassDescriptor renderPassDescriptor];
+            desc.depthAttachment.texture=light?shadow:zbuf;
+            desc.depthAttachment.clearDepth=1.;desc.depthAttachment.loadAction=MTLLoadActionClear;
+            desc.depthAttachment.storeAction=light?MTLStoreActionStore:MTLStoreActionDontCare;
+            if(!light)for(int k=0;k<2;k++){
+                desc.colorAttachments[k].texture=k?depth:normals;
+                desc.colorAttachments[k].loadAction=MTLLoadActionClear;
+                desc.colorAttachments[k].storeAction=MTLStoreActionStore;
+                desc.colorAttachments[k].clearColor=MTLClearColorMake(0,0,0,0);
+            }
+            auto draw=[commands renderCommandEncoderWithDescriptor:desc];
+            [draw setCullMode:MTLCullModeNone];
+            [draw setDepthStencilState:nearer];
+            [draw setRenderPipelineState:light?lightRaster:meshRaster];
+            [draw setVertexBuffer:vertices offset:0 atIndex:0];
+            [draw setVertexBytes:uniforms length:sizeof(uniforms) atIndex:1];
+            [draw drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:g.indices.size()
+                          indexType:MTLIndexTypeUInt32 indexBuffer:elements indexBufferOffset:0];
+            [draw endEncoding];
+        };
+        pass(true);pass(false);
+        auto enc=[commands computeCommandEncoder];
+        [enc setComputePipelineState:composite];
+        [enc setBytes:uniforms length:sizeof(uniforms) atIndex:0];
+        [enc setTexture:normals atIndex:0];[enc setTexture:depth atIndex:1];
+        [enc setTexture:shadow atIndex:2];[enc setTexture:film atIndex:3];
+        [enc dispatchThreads:MTLSizeMake(width,height,1) threadsPerThreadgroup:MTLSizeMake(16,8,1)];
+        [enc endEncoding];[commands commit];[commands waitUntilCompleted];
+        check(commands.status==MTLCommandBufferStatusCompleted,commands.error,"GPU failure");
+        [film getBytes:out.pixels.data() bytesPerRow:width fromRegion:MTLRegionMake2D(0,0,width,height) mipmapLevel:0];
+    }
+};
+Renderer::Renderer(int w,int h,int s,int shadow):impl(new Implementation(w,h,s,shadow)){}
+Renderer::~Renderer(){delete impl;}
+void Renderer::paint(const Geometry& g,const Camera& c,Image& out){@autoreleasepool{impl->paint(g,c,out);}}
+static CGContextRef canvas(const Image& im){
+    auto gray=CGColorSpaceCreateDeviceGray();
+    auto ctx=CGBitmapContextCreate((void*)im.pixels.data(),im.width,im.height,8,im.width,gray,kCGImageAlphaNone);
+    CGColorSpaceRelease(gray);return ctx;
+}
+void Image::png(const std::string& path)const{
+    @autoreleasepool{
+        auto ctx=canvas(*this);
+        CGImageRef frame=CGBitmapContextCreateImage(ctx);
+        NSURL* file=[NSURL fileURLWithPath:[NSString stringWithUTF8String:path.c_str()]];
+        CGImageDestinationRef writer=CGImageDestinationCreateWithURL((__bridge CFURLRef)file,CFSTR("public.png"),1,nil);
+        check(writer,nil,"create image");
+        CGImageDestinationAddImage(writer,frame,nil); const bool ok=CGImageDestinationFinalize(writer);
+        CFRelease(writer);CGImageRelease(frame);CGContextRelease(ctx);
+        check(ok,nil,"save png");
+    }
+}
+void Image::type(const std::string& text,double x,double y,double size,double ink,double spacing,bool center,bool bold){
+    @autoreleasepool{
+        auto ctx=canvas(*this);
+        auto font=CTFontCreateWithName(bold?CFSTR("PingFangSC-Semibold"):CFSTR("PingFangSC-Regular"),size,nullptr);
+        auto color=CGColorCreateGenericGray(ink,1.);
+        NSDictionary* attrib=@{(__bridge id)kCTFontAttributeName:(__bridge id)font,(__bridge id)kCTKernAttributeName:@(spacing),
+             (__bridge id)kCTForegroundColorAttributeName:(__bridge id)color};
+        auto content=[[NSAttributedString alloc] initWithString:[NSString stringWithUTF8String:text.c_str()] attributes:attrib];
+        auto line=CTLineCreateWithAttributedString((__bridge CFAttributedStringRef)content);
+        const double w=CTLineGetTypographicBounds(line,nullptr,nullptr,nullptr);
+        CGContextSetTextPosition(ctx,x-(center?(w-spacing)/2:0),height-y); CTLineDraw(line,ctx);
+        CFRelease(line); CGColorRelease(color); CFRelease(font);CGContextRelease(ctx);
+    }
+}
+} // namespace ain::studio
