@@ -54,6 +54,18 @@ fragment Surface clay(VOut o [[stage_in]],device const uint4* data [[buffer(0)]]
     s.normal=float4(normalize(o.n+float3(0,0,.000001)),o.value);
     s.depth=o.dist;
     if(o.uv.z>107.5f&&o.uv.z<109.5f)o.pigment.rgb=o.value*float3(.875f,.87f,.93f);
+    if(o.uv.z>.5f && o.uv.z<90.f){
+        // Tangent-aligned microstructure on the tabletop metal study only.
+        float2 st=o.uv.xy;
+        float grain=sin(st.x*4100.f+.5f*sin(st.y*90.f))*cos(st.y*227.f+st.x*130.f);
+        float fibers=sin(st.x*1550.f+.93f*sin(154.f*st.y)+2.7f*sin(st.y*31.f));
+        float fade=1.f-smoothstep(.00014f,.0012f,length(fwidth(st)));
+        float brushed=(.021f*grain+.016f*fibers)*fade;
+        float pores=sin(st.y*2902.f+sin(st.x*7064.f))*cos(st.x*3460.f+st.y*2100.f);
+        float response=o.pigment.a<.5f ? brushed:.079f*pores*fade+.056f*fibers;
+        o.pigment.rgb*=1.f+response;
+        s.normal.xyz=normalize(s.normal.xyz+response*float3(.42f,.09f,.065f));
+    }
     float textile=smoothstep(.68f,.9f,o.pigment.a)*float(o.uv.z<.5f);
     float weave=.033f*cos(904.f*o.uv.x)*cos(829.f*o.uv.y)+.016f*cos(672.f*(o.uv.x+.68f*o.uv.y));
     o.pigment.rgb*=1.f+weave*textile;
@@ -190,6 +202,25 @@ inline float3 tone(texture2d<float,access::read> pigment,uint2 xy,constant View&
     glaze+=metal*reflect*(env*(.348f+.26f*fresnel)+.79f*band+.97f*ribbon);
     glaze+=float3(.21f,.31f,.415f)*pow(rim,4.f)*(.12f+.31f*gloss);
     float3 linear=max(0.f,(base+glaze)*ao*mix(.76f,1.f,ao));
+    if(v.ground.x < -1.f){
+        // Analytic studio strip lights, reflected by the actual facet normals.
+        // The different widths of the lights separate polished and satin edges.
+        float3 l=float3(dot(r,v.right.xyz),dot(r,v.up.xyz),dot(r,toEye));
+        float line=l.x-.50f*l.y+.91f*dot(p-v.subject.xyz,v.up.xyz);
+        float width=.022f+.31f*textile.w;
+        float rimA=1.f-smoothstep(width,width*1.4f,abs(line+.41f));
+        float rimB=1.f-smoothstep(width*.34f,width*.78f,abs(line-.59f));
+        float source=.21f+.53f*smoothstep(-.54f,.43f,l.y)+.089f*cos(7.f*line+3.f*l.y)+
+            1.84f*rimA+2.73f*rimB;
+        float3 studio=reflect*source*(.57f+.56f*key)+(.034f+.14f*fresnel+.099f*rimB)*source;
+        linear=mix(linear,(.24f*linear+studio)*ao*mix(.75f,1.f,shadow),.92f*metal);
+        if(textile.w<.2f){
+            float angle=dot(n,normalize(float3(.7,-.6,.42)));
+            float sparkle=pow(saturate(1.f-abs(angle-.53f)),17.f);
+            linear=linear*.65f+reflect*(.21f+.61f*sky+1.7f*band)+sparkle*.5f*float3(.8,.95,1.f);
+        }
+        linear+=max(value.w,0.f)*reflect*.69f;
+    }
     float3 screen=pow(linear/(1.f+.28f*linear),float3(.454545f));
     return saturate((screen-.46f)*1.072f+.476f);
 }
@@ -201,5 +232,19 @@ kernel void composite(constant View& v [[buffer(0)]], texture2d<float,access::re
     float3 total=float3(0.);
     for(uint j=0;j<samples;j++)for(uint i=0;i<samples;i++)
         total+=tone(pigment,id*samples+uint2(i,j),v,normals,depths,sm);
-    film.write(float4(total/float(samples*samples),1.),id);
+    float3 image=total/float(samples*samples);
+    if(v.ground.x < -1.f){
+        float3 spill=0.f;
+        // Integrate emission from neighbouring fragments using a rotated disk.
+        // Fixed points in screen space avoid random flicker across frames.
+        const int2 limit=int2(normals.get_width(),normals.get_height())-1;
+        for(uint k=0;k<50;k++){
+            float f=(float(k)+.5f)/50.f,a=2.399963f*k;
+            int2 pos=clamp(int2(id*samples)+int2(float2(cos(a),sin(a))*(1.f+f*f*35.f)*samples),int2(0),limit);
+            float e=normals.read(uint2(pos)).w;
+            spill+=pigment.read(uint2(pos)).rgb*max(0.f,e-.28f)*(.54f-.32f*f);
+        }
+        image+=spill/50.f*(1.f-image*.67f);
+    }
+    film.write(float4(image,1.),id);
 }

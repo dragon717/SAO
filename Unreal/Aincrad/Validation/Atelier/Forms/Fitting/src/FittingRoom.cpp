@@ -129,6 +129,7 @@ int main(int argc,char**argv)try{
             const auto& p=person.pose;
             for(int hand:{0,1}){
                 ain::play::Weapon blade;blade.select(ain::play::Tool::Sword,hand,p.eyes,ain::play::Y);blade.holster();
+                blade.form=ain::play::playerBlade(role,hand==0);
                 ain::people::SwordHarness(p,layer).draw(gear,blade);
             }
             Geometry dressed;

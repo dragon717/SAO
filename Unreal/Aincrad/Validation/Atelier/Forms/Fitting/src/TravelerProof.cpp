@@ -30,6 +30,7 @@ int main(int argc,char** argv){
             Model gear;
             for(int side:{0,1}){
                 Weapon blade;blade.select(Tool::Sword,side,p.eyes,Y);blade.holster();
+                blade.form=playerBlade(role,side==0);
                 SwordHarness(p,layer).draw(gear,blade);
             }
             Geometry g;
