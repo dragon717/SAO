@@ -286,7 +286,8 @@ void Session::stepEnemy(const World& world,double dt,bool guard){
         if(gap<1.33 && std::abs(feet().z-b.p.z)<1.65 && !b.struck){
             b.struck=true;
             bool stoppedHere=guard && dot(heading(player.yaw),-b.facing)>.47;
-            sim.health=std::max(0.,sim.health-(stoppedHere?3.:23.));
+            lastArmourHit=wear::charge(clothing,dot(heading(player.yaw),-b.facing),stoppedHere);
+            sim.health=std::max(0.,sim.health-lastArmourHit.received);
             if(useSpatialCombat){
                 recoil=unit(flat(b.facing))*(stoppedHere?.21:1.42);
                 recoilAge=0;recoilSpan=stoppedHere?.234:.528;

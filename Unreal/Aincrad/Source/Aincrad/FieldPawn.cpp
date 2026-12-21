@@ -291,6 +291,18 @@ void AFieldPawn::BeginPlay(){
 #endif
         }
     }
+    FString TrialArmour;
+    if(FParse::Value(FCommandLine::Get(),TEXT("SAOArmor="),TrialArmour)){
+        using Layer=ain::wear::Layer;
+        if(TrialArmour.Equals(TEXT("cloth"),ESearchCase::IgnoreCase))L.Game.tryWardrobe=true;
+        if(TrialArmour.Equals(TEXT("soft"),ESearchCase::IgnoreCase)){
+            L.Game.tryWardrobe=true;L.Game.clothing.layer=Layer::Quilted;
+        }
+        if(TrialArmour.Equals(TEXT("hard"),ESearchCase::IgnoreCase)){
+            L.Game.tryWardrobe=true;L.Game.clothing.layer=Layer::Plate;
+        }
+        UE_LOG(LogTemp,Display,TEXT("SAO_WEAR enabled=%d layer=%d"),int(L.Game.tryWardrobe),int(L.Game.clothing.layer));
+    }
     Stage=GetWorld()->SpawnActor<AActor>();Fixture<USceneComponent>(Stage);
     Finish=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Runtime/M_Field.M_Field"));
     auto* Material=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Runtime/M_Glass.M_Glass"));

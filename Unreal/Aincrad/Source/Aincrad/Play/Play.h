@@ -1,5 +1,6 @@
 #pragma once
 #include "Hands.h"
+#include "../Wear/Protection.h"
 #include <deque>
 #include <string_view>
 #include <cstdint>
@@ -250,6 +251,10 @@ struct Snap {
 struct StormShelter {V eye{};bool ready=false;std::vector<Tri> faces;};
 struct Session {
     StormShelter shelter{};
+    // Per-session launch fitting, intentionally excluded from save-file v6.
+    bool tryWardrobe=false;
+    wear::Harness clothing{};
+    wear::Impact lastArmourHit{};
     Entry mode=Entry::Idle;
     Page page=Page::Start;
     Tool equipped=Tool::Sword;

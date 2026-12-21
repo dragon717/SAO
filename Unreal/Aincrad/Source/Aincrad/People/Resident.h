@@ -4,6 +4,7 @@
 #include "People/Motion.h"
 #include "People/Hair.h"
 #include "People/Outfit.h"
+#include "Wear/Player.h"
 #include "People/RenHands.h"
 #include "Play/WeaponDraw.h"
 
@@ -14,6 +15,7 @@ struct Person {
     BodyPose pose;
     Finger fingers[2];
     Weapon prop;
+    wear::PlayerDress wardrobe;
     void clear(){for(auto& mesh:parts)mesh.clear();prop=Weapon{};}
 };
 struct Cast {
@@ -56,13 +58,15 @@ struct Cast {
             out.tri(a,b,c);
         }
     }
-    void compose(Person& out,const BodyPose& p,int variant,double now,bool detailed,
+    void compose(Person& out,BodyPose p,int variant,double now,bool detailed,
                  Tool gear=Tool::Palm,int side=1,double expression=.10,double closure=-1.,const V* gaze=nullptr)const{
+        if(out.wardrobe.enabled)wear::articulate(p,out.wardrobe.kit);
         out.clear();out.pose=p;
         if(!valid)return;
         const int who=variant==1?1:0;
         const double t=now+(who?3.81:0.);
-        outfit(out.parts[Fabric],p,variant,detailed);
+        if(!out.wardrobe.place(out.parts[Fabric],p,variant,now,detailed))
+            outfit(out.parts[Fabric],p,variant,detailed);
         faces[who].draw(out.parts[Complexion],out.parts[Eye],p,t,expression,
             .072*std::sin(1.32*t)+.04*std::sin(2.61*t),.038*std::sin(t*1.07),detailed,closure,who?.045:.025,gaze);
         hair[std::clamp(variant,0,2)].draw(out.parts[Locks],p,detailed);

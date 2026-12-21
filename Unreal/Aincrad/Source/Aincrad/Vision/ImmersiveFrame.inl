@@ -157,6 +157,12 @@ void ComposeVision(FFieldRuntime& L,UProceduralMeshComponent* Held,UDirectionalL
                 auto& actor=L.People->Figures[0];
                 const double yaw=S.bodyYaw+(k==8?-.5:k==9?.5:0.)*ain::pi;
                 if(!actor.Visible || S.elapsed>=actor.Next){
+                    auto& suit=actor.State.wardrobe;
+                    suit.enabled=S.tryWardrobe;
+                    suit.kit=S.clothing;
+                    suit.floorZ=S.feet().z;
+                    suit.wind=S.sim.weather.cloudDirection*(S.sim.weather.shade()*4.1);
+                    suit.rain=S.sim.weather.rain();
                     if(style==Move::Roll)
                         L.People->Cast.evaluateRoll(actor.State,sat(S.bodyAge/S.bodySpan),S.feet(),yaw,S.player.yaw,0,
                             S.sim.now,false,kit.active().owned()?S.equipped:Tool::Palm,S.dominant);
