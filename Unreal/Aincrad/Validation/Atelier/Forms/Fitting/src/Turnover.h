@@ -30,7 +30,7 @@ inline Frame coil(const BodyAsset& m,int id,double u){
     bool lateral=id==53||id==54;
     const auto& r=m.rest;
     double steer=lateral?side*pi*.5*hump(.0,.276,.712,.989,u):0.;
-    if(id==53)steer=-pi*.5*hump(.066,.394,.697,.966,u);
+    if(id==53)steer=-pi*.5*hump(.116,.519,.619,.914,u);
     auto guide=referenceRoll().roll(u,{},steer,r.scale,id==53);
     const double fold=hump(.064,.269,.68,.907,u),contact=hump(.187,.337,.472,.688,u);
     const bool back=id==55;
@@ -52,9 +52,9 @@ inline Frame coil(const BodyAsset& m,int id,double u){
     auto tiltBody=[&](double rotation,double bank,double yaw){
         return base*Q::about(X,-rotation)*Q::orient(yaw,0.,bank);
     };
-    double drive=id==53?bell(u,.249,.143):0.;
-    auto pelvis=tiltBody(alpha,.15*shift+.214*drive,.086*shift+.13*drive);
-    auto chest=tiltBody(alpha+spine,tilt+.269*drive,.36*shift-.254*drive);
+    double drive=id==53?bell(u,.216,.101)*(1.-.934*ramp(.228,.318,u)):0.;
+    auto pelvis=tiltBody(alpha,.15*shift+.517*drive,.086*shift+.13*drive);
+    auto chest=tiltBody(alpha+spine,tilt+.415*drive,.36*shift-.254*drive);
     auto head=tiltBody(alpha+tuck,-.11*shift,.36*shift);
     Frame f;torso(r,f,{},pelvis,chest,head);
     f.face.focus=.396*fold;f.face.close=.92*hump(.311,.37,.492,.567,u);
@@ -75,6 +75,8 @@ inline Frame coil(const BodyAsset& m,int id,double u){
         bend=mix(bend,2.339-.016*lead,wrap);
         hipAngle+=.207*tight;
         bend+=.267*tight;
+        if(id==53){bend=mix(bend,1.871,.48*tight);hipAngle+=.109*lead*tight;}
+        if(id==53){hipAngle+=.141*lead*drive;bend=clamp(bend+.179*lead*drive,.115,2.41);}
         Q thigh=pelvis*Q::about(Y,-k*(.099+.091*fold))*Q::about(X,hipAngle);
         Q calf=thigh*Q::about(X,-bend);
         Q shoe=calf*Q::about(X,.337+.26*fold+q.z)*Q::orient(k*.122);
@@ -173,8 +175,9 @@ inline vector<Scene> rollSequence(const BodyAsset& m,int id){
     auto count=score[id-1].frames;
     vector<Scene> result(count);
     Skin temp(m);
-    double transfer=backward?.387:.355;
-    Frame planted=coil(m,id,transfer),folded=coil(m,id,.506);
+    double transfer=backward?.374:.355;
+    double transferEnd=backward?.523:.506;
+    Frame planted=coil(m,id,transfer),folded=coil(m,id,transferEnd);
     vector<V> old(m.raw.points.size());
     V at{};double lastHeight=0.;
     for(int i=0;i<count;i++){
@@ -189,7 +192,11 @@ inline vector<Scene> rollSequence(const BodyAsset& m,int id){
         }
         auto& f=s.rig;
         f=coil(m,id,u);
-        if(u>transfer&&u<.506)for(int j:{0,1})transferArm(f,planted,folded,m.rest,j,ramp(transfer,.506,u));
+        if(u>transfer&&u<transferEnd){
+            double phase=ramp(transfer,transferEnd,u);
+            if(backward)phase=phase*phase*(.46+.54*phase);
+            for(int j:{0,1})transferArm(f,planted,folded,m.rest,j,phase);
+        }
         temp.update(f);
         double low=100;
         unsigned n=unsigned(m.rest.female?m.hairBegin:m.raw.points.size());
@@ -224,6 +231,20 @@ inline vector<Scene> rollSequence(const BodyAsset& m,int id){
             for(int j:{0,1})if(before.legs[j].planted&&f.legs[j].planted&&turnAngle(before.legs[j].foot.r,f.legs[j].foot.r)<1.e-5){
                 V shift=flat(before.legs[j].foot.p-f.legs[j].foot.p);
                 at=at+shift;translate(f,shift);break;
+            }
+        }
+        if(i>0){
+            auto& previous=result[backward?count-i:i-1].rig;
+            for(int j:{0,1}){
+                auto& l=f.legs[j];auto& oldLeg=previous.legs[j];
+                if(!l.planted||!oldLeg.planted||turnAngle(l.foot.r,oldLeg.foot.r)>.00012)continue;
+                V correction=flat(oldLeg.foot.p-l.foot.p);
+                if(length(correction)<.0002||length(correction)>.038)continue;
+                auto& b=m.rest.side[j];auto& a=l.chain;
+                V hinge=a.m-a.a;
+                a=solve(a.a,a.b+correction,b.thigh,b.shin,hinge,.56*deg,141.*deg);
+                l.foot.p=a.b-l.foot.r(b.ankle);
+                orientLeg(l,b,l.thigh.x());
             }
         }
         s.fall=hump(.143,.303,.776,.982,u);

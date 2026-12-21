@@ -28,6 +28,16 @@ int main(int argc,char**argv)try{
                 auto a=cast.bank(j).read(id,double(f)/(n-1));
                 auto& geo=cast.pose(j,id,f);
                 for(int eye:{0,1}){
+                    if(eye&&rollTake(id)){
+                        // Alternate diagnostic view removes only the hair occluder.
+                        auto& model=cast.performer(j).actor.asset;
+                        size_t end=0;
+                        for(size_t k=0;k<geo.indices.size();k+=3){
+                            unsigned v=geo.indices[k];if(v>=model.hairBegin&&v<model.raw.points.size())continue;
+                            for(int slot=0;slot<3;++slot)geo.indices[end++]=geo.indices[k+slot];
+                        }
+                        geo.indices.resize(end);
+                    }
                     stage.paint(geo,lenses[eye].frame(a),image);
                     sheet.insert(image,frameStart,74+(eye*2+j)*(h+3));
                 }

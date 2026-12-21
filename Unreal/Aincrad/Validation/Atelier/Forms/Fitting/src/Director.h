@@ -8,9 +8,9 @@ using StillRow=std::array<double,9>;
 inline StillRow phases(int n){
     if(n==4||n==5)return {0.,.045,.081,.128,.17,.215,.25,.29,.334};
     if(n==6||n==7)return {0,.036,.063,.098,.125,.162,.19,.215,.249};
-    if(n==10||n==53)return {0,.213,.316,.363,.402,.46,.535,.653,.927};
+    if(n==10||n==53)return {.066,.232,.352,.398,.433,.472,.519,.631,.941};
     if(n==54)return {0,.239,.342,.364,.4,.462,.547,.696,.951};
-    if(n==55)return {.02,.211,.385,.467,.527,.559,.593,.667,.924};
+    if(n==55)return {.02,.285,.438,.475,.512,.548,.584,.653,.918};
     if(n==20)return {.034,.205,.321,.44,.578,.658,.792,.888,1.};
     if(n==21)return {0,.26,.349,.421,.493,.553,.624,.798,1.};
     if(n==42)return {0,.13,.235,.317,.416,.539,.648,.806,1.};
@@ -60,7 +60,8 @@ inline double angle2(int n){
     if(n==17)return 78.;
     if(n==23)return 84.;
     if(n==41||n==42)return 84.;
-    if(n==10||n==55)return 102.;
+    if(n==10||n==55)return -78.;
+    if(n==53)return 37.;
     if(n==43)return 108.;
     return cameraAngle(n)+(cameraAngle(n)>0?-84.:89.);
 }
@@ -68,6 +69,7 @@ inline V aimCenter(const Scene& s,bool detail){
     int n=s.id;
     V mid=(s.rig.nape+s.rig.pelvis)*.5;
     if(detail){
+        if(n==10||n==53||n==55)return mix(s.rig.nape,(s.rig.arms[0].hand.wrist+s.rig.arms[1].hand.wrist)*.5,.472);
         if(n==1||n==2||n==36||n==60)return mix(s.rig.sight,mid,.322);
         if(n==5)return s.props[0].t.p;
         if(n==12||n==45||n==46||n==47||n==48){
@@ -82,6 +84,7 @@ inline V aimCenter(const Scene& s,bool detail){
     return s.track;
 }
 inline double detailScale(int n){
+    if(n==10||n==53||n==55)return 1.127;
     if(n==1||n==2||n==36||n==60)return .618;
     if(n==5||n==43||n==33||n==45||n==48)return .626;
     if(n==37||n==46||n==47||n==12)return .353;
