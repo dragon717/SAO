@@ -7,7 +7,7 @@ struct Vertex {float4 p, n;};
 struct Lens {
     float4 eye, right, up, front;
     float4 sun, focus, lightX, lightY;
-    float4 params, size, slice;
+    float4 params, size, slice, storm, stormEye, stormHit, wind, cloudAnchor;
 };
 struct Silhouette {
     float4 position [[position]];
@@ -20,19 +20,48 @@ struct Surface {
     float clip [[clip_distance]];
 };
 
+float frontAt(float2 rel,float t){
+    float phase=.41f*rel.x+.26f*rel.y+2.35f*t+.31f*sin(rel.y*.58f+t*.83f);
+    float crest=.5f+.5f*cos(phase);
+    return crest*crest*crest*(.78f+.22f*cos(phase*2.1f+rel.x*.21f));
+}
+float3 gustVertex(float3 p,int kind,constant Lens& u){
+    if(u.storm.x<=.001f)return p;
+    bool grass=kind>=55&&kind<=59;
+    bool crown=kind==14||kind==26||kind==68;
+    if(!grass&&!crown)return p;
+    float3 q=p-u.stormEye.xyz;
+    float reach=1.f-smoothstep(17.f,32.f,length(q.xy));
+    float strength=reach*smoothstep(.03f,.91f,u.storm.x);
+    float crest=frontAt(q.xy,u.storm.z);
+    float2 d=normalize(float2(-2.3f,-1.5f)+.17f*u.wind.xy);
+    float curl=sin(q.x*1.64f+q.y*.89f+u.storm.z*4.3f);
+    if(grass||q.z<.81f){
+        float blade=saturate(q.z/.28f);
+        float bend=clamp((.19f+.69f*crest+.09f*curl)*strength,.0f,.93f);
+        p.xy+=d*blade*max(.0f,q.z)*bend;
+        p.z-=max(q.z,0.f)*blade*(1.f-sqrt(1.f-bend*bend));
+    }else{
+        float trunk=smoothstep(.48f,12.f,q.z);
+        float wave=.29f+.19f*sin(u.storm.z*1.86f+q.x*.33f)+.62f*crest;
+        p.xy+=d*strength*trunk*(wave+.055f*curl);
+        p.z-=strength*trunk*wave*.19f;
+    }
+    return p;
+}
 float3 lightSpace(float3 p, constant Lens& u) {
     float3 d=(p-u.focus.xyz)/u.sun.w;
     return float3(dot(d,u.lightX.xyz),dot(d,u.lightY.xyz),.50f-dot(d,u.sun.xyz)*.25f);
 }
 vertex Silhouette shadow(uint i [[vertex_id]],constant Lens& u [[buffer(0)]],
                          const device Vertex* verts [[buffer(1)]],constant float4& shift [[buffer(2)]]){
-    float3 p=verts[i].p.xyz+shift.xyz;
+    float3 p=gustVertex(verts[i].p.xyz+shift.xyz,int(verts[i].n.w),u);
     return {float4(lightSpace(p,u),1),u.focus.w-p.x};
 }
 vertex Surface surface(uint i [[vertex_id]],constant Lens& u [[buffer(0)]],
                        const device Vertex* verts [[buffer(1)]],constant float4& shift [[buffer(2)]]) {
     Vertex v=verts[i];
-    float3 p=v.p.xyz+shift.xyz;
+    float3 p=gustVertex(v.p.xyz+shift.xyz,int(v.n.w),u);
     float3 d=p-u.eye.xyz;
     float z=dot(d,u.front.xyz);
     float4 pos=float4(dot(d,u.right.xyz)/u.right.w,dot(d,u.up.xyz)/u.up.w,u.eye.w,z);
@@ -294,6 +323,53 @@ kernel void expose(depth2d<float,access::read> zmap [[texture(0)]],
         float limit=z==0?54000.f:length(r)*u.eye.w/z;
         col=banksAlongRay(clouds,u.eye.xyz,d,limit,u.sun.xyz,u.params.x,col,scatter(float2(id)));
     }
+    if(u.storm.x<=.0001f&&z>0.f){
+        float tag=float(normalMap.read(id).w);
+        if(int(tag)==86)col=float3(.46f,.83f,1.52f)*(.43f+2.25f*fract(tag));
+        if(int(tag)==85)col=float3(.15f,.39f,.93f)*fract(tag);
+    }
+    if(u.storm.x>.0001f){
+        float depth=z==0.f?1000.f:length(r)*u.eye.w/z;
+        int kind=int(normalMap.read(id).w);
+        float tone=fract(float(normalMap.read(id).w));
+        float3 pos=u.eye.xyz+d*depth;
+        float storm=u.storm.x;
+        float nearFade=smoothstep(1.f,8.f,depth);
+        float2 offset=pos.xy-u.stormEye.xy;
+        float band=frontAt(offset,u.storm.z);
+        float mist=exp(-abs(pos.z-u.stormEye.z)*.81f)*smoothstep(2.f,13.f,depth);
+        float haze=1.f-exp(-max(0.f,depth-4.f)*(.007f*storm+.022f*u.storm.y));
+        haze=1.f-(1.f-haze)*(1.f-.32f*mist*band*u.storm.y);
+        float3 fogLight=mix(float3(.44,.52,.62),float3(.124,.158,.209),storm);
+        float3 overcast=col*mix(float3(1),float3(.21f,.272f,.36f),storm);
+        float3 lit=mix(overcast,fogLight,haze);
+        if(kind>=55&&kind<=59)lit*=1.f-.37f*band*storm;
+        if(kind==15&&tone>.33f){
+            float breaker=smoothstep(.66f,.97f,band)*smoothstep(.33f,.72f,field(offset*2.6f+float2(u.storm.z*2.f,u.storm.z*.7f)));
+            lit+=float3(.21f,.31f,.36f)*breaker*u.storm.y;
+        }
+        float3 fromStrike=pos-u.stormHit.xyz;
+        float contact=exp(-.24f*dot(fromStrike,fromStrike))*u.stormHit.w;
+        float3 localMaterial=normalize(max(col,float3(.03f)));
+        lit+=mix(float3(.084,.129,.175),localMaterial*.78f,.67f)*contact;
+        lit+=col*contact*.39f;
+        if(kind==84)lit=float3(.47f,.62f,.8f)*(.115f+.45f*tone);
+        if(kind==85)lit=float3(.19f,.43f,.97f)*tone;
+        if(kind==86)lit=float3(.69f,.9f,1.36f)*(.53f+2.26f*tone);
+        if(kind==15&&tone>.33)lit+=float3(.018,.042,.068)*u.storm.y;
+        if(kind==15&&tone<=.33)lit=mix(lit,lit*float3(.64f,.67f,.69f),u.storm.y);
+        col=stormThrough(clouds,u.eye.xyz-u.cloudAnchor.xyz,d,depth,u.sun.xyz,u.storm,lit,scatter(float2(id)));
+        if(u.stormHit.w>.001f&&kind!=86){
+            float halo=0;
+            for(int k=0;k<12;k++){
+                float a=float(k)*2.39996f;
+                int2 offset=int2(round(float2(sin(a),cos(a))*(1.f+.084f*k*k)));
+                uint2 pixel=uint2(clamp(int2(id)+offset,int2(0),int2(u.size.xy)-1));
+                if(int(normalMap.read(pixel).w)==86)halo+=.031f;
+            }
+            col+=float3(.38,.62,1.17)*halo*u.stormHit.w*nearFade;
+        }
+    }
     float moment=u.slice.z;
     if(moment>=0.f && moment<8.f){
         float distance=z>0.f?length(r)*u.eye.w/z:900.f;
@@ -364,4 +440,38 @@ kernel void expose(depth2d<float,access::read> zmap [[texture(0)]],
     col=mix(12.92f*col,1.055f*pow(col,float3(1.f/2.4f))-.055f,step(.0031308f,col));
     col+=float3((scatter(float2(id))-.5f)/255.f);
     dst.write(half4(half3(col),1),id);
+}
+
+struct DropVarying {
+    float4 pos [[position]];
+    float2 uv;
+    float brightness;
+};
+vertex DropVarying rainVertex(uint id [[vertex_id]],constant Lens& u [[buffer(0)]],
+                               const device Vertex* drops [[buffer(1)]]){
+    // Model::quad fans its four corners into two triangles. Rebuild only the
+    // image-plane normal to enforce an antialiased footprint at long range.
+    uint base=id-id%6;
+    float3 a=(drops[base].p.xyz+drops[base+1].p.xyz)*.5f-u.eye.xyz;
+    float3 b=(drops[base+2].p.xyz+drops[base+5].p.xyz)*.5f-u.eye.xyz;
+    constexpr float2 uv[6]={float2(-1,0),float2(1,0),float2(1,1),float2(-1,0),float2(1,1),float2(-1,1)};
+    float2 tc=uv[id%6];
+    float za=dot(a,u.front.xyz),zb=dot(b,u.front.xyz);
+    float2 pa=float2(dot(a,u.right.xyz)/u.right.w,dot(a,u.up.xyz)/u.up.w);
+    float2 pb=float2(dot(b,u.right.xyz)/u.right.w,dot(b,u.up.xyz)/u.up.w);
+    float2 axis=(pb/max(.03f,zb)-pa/max(.03f,za))*u.size.xy;
+    float2 side=float2(-axis.y,axis.x)/max(.0001f,length(axis));
+    float z=mix(za,zb,tc.y);
+    float r=length(drops[base+1].p.xyz-drops[base].p.xyz)*.5f;
+    float pixels=clamp(r*u.size.x/(2.f*u.right.w*max(.04f,z)),.01f,2.1f);
+    float halfWidth=1.04f+pixels*mix(1.f,.58f,tc.y);
+    float2 xy=mix(pa,pb,tc.y)+tc.x*side*(halfWidth*2.f*z/u.size.xy);
+    float alpha=fract(drops[id].n.w)*min(1.f,pixels*1.53f)*smoothstep(.65f,1.66f,z);
+    return {float4(xy,u.eye.w,z),tc,alpha};
+}
+fragment half4 rainFragment(DropVarying sample [[stage_in]]){
+    float end=smoothstep(0.f,.09f,sample.uv.y)*(1.f-smoothstep(.35f,1.f,sample.uv.y));
+    float glow=exp(-sample.uv.x*sample.uv.x*4.7f);
+    float opacity=sample.brightness*end*glow;
+    return half4(.76h,.855h,.948h,half(opacity));
 }

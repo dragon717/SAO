@@ -10,10 +10,10 @@ mkdir -p "$out"/{bin,trace,checks,stills,film}
 src=Source/Aincrad/Spatial
 flags=(-std=c++17 -O3 -Wall -Wextra -Werror -ISource/Aincrad)
 objects=()
-for f in "$src"/*.cpp; do
+for f in "$src"/*.cpp Source/Aincrad/Play/*.cpp; do
     obj="$out/bin/${f:t:r}.o"
     rebuild=0
-    for h in "$src"/*.h "$f"; do
+    for h in "$src"/*.h Source/Aincrad/Play/*.h "$f"; do
         if [[ ! -e "$obj" || "$h" -nt "$obj" ]]; then rebuild=1; fi
     done
     if (( rebuild )); then clang++ "${flags[@]}" -c "$f" -o "$obj"; fi
@@ -44,7 +44,7 @@ if [[ "$mode" == check || "$mode" == all ]]; then
     run_checks
     if [[ "$mode" == check ]];then exit 0;fi
 fi
-build_binary proof Validation/Proof.mm -fobjc-arc -framework Foundation -framework Metal -framework QuartzCore -framework AppKit -framework MetalKit -framework ImageIO -framework CoreGraphics
+build_binary proof Validation/Proof.mm -fobjc-arc -framework Foundation -framework Metal -framework QuartzCore -framework CoreText -framework AppKit -framework MetalKit -framework ImageIO -framework CoreGraphics
 proof="$out/bin/proof"
 capture_still(){
     local key="$1" x="$2" y="$3" name="$4"

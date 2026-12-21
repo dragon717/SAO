@@ -84,3 +84,66 @@ float3 banksAlongRay(texture3d<half> noise, float3 o,float3 d,float limit,float3
     }
     return color+dest*trans;
 }
+
+// Storm coordinates are local metres relative to the caster's world-space
+// ground target. The base rises toward the wall of the open central shaft.
+float2 coilTurn(float2 p,float a){
+    float cs=cos(a),sn=sin(a);
+    return float2(cs*p.x-sn*p.y,sn*p.x+cs*p.y);
+}
+float4 stormBank(texture3d<half> fieldMap,float3 p,float time,float cloud){
+    constexpr sampler tile(coord::normalized,address::repeat,filter::linear);
+    float radius=length(p.xy);
+    float root=sqrt(radius+1.1f);
+    float rot=-.175f*time+.823f*root-.016f*p.z;
+    float2 turned=coilTurn(p.xy,rot);
+    float3 coord=float3(turned*.020f,(p.z+time*.47f)*.028f);
+    float wide=float(fieldMap.sample(tile,coord).x);
+    float lobes=float(fieldMap.sample(tile,coord*2.79f+float3(.03f*time,.0f,.35f)).x);
+    float fringe=float(fieldMap.sample(tile,coord*7.11f+float3(.21f,.6f,.012f*time)).x);
+    float swirl=sin(atan2(turned.y,turned.x)*4.f+root*2.25f+.42f*p.z+wide*5.f);
+    float band=sin(root*6.91f-time*.8f+wide*3.8f+swirl*1.14f);
+    float edge=1.f-smoothstep(83.f,141.f,radius);
+    float hole=1.f-smoothstep(1.1f+1.8f*cloud,10.5f+swirl*1.41f,radius);
+    float cone=hole*(15.4f-6.7f*smoothstep(21.f,31.f,time));
+    float torn=sin(turned.x*.74f+turned.y*.41f+12.8f*fringe+3.73f*lobes);
+    float shape=(wide-.5f)*18.f+(lobes-.5f)*10.4f+(fringe-.5f)*5.2f+swirl*2.21f+band*1.37f+torn*.65f;
+    float base=21.0f+cone+shape+radius*.052f;
+    float body=smoothstep(-.45f,1.25f,p.z-base)*(1.f-smoothstep(36.f,44.f,p.z));
+    float veil=smoothstep(.20f,.78f,wide*.5f+lobes*.28f+fringe*.22f+cloud*.33f+swirl*.14f-.08f);
+    float opening=1.f-hole*(1.f-smoothstep(18.f,30.f,time))*.97f;
+    float density=body*edge*opening*mix(veil,1.f,.36f*cloud);
+    float rim=smoothstep(-2.1f,2.7f,base-p.z+1.5f);
+    return float4(density,wide,rim,hole);
+}
+float3 stormThrough(texture3d<half> fieldMap,float3 origin,float3 ray,float limit,
+                    float3 light,float4 state,float3 base,float dither){
+    const float cloud=state.x,time=state.z;
+    if(cloud<.0001f||ray.z<=.055f)return base;
+    float enter=max(0.f,(12.f-origin.z)/ray.z),exit=min(min(limit,167.f),(45.f-origin.z)/ray.z);
+    if(enter>=exit)return base;
+    const int steps=26;
+    float stepSize=(exit-enter)/float(steps);
+    float transmission=1;
+    float3 integrated=0;
+    float forward=pow(max(dot(light,ray),0.f),7.f);
+    float3 dusk=mix(float3(.326,.383,.49),float3(.017,.027,.055),cloud);
+    float3 bright=mix(float3(1.19,1.21,1.23),float3(.179,.253,.362),cloud);
+    for(int i=0;i<steps&&transmission>.012f;i++){
+        float distance=enter+(float(i)+.38f+.24f*dither)*stepSize;
+        float3 p=origin+ray*distance;
+        float4 bank=stormBank(fieldMap,p,time,cloud);
+        if(bank.x<.003f)continue;
+        float shadow=stormBank(fieldMap,p+light*4.7f,time,cloud).x;
+        float sunlight=saturate(.64f-.8f*shadow+.5f*bank.z+.28f*bank.w+.52f*(bank.y-.5f));
+        float3 scatter=mix(dusk,bright,sunlight)*(.72f+.46f*bank.y);
+        scatter+=float3(.86f,.78f,.6f)*forward*(1.f-cloud)*sunlight*.63f;
+        float flashFall=exp(-.0033f*dot(p.xy,p.xy));
+        scatter+=float3(.38,.6,1.08)*state.w*flashFall*(.38f+bank.y*1.44f);
+        scatter*=mix(1.f,.58f+.78f*smoothstep(.30f,.66f,bank.y),cloud);
+        float opacity=1.f-exp(-bank.x*cloud*.48f*stepSize);
+        integrated+=transmission*opacity*scatter;
+        transmission*=1.f-opacity;
+    }
+    return integrated+base*transmission;
+}

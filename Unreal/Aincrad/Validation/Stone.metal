@@ -131,6 +131,20 @@ Coat paint(texture2d_array<float> library,float3 pos,float3 n,float3 rayDir,
                 pigment=float3(.32,.211,.103);break;
         default:slot=1;span=3.21;surfaceWeight=.46;normalScale=.29;rough=.75;break;
     }
+    if(kind>=32 && kind<=lastDye){
+        pigment=tint[kind].rgb;
+        glow=tint[kind].w;metal=metalness[kind];
+        slot=3;span=1.87f;rough=.754f;normalScale=.31f;surfaceWeight=.231f;
+        if(kind==32||kind==33||kind==34){slot=4;span=.99f;surfaceWeight=.49f;normalScale=.64f;}
+        if(kind==37){span=.081;rough=.257;normalScale=.117;surfaceWeight=.126;
+            pigment+=float3(.081,.036,.006)*saturate(field(pos.xz*64.f));}
+        if(kind==38){span=.12;normalScale=.21;surfaceWeight=.077;}
+        if(kind==39||kind==42){slot=6;span=.48f;normalScale=.39f;}
+        if(kind==41||kind==43||kind==61){slot=2;span=.76;rough=.23;normalScale=.21;}
+        if(kind==54){slot=7;span=2.38;surfaceWeight=.64;normalScale=.47;}
+        if(kind==68||kind==69){slot=6;span=.68;normalScale=.55;surfaceWeight=.64f;}
+        if(glow>.1){normalScale=.05;surfaceWeight=.02;}
+    }
     float slope=max(.24f,abs(dot(n,rayDir)));
     float lod=clamp(log2(1024.f*px/span/slope)+.14f,0.f,10.f);
     Tile t=materialAt(library,slot,uv/span,lod);
@@ -255,6 +269,16 @@ float3 lightScene(float3 pos,float3 d,float3 n,float tone,int kind,
         float2 ripples=float2(cos(.25*x+.81*time)+.52*sin(x*.66-y*.76+time*.91),
                                sin(y*.91+x*.17-.69*time)+.73*sin(y*1.12+x*.68+time*1.14));
         ripples+=reach*float2(.31*cos(x*3.6+y*1.92+time*1.7),.49*sin(y*4.54-x*2.68-time*2.28));
+        if(tone<.33f){
+            float2 root=pos.xy*3.17f;
+            float2 cell=floor(root);
+            float id=field(cell+7.27f);
+            float phase=fract(time*(1.3f+id)+id*17.f);
+            float2 radial=fract(root)-.5f;
+            float k=(length(radial)-phase*.43f)*43.f;
+            float drop=sin(k)*exp(-abs(k)*.33f)*(1.f-phase)*u.storm.y;
+            ripples=.13f*ripples+radial*drop*8.f;
+        }
         c.normal=normalize(float3(ripples*float2(.032,.047),1));
         c.roughness=.164f;
     }
@@ -283,8 +307,21 @@ float3 lightScene(float3 pos,float3 d,float3 n,float tone,int kind,
             caustics=mix(caustics,float3(.095,.363,.248),shore);
         }
         col=caustics*(.78f+.33f*field(pos.xy*.43f))*(.54f+.46f*vis);
+        if(tone<.33f){
+            float silt=.73f+.27f*field(pos.xy*2.43f);
+            col=silt*float3(.119,.097,.071)*(.61f+.39f*vis);
+        }
         float3 sunVector=normalize(float3(-.51,-.38,.219));
         col+=float3(.86,.87,.84)*pow(saturate(dot(reflect(d,c.normal),sunVector)),465.f);
+    }
+    if(u.lightY.w>.5f && pos.z<15.f && abs(pos.y+4336.f)<35.f){
+        float falloff=1.f-smoothstep(26.f,33.f,length(pos.xy-float2(-92,-4336)));
+        if(kind==5 || kind==14 || kind==26 || (kind>=55 && kind<=59)){
+            float back=saturate(-dot(l,c.normal));
+            col+=float3(.89,.865,.42)*c.color*(.36+.93*back)*(.2+.8*vis)*ao;
+            col*=1.f+.27f*falloff;
+        }
+        if(kind==54)col+=float3(.036,.019,.007)*falloff;
     }
     if(c.metal>.25f){
         float3 env=aerialSky(reflect(d,c.normal),u);
@@ -299,6 +336,10 @@ float3 lightScene(float3 pos,float3 d,float3 n,float tone,int kind,
         float3 reflected=wetReflection(uv,c.normal,d,pos,px,c,u,mirror);
         float fresnel=.07f+.83f*pow(1.f-nv,3.45f);
         float weight=kind==15?.26f+.61f*fresnel:(.027f+.47f*fresnel)*c.wet;
+        if(kind==15&&tone<.33f){
+            weight=.085f+.695f*pow(1.f-nv,3.12f);
+            reflected=mix(reflected,float3(.27f,.31f,.365f),.16f+.28f*u.storm.x);
+        }
         col=mix(col,reflected*(.54f+.46f*ao),weight);
     }
     if(c.glow>0)col+=c.glow*c.color;

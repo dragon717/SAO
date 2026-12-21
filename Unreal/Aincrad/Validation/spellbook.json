@@ -1,0 +1,15 @@
+{
+ "kind": "spellbook",
+ "cuts": [
+  ["fire", 0, 137],
+  ["frost", 0, 135],
+  ["gale", 0, 131],
+  ["bloom", 0, 133],
+  ["meteor", 0, 218],
+  ["vortex", 0, 165],
+  ["tornado", 0, 174],
+  ["time", 0, 143],
+  ["cut", 0, 108],
+  ["water", 0, 131]
+ ]
+}

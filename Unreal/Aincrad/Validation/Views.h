@@ -10,6 +10,9 @@ struct Shot {
     Player state{};
     double registerTime=-1, seconds=0;
     double macro=0,orthoWidth=0,sliceDepth=0;
+    bool local=false;
+    V stormEye{},stormHit{},wind{},cloudAnchor{};
+    double cloud=0,rain=0,age=0,flash=0,pulse=0;
 };
 inline double blend(double t){t=std::clamp(t,0.,1.);return t*t*(3-2*t);}
 inline Shot walking(const Player& p){
