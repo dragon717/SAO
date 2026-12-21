@@ -1,0 +1,90 @@
+{
+  "source": "https://huggingface.co/datasets/travis-moore/egocentric-xr-hand-gestures",
+  "revision": "f39772def12b8817e23c495a35c0b20ce985da0f",
+  "license": "CC BY 4.0",
+  "points": "MediaPipe world_m 21",
+  "seed": 17357,
+  "wearer_count": 1,
+  "sessions": 1,
+  "device": "VITURE Luma Ultra. No Vision Pro measurements.",
+  "split": "By contiguous time within label, both hands grouped. 4–68% for training, 78–100% for testing. No person holdout.",
+  "n_train": 1751,
+  "n_test": 557,
+  "frozen_labels": [
+    "rest",
+    "open_palm",
+    "point",
+    "peace",
+    "fist"
+  ],
+  "confusion_rows_true": [
+    [
+      400,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      54,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      22,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      54,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      0,
+      25
+    ]
+  ],
+  "precision": [
+    0.995,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "recall": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.9259
+  ],
+  "f1": [
+    0.9975,
+    1.0,
+    1.0,
+    1.0,
+    0.9615
+  ],
+  "macro_f1": 0.9918,
+  "accuracy": 0.9964,
+  "jitter_1p7mm_accuracy": 0.9623,
+  "guarded_false_intents": 0,
+  "negative_samples": 400,
+  "guarded_command_recall": [
+    1.0,
+    1.0,
+    1.0,
+    0.9259
+  ],
+  "weight_bytes": 1324
+}
