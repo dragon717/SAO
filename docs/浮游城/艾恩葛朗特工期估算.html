@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>木鸟领域 · 艾恩葛朗特工期估算</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f3;color:#172f36;font:15px/1.7 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1050px;margin:auto;padding:36px 24px}header{background:linear-gradient(115deg,#0e303a,#23575d);color:white;border-radius:20px;padding:28px 34px;display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap}
+small{font-size:12px;letter-spacing:.13em;color:#add8d6}h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:.03em;margin:6px 0}header p{color:#d4e8e5;font-size:14px}header strong{display:block;font-size:36px;line-height:1.45;color:#ffe5ae}section,aside{border:1px solid #d8e1dd;border-radius:17px;background:#fff;padding:23px}
+.grid{display:grid;grid-template-columns:1.38fr 1fr;gap:16px;margin:16px 0}h2{font-size:18px;margin-bottom:12px}button{font:inherit;color:#27565b;background:#f4f7f5;border:1px solid #d9e4e1;cursor:pointer;border-radius:9px;padding:6px 14px}button[aria-pressed=true]{background:#226665;color:white}nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}label,.line{display:flex;justify-content:space-between;gap:8px;align-items:center}output,.line b{font-weight:650;color:#165b5a}input{width:100%;accent-color:#25726e;margin:8px 0 14px;cursor:pointer}article{margin:18px 0}article:last-child{margin-bottom:0}article p,aside p,footer{color:#556a70;font-size:13px}.track{height:8px;background:#edf2ef;border-radius:5px;overflow:hidden;margin:6px 0}.track i{display:block;height:100%;background:#387f7a;border-radius:5px}.track i.last{background:#bd8742}.sum{font-size:14px;padding-top:13px;border-top:1px solid #e4ece9}section p+p{margin-top:10px}footer{margin:16px 4px}#mix{height:12px;display:flex;border-radius:4px;overflow:hidden;margin:12px 0}#mix i{display:block}#legend{display:flex;gap:8px 24px;flex-wrap:wrap;font-size:14px;margin-bottom:15px}#legend b{margin-right:6px}#explain{color:#4b6367;font-size:14px}
+@media(max-width:770px){main{padding:14px}.grid{grid-template-columns:1fr}section,aside,header{padding:19px}h1{font-size:26px}header strong{font-size:31px}.line b{white-space:nowrap}}
+</style></head><body><main>
+<header><div><small>木鸟领域　/　SAO　　 2026.12.20</small><h1>艾恩葛朗特工期估算</h1><p>100 层独立天空 · 5 组文明生态 · Vision Pro 单人版</p></div><div aria-live="polite"><small>百层可玩 · 从现在起累计</small><strong id="total"></strong><p id="caption"></p></div></header>
+<div class="grid">
+<section><h2>什么时候能玩到什么</h2><div id="rows" aria-live="polite"></div></section>
+<aside><h2>调整制作速度</h2><nav><button data-k="0">复用顺利</button><button data-k="1">中间估计</button><button data-k="2">返工较多</button></nav>
+<div id="inputs"></div><p>按一名全职主创使用 AI 辅助开发估算。假设设备、开发工具和测试时间到位。每层集中打磨一段玩法，其余区域按规则生成。</p></aside>
+</div>
+<section><h2>时间花在哪里</h2><div id="mix"></div><div id="legend"></div>
+<p id="explain"></p><p class="sum">第一层已含首个 MVP、首套文明和制作工具。其后每层计入天空、地形、互动、声音与实机复验。跨入新文明时另做建筑、生态、物产与居民行为。后续联调只加在第二层及以后的工作量上。</p>
+</section>
+<footer>这是可修改的工作量假设，尚无 UE 版本的实测产能。第 2、3、4 层完成后，按真实耗时更新单层周期。第 21 层完成后，重新估算新文明的制作成本。未计入大规模联机、持续运营、全量手工内容、PICO 发版或持续演化的完整居民社会。</footer>
+<script>
+const $=id=>document.getElementById(id)
+const config=[['首个 MVP','个月',1,18,1],['从 MVP 到第一层完成','个月',1,18,1],['后续每层新增','周',0.5,14,0.5],['每套新文明额外投入','个月',0,15,0.5],['后续联调及返工','%',0,60,5]]
+const presets=[[4,4,3,2,20],[6,5,4.5,3,20],[8,6,6,4,20]]
+const stages=[['首个 MVP','透视进入、液态玻璃、裸手咬苹果、战斗破坏、光影和影视对照。验证塔内外及相邻层。'],['第一层完整可玩','生活、制作、委托、讨伐和回程走通，留下可复用的工具。'],['第 1–20 层','首套文明有完整的资源往来，每层有不同环境与玩法。'],['第 1–100 层','五套文明，百层可进入、能往返，世界变化可以保存和恢复。']]
+function estimate([m,f,w,c,r],n){const base=m+f, floors=(n-1)*w*12/52, cultures=Math.floor((n-1)/20)*c, extra=(floors+cultures)*r/100;return [base,floors,cultures,extra]}
+const sum=a=>a.reduce((x,y)=>x+y,0)
+const fmt=n=>String(+n.toFixed(1))
+const span=n=>n<18?fmt(n)+' 个月':fmt(n/12)+' 年'
+const colors=['#20475a','#347d78','#996a2f','#70768d']
+const parts=['第一层及工具','后续 99 层','新增 4 组文明','联调与返工']
+$('inputs').innerHTML=config.map(([name,u,min,max,step],i)=>'<label for="v'+i+'">'+name+'<output id="o'+i+'"></output></label><input type="range" id="v'+i+'" min="'+min+'" max="'+max+'" step="'+step+'">').join('')
+function draw(){
+const p=config.map((c,i)=>+$('v'+i).value)
+p.forEach((v,i)=>$('o'+i).textContent=v+' '+config[i][1])
+document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(presets[b.dataset.k].every((v,i)=>p[i]===v))))
+const a=estimate(p,100),t=sum(a),ms=[p[0],a[0],sum(estimate(p,20)),t]
+$('total').textContent='约 '+span(t)
+$('caption').textContent='单层每多 1 周，总工期增加约 '+fmt(99*(1+p[4]/100)/52)+' 年'
+$('rows').innerHTML=stages.map(([name,desc],i)=>'<article><div class="line"><strong>'+name+'</strong><b>'+span(ms[i])+'</b></div><div class="track"><i class="'+(i===3?'last':'')+'" style="width:'+100*ms[i]/t+'%"></i></div><p>'+desc+'</p></article>').join('')
+$('mix').innerHTML=a.map((v,i)=>'<i style="width:'+100*v/t+'%;background:'+colors[i]+'"></i>').join('')
+$('legend').innerHTML=a.map((v,i)=>'<span><b style="color:'+colors[i]+'">●</b>'+parts[i]+'　'+fmt(v)+' 个月</span>').join('')
+$('explain').textContent='累计约 '+fmt(t)+' 个月。按一年 52 周折算，层与层之间按顺序制作，暂不预支未来工具提速。'
+}
+function set(k){presets[k].forEach((v,i)=>$('v'+i).value=v);draw()}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>set(b.dataset.k))
+$('inputs').oninput=draw
+set(1)
+</script></main></body></html>

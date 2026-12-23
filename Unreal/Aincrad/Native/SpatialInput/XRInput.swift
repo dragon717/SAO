@@ -161,7 +161,16 @@ private static func closeStream() {
     recognizer = nil
 }
 
-private static func failed() {
+private static func preview(_ text: String, done: Bool) {
+    NotificationCenter.default.post(name:Notification.Name("SAO.VoicePreview"), object:text, userInfo:["done":done])
+}
+
+private static func failed(_ reason: String = "error") {
+    if mode == 3 {
+        voice(0)
+        preview(reason, done:true)
+        return
+    }
     closeStream()
     expiry?.cancel()
     grammar = StaffGrammar()
@@ -175,7 +184,7 @@ static func voice(_ enabled: Int32) {
     expiry?.cancel()
     grammar = StaffGrammar()
     mode = 0
-    guard (enabled == 1 || enabled == 2), sink != nil else { return }
+    guard enabled == 3 || ((enabled == 1 || enabled == 2) && sink != nil) else { return }
     mode = enabled
     let token = generation
     Task { @MainActor in
@@ -203,28 +212,50 @@ static func voice(_ enabled: Int32) {
 }
 
 private static func listen(announce: Bool = true) {
-    let staff = mode == 2
+    let testing = mode == 3
+    let staff = mode == 2 || testing
     let token = generation
     guard let r = SFSpeechRecognizer(locale:Locale(identifier:staff ? "zh-CN" : "en-US")),
-          r.isAvailable, r.supportsOnDeviceRecognition else { failed(); return }
+          r.isAvailable else { failed("unavailable"); return }
+    let local = !UserDefaults.standard.bool(forKey:"SAOAllowServerSpeech")
+    guard !local || r.supportsOnDeviceRecognition else { failed("local"); return }
+    do {
+        let audio = AVAudioSession.sharedInstance()
+        try audio.setCategory(.playAndRecord, mode:.default)
+        try audio.setActive(true)
+    } catch { failed("audio"); return }
+    let started = ProcessInfo.processInfo.systemUptime
     let engine = AVAudioEngine()
     let request = SFSpeechAudioBufferRecognitionRequest()
-    request.requiresOnDeviceRecognition = true
+    request.requiresOnDeviceRecognition = local
     request.contextualStrings = staff ? StaffGrammar.hints : ["Link Start"]
     request.shouldReportPartialResults = staff
     let node = engine.inputNode
     let format = node.outputFormat(forBus:0)
-    guard format.channelCount > 0, format.sampleRate > 0 else { failed(); return }
+    guard format.channelCount > 0, format.sampleRate > 0 else { failed("audio"); return }
     node.installTap(onBus:0,bufferSize:1024,format:format) { buffer,_ in request.append(buffer) }
     microphone = engine
     recognizer = r
-    do { try engine.start() } catch { failed(); return }
+    do { try engine.start() } catch { failed("audio"); return }
     recognition = r.recognitionTask(with:request) { result,error in
         DispatchQueue.main.async {
             guard token == generation else { return }
-            guard error == nil, let result else { failed(); return }
+            guard let result else {
+                // A silent utterance can end without a result. Never spin on an immediate service failure.
+                if mode == 2, (error as NSError?)?.code == 1110,
+                   ProcessInfo.processInfo.systemUptime - started > 1 {
+                    closeStream()
+                    grammar = StaffGrammar()
+                    sink?(6,3,1,nil)
+                    listen(announce:false)
+                } else { failed("empty") }
+                return
+            }
             let text = result.bestTranscription.formattedString
-            if staff {
+            if testing {
+                if result.isFinal { voice(0) }
+                preview(text.isEmpty ? "empty" : "="+text, done:result.isFinal)
+            } else if staff {
                 let ids = grammar.read(text,final:result.isFinal,now:ProcessInfo.processInfo.systemUptime)
                 for id in ids where token == generation { sink?(6,id,1,nil) }
                 if result.isFinal && token == generation {
@@ -239,14 +270,20 @@ private static func listen(announce: Bool = true) {
         }
     }
     timeout = Task { @MainActor in
-        do { try await Task.sleep(nanoseconds:staff ? 45_000_000_000 : 10_000_000_000) } catch { return }
+        do { try await Task.sleep(nanoseconds:staff && !testing ? 45_000_000_000 : 10_000_000_000) } catch { return }
         guard generation == token else { return }
         engine.stop()
         request.endAudio()
         do { try await Task.sleep(nanoseconds:3_000_000_000) } catch { return }
-        if generation == token { failed() }
+        guard generation == token else { return }
+        if mode == 2 {
+            closeStream()
+            grammar = StaffGrammar()
+            sink?(6,3,1,nil)
+            listen(announce:false)
+        } else { failed("empty") }
     }
-    if staff && announce { sink?(6,5,1,nil) }
+    if staff && !testing && announce { sink?(6,5,1,nil) }
 }
 
 }

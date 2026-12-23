@@ -1,5 +1,5 @@
 "NSHandsTrackingUsageDescription" = "Use your hands to pick up objects, cast spells, block and touch menus.";
-"NSWorldSensingUsageDescription" = "Keep your head, hands and virtual objects aligned in the field.";
+"NSWorldSensingUsageDescription" = "Allow sensing of surfaces and the layout of your surroundings.";
 "NSAccessoryTrackingUsageDescription" = "Track paired spatial controllers to aim and handle objects.";
-"NSMicrophoneUsageDescription" = "Use the microphone only for voice start or, if enabled, spell commands when holding a staff.";
-"NSSpeechRecognitionUsageDescription" = "Recognize Link Start and optional spell commands locally on this device. Hand controls still work without speech access.";
+"NSMicrophoneUsageDescription" = "Use the microphone for speech tests, voice start and staff commands.";
+"NSSpeechRecognitionUsageDescription" = "Recognize test phrases and commands on device by default. If you enable online recognition, audio may be sent to Apple.";

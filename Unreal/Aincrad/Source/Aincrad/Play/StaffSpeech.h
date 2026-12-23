@@ -31,6 +31,7 @@ struct StaffSpeech {
         const bool live=optIn && s.mode==Entry::Field && s.page==Page::Hidden &&
             s.equipped==Tool::Spell && c.gripped && c.physical &&
             c.order==Order::None && c.choose<0 && c.tracked;
+        if(!optIn || !c.gripped)failed=false; // retry on a fresh grip, never every frame
         if(!live || failed){
             if(primed && c.choose<0)c.cancel=true;
             const int edge=running?-1:0;

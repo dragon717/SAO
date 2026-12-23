@@ -1,5 +1,0 @@
-Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
-
-SAO world ready at 2129 ms; world setup 373 ms
-route in metres 810.584106445312 piers 46
-20 coast checks, 0 failed

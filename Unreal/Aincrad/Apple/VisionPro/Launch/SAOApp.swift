@@ -1,4 +1,7 @@
 import SwiftUI
+import Speech
+import AVFoundation
+import ARKit
 import CompositorServices
 import Foundation
 
@@ -53,6 +56,7 @@ struct EntryWindow: View {
     @Environment(\.openImmersiveSpace) private var openSpace
     @Environment(\.dismissWindow) private var dismiss
     @Environment(\.scenePhase) private var phase
+    @State private var settings = false
     @State private var dismissed = false
     @AppStorage("SAOSpellVoice") private var spellVoice = false
     @AppStorage("SAOCharacterName") private var nickname = "木鸟"
@@ -99,6 +103,9 @@ struct EntryWindow: View {
                     Text(verbatim: localized("launch.voiceSpells"))
                 }
                 .frame(maxWidth: 325)
+                .onChange(of: spellVoice) { _, on in
+                    if on { settings = true }
+                }
                 SelectedTraveler()
                 Button(action: enter) {
                     Label(localized(gate.phase == .ready ? "launch.enter" : "launch.retry"),
@@ -115,7 +122,8 @@ struct EntryWindow: View {
         }
         .padding(.horizontal, 38).padding(.vertical, 28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(alignment: .topTrailing) { EntryGear { EmptyView() } }
+        .overlay(alignment: .topTrailing) { EntryGear { AccessPanel() } }
+        .sheet(isPresented: $settings) { AccessPanel() }
         .onAppear { session.start(); advance() }
         .onChange(of: session.gate.phase) { _, _ in advance() }
         .onChange(of: phase) { _, _ in advance() }
@@ -152,7 +160,7 @@ final class SAOVisionDelegate: IOSAppDelegate {
     @Environment(\.scenePhase) private var phase
     var body: some Scene {
         WindowGroup(id: "SAO.Entrance") { EntryWindow(session: session) }
-            .defaultSize(width: 520, height: 510)
+            .defaultSize(width: 520, height: 580)
             .windowResizability(.contentMinSize)
             .onChange(of: phase) { _, scene in
                 SAOSceneChanged(scene == .active ? 0 : (scene == .inactive ? 1 : 2))
@@ -173,5 +181,104 @@ final class SAOVisionDelegate: IOSAppDelegate {
         }
         .immersionStyle(selection: $session.style, in: .mixed, .full)
         .upperLimbVisibility(session.limbs)
+    }
+}
+
+private struct AccessPanel: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var phase
+    @AppStorage("SAODisableHover") private var disableHover = false
+    @AppStorage("SAOAllowServerSpeech") private var online = false
+    @State private var world = ARKitSession()
+    @State private var sensing: ARKitSession.AuthorizationStatus = .notDetermined
+    @State private var speech = SFSpeechRecognizer.authorizationStatus()
+    @State private var mic = AVAudioApplication.shared.recordPermission
+    @State private var busy = false
+    @State private var testing = false
+    @State private var preview = ""
+
+    private func label(_ key: String) -> String { localized("access." + key) }
+    private func refresh() async {
+        speech = SFSpeechRecognizer.authorizationStatus()
+        mic = AVAudioApplication.shared.recordPermission
+        sensing = await world.queryAuthorization(for: [.worldSensing])[.worldSensing] ?? .notDetermined
+    }
+    private func stop() {
+        if testing { XRVoice(0); testing = false }
+    }
+    private func permission(_ title: String, _ granted: Bool, _ pending: Bool,
+                            request: @escaping @MainActor () async -> Void) -> some View {
+        HStack {
+            Text(verbatim: label(title))
+            Spacer()
+            if granted {
+                Label(label("allowed"), systemImage: "checkmark.circle").foregroundStyle(.green)
+            } else if pending {
+                Button(label("ask")) {
+                    busy = true
+                    Task { await request(); await refresh(); busy = false }
+                }
+            } else {
+                Text(verbatim: label("denied")).foregroundStyle(.orange)
+            }
+        }
+    }
+    var body: some View {
+        VStack(spacing: 16) {
+            HStack {
+                Text(verbatim: label("title")).font(.title2.bold())
+                Spacer()
+                Button(label("done")) { dismiss() }.disabled(busy)
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+#if SAO_SYSTEM_HOVER
+                    Toggle(label("hover"), isOn: Binding(get: { !disableHover }, set: { disableHover = !$0 }))
+                    Text(verbatim: label("eyes")).font(.callout).foregroundStyle(.secondary)
+                    Divider()
+#endif
+                    Group {
+                        permission("mic", mic == .granted, mic == .undetermined) {
+                            _ = await AVAudioApplication.requestRecordPermission()
+                        }
+                        permission("speech", speech == .authorized, speech == .notDetermined) {
+                            _ = await withCheckedContinuation { continuation in
+                                SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
+                            }
+                        }
+                        permission("world", sensing == .allowed, sensing == .notDetermined) {
+                            _ = await world.requestAuthorization(for: [.worldSensing])
+                        }
+                        Button(label("system")) {
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                UIApplication.shared.open(url)
+                            }
+                        }
+                        Divider()
+                        Toggle(label("online"), isOn: $online)
+                        Text(verbatim: label("privacy")).font(.callout).foregroundStyle(.secondary)
+                    }.disabled(busy || testing)
+                    Button(label(testing ? "stop" : "test")) {
+                        if testing { stop(); preview = "" }
+                        else { testing = true; preview = label("listening"); XRVoice(3) }
+                    }
+                    .disabled(busy || speech != .authorized || mic != .granted)
+                    Text(verbatim: preview.isEmpty ? label("hint") : preview)
+                        .fixedSize(horizontal: false, vertical: true)
+                }.padding(.horizontal, 6)
+            }
+        }
+        .padding(32).frame(width: 560, height: 620)
+        .interactiveDismissDisabled(busy)
+        .task(id: phase) {
+            if phase == .active { await refresh() }
+            else { stop(); preview = "" }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("SAO.VoicePreview"))) { note in
+            guard testing, let text = note.object as? String else { return }
+            preview = text.hasPrefix("=") ? String(text.dropFirst()) : label(text)
+            if note.userInfo?["done"] as? Bool == true { testing = false }
+        }
+        .onDisappear { stop() }
     }
 }

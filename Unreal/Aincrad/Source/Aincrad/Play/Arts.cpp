@@ -177,6 +177,8 @@ void Session::stepAttack(double dt){
     if(attack.age>=spec.duration)attack={};
 }
 void Session::stepTools(const Command& cmd,double dt,bool edges){
+    const bool reversingNow=attack.casting && attack.tool==Tool::Spell && attack.index==7 && attack.charge>=.32;
+    if(mode==Entry::Field && !stopped && !reversingNow)stepWorldMagic(dt);
     V direction=aimDirection(*this,cmd),p=aimStart(*this,cmd);
     if(edges && cmd.cancel){cancel();return;}
     if(edges && cmd.choose>=0){
@@ -197,6 +199,7 @@ void Session::stepTools(const Command& cmd,double dt,bool edges){
                 const double width=std::clamp(.48+length(edge)*.75,.50,.91);
                 edge=unit(edge);
                 split(p,unit(direction-edge*width),unit(direction+edge*width));
+                cleaveTreesAndRocks(p,unit(direction-edge*width),unit(direction+edge*width));
                 emit(Sound::Swipe,cmd.muzzle,.65,-8,Element::Cleave,edge);
                 cooldown=.38;
             }
@@ -216,6 +219,7 @@ void Session::stepTools(const Command& cmd,double dt,bool edges){
         if(attack.drawing)attack.current=direction;
         if(edges && cmd.release && attack.drawing){
             split(attack.origin,attack.firstRay,attack.current);
+            cleaveTreesAndRocks(attack.origin,attack.firstRay,attack.current);
             stopped=wasStopped;attack={};
         }
         return;
@@ -267,6 +271,20 @@ void Session::stepTools(const Command& cmd,double dt,bool edges){
             attack.direction=unit(flat(direction));attack.cursor=direction;
             // Keep the same travel vector through contact, recoil and recovery.
             attack.firstRay=cross(attack.direction,Z)*(sim.boar.wounds%2==0?-1.:1.)-Z*.56;
+            // 普通近战挥剑可砍击面前活树（蓄力>=0.55一刀断干，否则两刀砍倒），露出偏心年轮断面。
+            for(auto& tr:sim.trees){
+                if(tr.severed)continue;
+                const V toTree=flat(tr.rootPos-feet());
+                const double dist=length(toTree);
+                if(dist>3.4 || (dist>.1 && dot(unit(toTree),attack.direction)<.32))continue;
+                ++tr.hitCount;
+                tr.stumpShake=1.0;
+                emit(Sound::Timber,tr.rootPos+Z*1.1,.78,int(tr.treeId),Element::Physical,attack.direction);
+                if(attack.charge>=.55 || tr.hitCount>=2){
+                    flora::chopTree(tr,1.05,V{-attack.direction.x*.12,-attack.direction.y*.12,1.},attack.direction);
+                }
+                break;
+            }
             cooldown=.42;emit(Sound::Edge,head()+direction*.79,.55,0,Element::Physical,direction);
         }
         return;
@@ -341,6 +359,11 @@ void Session::stepTools(const Command& cmd,double dt,bool edges){
         attack.untilBrush-=dt;
         if(attack.untilBrush<=0){attack.untilBrush+=.16;
             area(e,latest,e==Element::Fire?1.44:2.4,e==Element::Fire?.36:1.,direction,e==Element::Fire?100:magic);
+            if(e==Element::Bloom){
+                // 持续施放繁花/生长魔法时，同步催熟附近树木并推进攀爬爬山虎藤蔓（按住 G 通道键则叠加时间催熟）。
+                applyBloomGrowthAt(latest,4.4,unit(direction),.28);
+                if(attack.channel)applyTimeGrowAt(latest,6.0,10.0);
+            }
             if(e==Element::Fire)wound(3.8,latest,1.5);
         }
     }
@@ -358,9 +381,16 @@ void Session::stepTools(const Command& cmd,double dt,bool edges){
         }
     }
     if(e==Element::Frost || e==Element::Bloom)area(e,latest,2.4,1.,direction,magic);
+    if(e==Element::Bloom){
+        // 繁花/生长魔法释放：萌发幼树或催生沿石/树干攀爬的大片爬山虎藤蔓。
+        applyBloomGrowthAt(latest,4.8,unit(direction),0.85);
+    }
     if(e==Element::Meteor){
-        if(attack.charge+1.e-6<1.65)area(e,attack.target,4.8+5.2*power,power,-Z,3);
-        else{
+        if(attack.charge+1.e-6<1.65){
+            area(e,attack.target,4.8+5.2*power,power,-Z,3);
+            destruct::carveCraterAndRock(sim.craters,sim.rocks,sim.debris,sim.trees,
+                attack.target,2.8+1.6*power,.7+.55*power,sim.now,true);
+        }else{
             // The held core is an actual point on the path to the first
             // surface. Release it from exactly the last rendered position.
             Bolt first=makeMeteor(attack,0);

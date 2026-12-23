@@ -128,9 +128,9 @@ void indexSpace(World& w){
     w.faces.clear(); w.tree.clear();
     for(int j=0;j<int(w.parts.size());++j){
         const auto& part=w.parts[j];
-        // Ruts, planted rows, and individual blades of grass are surface
-        // detail. Posts, stones, barrels and shelters must block the body.
-        if(part.name=="F01.Wainway"||part.name=="F01.FrontierGrass")continue;
+        // 车辙条带、岔路与路肩贴面、星落溪流水面、草丛与 F01.Biome* 生态装饰群落仅用于渲染展示，不得进入碰撞树，
+        // 否则会阻挡玩家沿路/过河行走并导致流式 Solid 碰撞页剧烈膨胀；L2 青石拱桥 F01.StoneBridge 保留在碰撞树中供通行。
+        if(part.name=="F01.Wainway"||part.name=="F01.RoadVerge"||part.name=="F01.River"||part.name=="F01.FrontierGrass"||part.name.find("F01.Biome")==0)continue;
         for(int i=0;i<int(part.tris.size());++i){
             const Tri& t=part.tris[i];
             if(std::min({t.a.z,t.b.z,t.c.z})<=w.floors[1].z+bodyHeight &&

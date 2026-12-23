@@ -1,0 +1,22 @@
+{
+  "format": "RTR1",
+  "atlasSize": [4096, 2048],
+  "atlasLayout": "4x2",
+  "partCount": 28,
+  "prototypes": [
+    {"index": 0, "name": "Broadleaf_Young", "species": 0, "variant": 0, "ageYears": 28, "seed": 101, "baseRadiusNorm": 0.03234, "minLeafZ": 0.2587, "lod0Part": 0, "lod1Part": 1, "lod0Verts": 14306, "lod0Tris": 12840, "lod0Cards": 1780, "lod1Verts": 953, "lod1Tris": 766, "lod1Cards": 159},
+    {"index": 1, "name": "Broadleaf_Elder", "species": 0, "variant": 1, "ageYears": 95.0000, "seed": 202, "baseRadiusNorm": 0.04873, "minLeafZ": 0.2592, "lod0Part": 2, "lod1Part": 3, "lod0Verts": 17179, "lod0Tris": 15456, "lod0Cards": 2100, "lod1Verts": 1072, "lod1Tris": 856, "lod1Cards": 180},
+    {"index": 2, "name": "SakuraTree_Young", "species": 1, "variant": 0, "ageYears": 26.0000, "seed": 303, "baseRadiusNorm": 0.03360, "minLeafZ": 0.3469, "lod0Part": 4, "lod1Part": 5, "lod0Verts": 19561, "lod0Tris": 13346, "lod0Cards": 1100, "lod1Verts": 943, "lod1Tris": 780, "lod1Cards": 152},
+    {"index": 3, "name": "SakuraTree_Elder", "species": 1, "variant": 1, "ageYears": 92.0000, "seed": 404, "baseRadiusNorm": 0.04716, "minLeafZ": 0.3478, "lod0Part": 6, "lod1Part": 7, "lod0Verts": 23131, "lod0Tris": 15934, "lod0Cards": 1280, "lod1Verts": 1215, "lod1Tris": 952, "lod1Cards": 210},
+    {"index": 4, "name": "GoldenTree_Young", "species": 2, "variant": 0, "ageYears": 30.0000, "seed": 505, "baseRadiusNorm": 0.02929, "minLeafZ": 0.2758, "lod0Part": 8, "lod1Part": 9, "lod0Verts": 13606, "lod0Tris": 12174, "lod0Cards": 1720, "lod1Verts": 898, "lod1Tris": 722, "lod1Cards": 151},
+    {"index": 5, "name": "GoldenTree_Elder", "species": 2, "variant": 1, "ageYears": 98.0000, "seed": 606, "baseRadiusNorm": 0.03938, "minLeafZ": 0.3137, "lod0Part": 10, "lod1Part": 11, "lod0Verts": 15947, "lod0Tris": 14250, "lod0Cards": 2020, "lod1Verts": 1029, "lod1Tris": 818, "lod1Cards": 175},
+    {"index": 6, "name": "Conifer_Young", "species": 3, "variant": 0, "ageYears": 28.0000, "seed": 707, "baseRadiusNorm": 0.02677, "minLeafZ": 0.0667, "lod0Part": 12, "lod1Part": 13, "lod0Verts": 22040, "lod0Tris": 13704, "lod0Cards": 1500, "lod1Verts": 1671, "lod1Tris": 1556, "lod1Cards": 178},
+    {"index": 7, "name": "Conifer_Elder", "species": 3, "variant": 1, "ageYears": 96.0000, "seed": 808, "baseRadiusNorm": 0.03629, "minLeafZ": 0.0592, "lod0Part": 14, "lod1Part": 15, "lod0Verts": 25215, "lod0Tris": 15624, "lod0Cards": 1720, "lod1Verts": 1851, "lod1Tris": 1716, "lod1Cards": 198},
+    {"index": 8, "name": "Shrub_Young", "species": 4, "variant": 0, "ageYears": 7.0000, "seed": 909, "baseRadiusNorm": 0.02151, "minLeafZ": 0.0937, "lod0Part": 16, "lod1Part": 17, "lod0Verts": 14092, "lod0Tris": 12906, "lod0Cards": 1680, "lod1Verts": 1410, "lod1Tris": 1462, "lod1Cards": 109},
+    {"index": 9, "name": "Shrub_Elder", "species": 4, "variant": 1, "ageYears": 18.0000, "seed": 1010, "baseRadiusNorm": 0.02780, "minLeafZ": 0.1019, "lod0Part": 18, "lod1Part": 19, "lod0Verts": 16835, "lod0Tris": 15486, "lod0Cards": 1980, "lod1Verts": 1783, "lod1Tris": 1858, "lod1Cards": 135},
+    {"index": 10, "name": "GinkgoTree_Young", "species": 5, "variant": 0, "ageYears": 30.0000, "seed": 1111, "baseRadiusNorm": 0.02852, "minLeafZ": 0.2278, "lod0Part": 20, "lod1Part": 21, "lod0Verts": 16376, "lod0Tris": 14280, "lod0Cards": 1320, "lod1Verts": 1327, "lod1Tris": 1204, "lod1Cards": 178},
+    {"index": 11, "name": "GinkgoTree_Elder", "species": 5, "variant": 1, "ageYears": 105.0000, "seed": 1212, "baseRadiusNorm": 0.03869, "minLeafZ": 0.2282, "lod0Part": 22, "lod1Part": 23, "lod0Verts": 18688, "lod0Tris": 16376, "lod0Cards": 1480, "lod1Verts": 1607, "lod1Tris": 1444, "lod1Cards": 218},
+    {"index": 12, "name": "MapleTree_Young", "species": 6, "variant": 0, "ageYears": 25.0000, "seed": 1313, "baseRadiusNorm": 0.03955, "minLeafZ": 0.2159, "lod0Part": 24, "lod1Part": 25, "lod0Verts": 16171, "lod0Tris": 13724, "lod0Cards": 1420, "lod1Verts": 882, "lod1Tris": 758, "lod1Cards": 135},
+    {"index": 13, "name": "MapleTree_Elder", "species": 6, "variant": 1, "ageYears": 88.0000, "seed": 1414, "baseRadiusNorm": 0.05867, "minLeafZ": 0.1975, "lod0Part": 26, "lod1Part": 27, "lod0Verts": 19061, "lod0Tris": 16272, "lod0Cards": 1640, "lod1Verts": 1002, "lod1Tris": 854, "lod1Cards": 155}
+  ]
+}

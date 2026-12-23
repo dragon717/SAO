@@ -2,11 +2,13 @@
 # Capture the UE viewport on Mac. The headset never runs this offline director.
 set -euo pipefail
 cd "${0:A:h:h}"
+# 确保非登录 shell 下可找到 Homebrew 安装的 ffmpeg / ffprobe
+[[ -x /opt/homebrew/bin/ffmpeg ]] && export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 mode="${1:-stills}"
 frames="${2:-16}"
 width="${3:-1920}"
 case "$mode" in
-  portrait|face|stills|saber|wrist|mug|roll|tether|fight|cut|meteor|storm|loot|recall|market|forge|clock|tour|route|shoreview|fire|frost|gale|bloom|vortex|tornado|time|water|ascent|bristle) ;;
+  portrait|face|neighbors|stills|saber|wrist|mug|roll|tether|fight|cut|meteor|storm|loot|recall|market|forge|clock|tour|route|shoreview|fire|frost|gale|bloom|vortex|tornado|time|water|ascent|bristle|biome_road|biome_cliff|biome_forest|biome_glide|dream_dawn|dream_water|dream_mountain|dream_twilight|dream_panoramic|dream_materialize|dream_godrays|dream_vine_arch|dream_river_falls|dream_maple_ginkgo|dream_magic_play|f1_bird_to_eye|f1_long_to_close|f1_closeup_360) ;;
   *) print -u2 "未知镜头 $mode"; exit 2;;
 esac
 [[ "$frames" == <-> && "$width" == <-> && "$frames" -ge 1 && "$frames" -le 10800 && "$width" -ge 640 && "$width" -le 3840 ]] || exit 2
@@ -23,7 +25,7 @@ if [[ "$mode" == tour || "$mode" == route || "$mode" == shoreview ]];then
     trip=full;rate=10
     if [[ "$mode" == shoreview ]];then trip=shore;rate=30;fi
     if [[ ! -s "$out/$trip.csv" || -n "$(find Source/Aincrad/Spatial Validation/Routes.h Validation/Tour.h -type f -newer "$out/$trip.csv" -print -quit)" ]];then
-        clang++ -O3 -std=c++17 Validation/Record.cpp Source/Aincrad/Spatial/*.cpp -o "$out/record"
+        clang++ -O3 -std=c++17 -ISource/Aincrad Validation/Record.cpp Source/Aincrad/Spatial/*.cpp -o "$out/record"
         "$out/record" "$out/$trip.csv" "$rate" "$trip"
     fi
 fi
@@ -37,17 +39,53 @@ function end_capture_sao(){
 }
 trap end_capture_sao EXIT
 log="$out/$mode-render.log"
+# 为梦幻国度电影级分镜开启 UE 5.9 Mac SM6 全套次世代渲染管线：
+# 使用 TSR 抗锯齿（r.AntiAliasingMethod 4 + 200% 历史超采样）取代老旧 TAA，
+# 启用 Lumen 动态全局光照与反射、Virtual Shadow Maps 软阴影、高精度体积云雾与 Single Layer Water 反射；
+# 保留旧镜头兼容性，同时避免修改 Config/DefaultEngine.ini 破坏 VisionOS 移动管线。
+exec_cmds="r.DepthOfFieldQuality 3,r.AntiAliasingMethod 2,r.MotionBlurQuality 0,r.ScreenPercentage ${SAO_SUPERSAMPLE:-120},r.SSR.Quality 3"
+if [[ "$mode" == dream_* || "$mode" == f1_* ]]; then
+  # 注：实机验证证实 UE 5.9 Apple M3 Pro METAL_SM6 下：
+  # 1) r.VolumetricCloud.HighQualityAerialPerspective 1 会触发 Cloud.HighQualityAPIntermediate RDG Ensure；
+  # 2) 默认 Compute+VRT 云渲染路径会输出异常黑屏或空天，切换 DisableCompute=1 + VolumetricRenderTarget=0 后
+  #    真实 3D 多重散射积云海与云影稳定出片。
+  # 3) R7.1 升级配合 C++ 扩至 115m 体积雾视距（将 L5 巨石拱门纳入 Froxel！）：
+  #    GridPixelSize=4, GridSizeZ=224 保持近中远切片锐利；HistoryWeight=0.85 抑噪兼防拖尾；
+  #    LocalFogVolume.MaxDensityIntoVolumetricFog=0.035（UE 5.9 源码仅钳制 >=0 无更低硬上限）支撑树冠/拱洞雾池；
+  #    实测 r.Fog.ScreenSpaceScattering 1 在 Mac SM6 下零 Ensure、零 Halo 脏晕，保持开启。
+  exec_cmds="r.AntiAliasingMethod 4,r.TSR.History.ScreenPercentage 200,r.ScreenPercentage ${SAO_SUPERSAMPLE:-100},r.DynamicGlobalIlluminationMethod 1,r.ReflectionMethod 1,r.Lumen.Reflections.Allow 1,r.Shadow.Virtual.Enable 1,r.VolumetricCloud 1,r.VolumetricCloud.DisableCompute 1,r.VolumetricRenderTarget 0,r.VolumetricCloud.HighQualityAerialPerspective 0,r.VolumetricFog 1,r.VolumetricFog.GridPixelSize 4,r.VolumetricFog.GridSizeZ 224,r.VolumetricFog.HistoryWeight 0.85,r.VolumetricFog.DepthDistributionScale 32,r.VolumetricFog.HistoryMissSupersampleCount 4,r.Fog.ScreenSpaceScattering 1,r.LocalFogVolume.MaxDensityIntoVolumetricFog 0.035,r.Water.SingleLayer.Reflection 1,r.BloomQuality 5,r.DepthOfFieldQuality 3,r.SSR.Quality 3,r.MotionBlurQuality 0"
+fi
 ffmpeg -nostdin -hide_banner -loglevel error -y -f rawvideo -pixel_format bgra -video_size "${width}x${height}" \
     -framerate 30 -i "$stream" -vf 'scale=in_range=full:out_color_matrix=bt709:out_range=tv,format=yuv420p' \
-    -c:v libx264 -crf 15 -preset fast -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
+    -c:v libx264 -crf 14 -preset medium -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
     -movflags +faststart "$out/$mode-partial.mp4" > "$out/$mode-encode.log" 2>&1 &
 worker=$!
 "$engine/Binaries/Mac/UnrealEditor" "$root/Aincrad.uproject" /Engine/Maps/Entry \
     -game "-SAOReel=$mode" "-SAOFrames=$frames" -SAOPipe -SAOStreamCapture -NewVisit -NoLiveCoding \
     -NoTextureStreaming -NoScreenMessages -NoSound -NoVSync -NoSplash -NoAnalytics -unattended \
     -RenderOffscreen -windowed -ForceRes "-ResX=$width" "-ResY=$height" -stdout -FullStdOutLogOutput \
-    "-ExecCmds=r.DepthOfFieldQuality 3,r.AntiAliasingMethod 2,r.MotionBlurQuality 0,r.ScreenPercentage ${SAO_SUPERSAMPLE:-120},r.SSR.Quality 3" \
-    "-abslog=$out/$mode-engine.log" > "$log" 2>&1
+    "-ExecCmds=$exec_cmds" \
+    "-abslog=$out/$mode-engine.log" > "$log" 2>&1 &
+ue_pid=$!
+# 为什么加退出看门狗：R6 实拍中 dream_vine_arch 已写出 complete=1 且 ffmpeg 收齐全部帧，
+# 但 UnrealEditor 在 PakFile 析构后卡死 6 分钟不退出，导致整条批量录制停摆。
+# 这里只在日志确认全部帧已交付之后才给 90 秒正常退出窗口，超时再结束进程；
+# 未完成的镜头绝不提前结束，避免截断成片。
+grace=0
+while kill -0 "$ue_pid" 2>/dev/null; do
+  if grep -q "SAO_CINEMA last=$frames size=${width}x${height} complete=1" "$log" 2>/dev/null; then
+    (( grace += 2 ))
+    if (( grace >= 90 )); then
+      print -u2 "UE 已交付全部帧但 90 秒内未退出，结束进程 $ue_pid"
+      kill "$ue_pid" 2>/dev/null || true
+      sleep 3
+      kill -9 "$ue_pid" 2>/dev/null || true
+      break
+    fi
+  fi
+  sleep 2
+done
+wait "$ue_pid" 2>/dev/null || true
 grep -q "SAO_CINEMA last=$frames size=${width}x${height} complete=1" "$log" || { tail -18 "$log";exit 3; }
 if grep -Eq 'Failed to compile Material /Game/Runtime/|Fatal error:|Assertion failed:' "$log";then
     grep -E 'Failed to compile Material /Game/Runtime/|Fatal error:|Assertion failed:' "$log";exit 4

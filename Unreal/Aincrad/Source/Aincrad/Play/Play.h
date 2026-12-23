@@ -1,5 +1,6 @@
 #pragma once
 #include "Hands.h"
+#include "WorldDestruction.h"
 #include "../Wear/Protection.h"
 #include <deque>
 #include <string_view>
@@ -220,6 +221,15 @@ struct Sim {
     int spreads=0;
     Boar boar{};
     Weather weather{};
+    // 尾部追加可破坏世界与年轮生长树轻量状态：Session::history 快照会直接整份拷贝，
+    // 按下 8 键时溯即可原生倒放断树接桩、年轮回退、藤蔓收回、土坑合拢与碎岩归位。
+    // Save.cpp 采用显式字段序列化，故此处追加不影响既有 v6 存档格式兼容。
+    std::vector<flora::LivingTreeState> trees;
+    std::vector<destruct::SoilCrater> craters;
+    std::vector<destruct::RockCluster> rocks;
+    std::vector<destruct::RockDebris> debris;
+    std::vector<destruct::GrowthVine> vines;
+    uint32_t nextMagicId = 1;
     int cell(V point)const;
     Surface at(V point)const;
     bool water(V point)const;
@@ -329,6 +339,11 @@ struct Session {
     bool save(std::vector<uint8_t>& bytes)const;
     bool load(const std::vector<uint8_t>& bytes);
     std::string summary()const;
+    // 实机可破坏世界（树/土/山体）与年轮生长/时间魔法推进接口（实现于 Sorcery.cpp）。
+    void stepWorldMagic(double dt);
+    bool applyTimeGrowAt(V center,double radius,double deltaYears);
+    bool applyBloomGrowthAt(V center,double radius,V lightBias,double dt=1.0);
+    int cleaveTreesAndRocks(V start,V r0,V r1);
 };
 void initialState(Sim& s);
 V closest(V point,V a,V b);

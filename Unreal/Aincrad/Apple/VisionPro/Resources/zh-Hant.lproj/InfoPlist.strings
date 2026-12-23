@@ -1,5 +1,5 @@
 "NSHandsTrackingUsageDescription" = "在原野中用手拿取物品、施法、格擋和觸碰選單。";
-"NSWorldSensingUsageDescription" = "追蹤頭戴裝置與虛擬場景的相對位置，讓手和物品對齊。";
+"NSWorldSensingUsageDescription" = "允許感知周圍空間的表面和佈局。";
 "NSAccessoryTrackingUsageDescription" = "追蹤已配對的空間控制器，用於瞄準和操作物品。";
-"NSMicrophoneUsageDescription" = "僅在啟用語音啟動或持杖語音施法時聆聽口令。";
-"NSSpeechRecognitionUsageDescription" = "在裝置上辨識啟動口令、法術名稱和發射指令。不授權仍可用手勢操作。";
+"NSMicrophoneUsageDescription" = "用於語音測試、啟動和持杖施法。";
+"NSSpeechRecognitionUsageDescription" = "辨識測試文字和遊戲口令。預設在裝置上辨識，允許連網後音訊可能傳送給 Apple。";

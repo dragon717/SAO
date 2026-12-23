@@ -14,8 +14,8 @@ Godot 4.8 单人原型。默认从第一层南端的转移门广场进入。沿�
 
 - **资产 GM**。双击 [启动资产GM.command](启动资产GM.command)，从「角色」看双版环拍、静止灰模和动作。
 
-- **Mac 影视实机试验**。双击 [启动游戏（影视实机）.command](启动游戏（影视实机）.command)，按 1920 × 1080 启动 Metal Mobile 独立实例，命令行加 `--qhd` 可试 1440p。从广场东侧石碑去市集，走近水果摊。[光照做法和验收](docs/浮游城/市集实时光照.md)
-- **Mac 桌面**。双击 [启动游戏（平面游戏）.command](启动游戏（平面游戏）.command)。
+- **Mac 影视实机试验**。运行 `./启动游戏.command --film`，按 1920 × 1080 启动 Metal Mobile 独立实例，追加 `--qhd` 可试 1440p。从广场东侧石碑去市集，走近水果摊。[光照做法和验收](docs/浮游城/市集实时光照.md)
+- **Mac 桌面**。双击 [启动游戏.command](启动游戏.command)。
 - **Windows 桌面**。把整个工程解压到本地目录，双击 [tools/launch/windows/启动游戏（平面游戏）.cmd](tools/launch/windows/启动游戏（平面游戏）.cmd)。脚本使用 Windows PowerShell，按系统架构选择引擎。
 - **Vision Pro 全沉浸 VR**。先完成下面的头显配对和首次签名配置，再在 Mac 双击 [启动VisionPro-VR.command](启动VisionPro-VR.command)。它会识别可用的真机、编译签名、安装，然后重新打开头显上的 SAO。
 
@@ -165,12 +165,12 @@ Mac 上游戏窗口不在前台时，`python3 -B tools/launch/capture.py live` �
 从项目根目录验证。前两项按项目设置载入当前主场景，第三项在 Mac 的图形渲染器中拍摄入口、NPC、街道和观景台。后面三项用保留的 Meadow 测试场景单独检查共享控制器。
 
 ```zsh
-./启动游戏（平面游戏）.command --headless --fixed-fps 60 --script tests/aincrad_play.gd
-./启动游戏（平面游戏）.command --headless --fixed-fps 60 --script tests/aincrad_xr.gd
+./启动游戏.command --headless --fixed-fps 60 --script tests/aincrad_play.gd
+./启动游戏.command --headless --fixed-fps 60 --script tests/aincrad_xr.gd
 python3 -B tools/launch/capture.py aincrad --out build/check/aincrad
-./启动游戏（平面游戏）.command --headless --fixed-fps 60 --script tests/sandbox.gd
-./启动游戏（平面游戏）.command --headless --fixed-fps 60 --script tests/xr_controls.gd
-./启动游戏（平面游戏）.command --headless --fixed-fps 60 --script tests/sorcery.gd
+./启动游戏.command --headless --fixed-fps 60 --script tests/sandbox.gd
+./启动游戏.command --headless --fixed-fps 60 --script tests/xr_controls.gd
+./启动游戏.command --headless --fixed-fps 60 --script tests/sorcery.gd
 ```
 
 ## 参考与范围

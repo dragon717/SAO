@@ -11,6 +11,14 @@
 #include "Components/PointLightComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
+#if !AINCRAD_VISIONOS
+#include "Components/VolumetricCloudComponent.h"
+#include "Components/LocalFogVolumeComponent.h"
+#include "Components/RectLightComponent.h"
+#include "Components/SpotLightComponent.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#endif
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -35,6 +43,7 @@
 #include "People/Grove.h"
 #include "People/Tour.h"
 #include "People/Trade.h"
+#include "People/TownLife.h"
 #include "Play/Combustion.h"
 #include "Play/Storm.h"
 #include "People/ActionTake.h"
@@ -45,13 +54,15 @@
 #endif
 #include "Play/StageInput.h"
 #include "Play/PlayerLook.h"
+#include "Play/LivingVine.h"
 #include "Spatial/Finish.h"
+#include "Spatial/Climate.h"
 
 #if AINCRAD_VISIONOS
 #include "Vision/FieldState.h"
 #endif
 namespace field=ain::play;
-namespace {struct FResidentScene;struct FSAOReel;struct FFieldDressing;}
+namespace {struct FResidentScene;struct FSAOReel;struct FFieldDressing;struct FDreamLighting;struct FMagicPlayShow;}
 struct FFieldRuntime
 {
 #if AINCRAD_VISIONOS
@@ -74,6 +85,12 @@ struct FFieldRuntime
     field::Session Game;
     TSharedPtr<FResidentScene> People;
     TSharedPtr<FFieldDressing> Dressing;
+#if !AINCRAD_VISIONOS
+    // Mac 次世代大气、体积云雾、飞瀑水幕与三大电影布光控制器（VisionOS 路径严格隔离）
+    TSharedPtr<FDreamLighting> DreamLight;
+    // 实机可破坏世界（树/土/山体）与年轮生长/时间魔法独立动态渲染器（不碰静态 SETTLED 区块）
+    TSharedPtr<FMagicPlayShow> MagicShow;
+#endif
 #if PLATFORM_MAC && !UE_BUILD_SHIPPING
     TSharedPtr<FSAOReel> Reel;
 #endif
@@ -138,14 +155,16 @@ void Triangle(FProcMeshSection& Buffer,const ain::Tri& T,int Shade,ain::V offset
     float rough=.676f;
     using namespace ain::play::dye;
     switch(Shade){
-        case Grass:surface=5;repeat=4.8;rough=.91f;break;
+        // 地表草甸与湖岸湿草统一映射至草岩图集槽位 5，配合 M_Land 顶点色表达干湿色差。
+        case Grass:surface=5;repeat=5.2;rough=.90f;break;
+        case 29:surface=5;repeat=4.4;rough=.84f;break; // Finish::Spring（湖岸湿润草滩）
         case Setts:surface=1;repeat=2.46;break;
         case Marble:case Chalk:case Stone:surface=2;repeat=3.4;break;
         case Wall:case Terra:surface=6;repeat=3.38;break;
-        case Sand:case Dirt:surface=8;repeat=2.8;break;
+        case Sand:case Dirt:surface=8;repeat=3.2;rough=.88f;break;
         case Brass:case DarkGold:case Iron:case Steel:case Silver:case Gold:surface=3;repeat=1.16;break;
         case Wood:case Grain:case Bark:case BarkFace:surface=7;repeat=2.16;break;
-        case Rough:case Basalt:case Slate:surface=4;repeat=2.43;break;
+        case Rough:case Basalt:case Slate:surface=4;repeat=3.1;rough=.86f;break;
         default:break;
     }
     Vert.UV1=FVector2D(surface,rough);
@@ -245,6 +264,10 @@ void ReplaceInk(UTexture2D* Panel,const field::Interface& UI,const field::Sessio
 #include "People/Residents.inl"
 #include "People/Embers.inl"
 #include "People/Dressing.inl"
+#if !AINCRAD_VISIONOS
+#include "People/DreamLighting.inl"
+#include "People/MagicPlayShow.inl"
+#endif
 #if PLATFORM_MAC && !UE_BUILD_SHIPPING
 #include "People/Reel.inl"
 #endif
@@ -359,7 +382,7 @@ void AFieldPawn::BeginPlay(){
         L.Dressing=MakeShared<FFieldDressing>();
         if(!L.People->Open(Stage) || !L.Dressing->Open(Stage)){L.Reel->Finish(false);return;}
         Surfaces=L.Dressing->Ground.Get();
-    }else
+    }else if(!L.Reel)
 #endif
     BuildFields(Stage,Finish,L.Base);
 #endif
@@ -388,10 +411,11 @@ void AFieldPawn::BeginPlay(){
     auto* Fill=Fixture<USkyLightComponent>(Stage);Fill->SetCastShadows(false);
     Fill->SetIntensity(1.01f);Fill->SetWorldLocation({0,0,700});
 #if !AINCRAD_VISIONOS
-    Fixture<USkyAtmosphereComponent>(Stage);
-    auto* Bounce=Fixture<UDirectionalLightComponent>(Stage);
-    Bounce->SetWorldRotation({-23.,-112.,0});Bounce->SetIntensity(1.43f);
-    Bounce->SetLightColor(FLinearColor(.62,.76,1));Bounce->SetCastShadows(false);
+    auto* SkyAtmo=Fixture<USkyAtmosphereComponent>(Stage);
+    L.DreamLight=MakeShared<FDreamLighting>();
+    L.DreamLight->Init(Stage,KeyLight,Fill,SkyAtmo,Eyes);
+    L.MagicShow=MakeShared<FMagicPlayShow>();
+    L.MagicShow->Init(Stage,L.Dressing?L.Dressing->RealLeaf.Get():nullptr,Finish);
 #else
     // Do not bake black cubemaps while the entry shell is loading.
     KeyLight->SetDynamicShadowDistanceMovableLight(1900.f);
@@ -401,37 +425,47 @@ void AFieldPawn::BeginPlay(){
 #endif
 #if PLATFORM_MAC && !UE_BUILD_SHIPPING
     if(L.Reel){
-        // Portrait lighting is confined to the offline camera. Spatial play
-        // uses the ordinary field light and never receives scripted motion.
-        auto* haze=Fixture<UExponentialHeightFogComponent>(Stage);
-        haze->SetFogDensity(.009f);haze->SetStartDistance(1450.f);
-        auto* Key=Fixture<UDirectionalLightComponent>(Stage);
-        Key->SetWorldRotation(FRotator(-29.,-35.,0));Key->SetIntensity(1.19f);
-        Key->SetLightColor(FLinearColor(1.,.847,.72));Key->SetCastShadows(false);
-        Fill->SetIntensity(.85f);
-        KeyLight->SetDynamicShadowDistanceMovableLight(9200.f);
-        auto& post=Eyes->PostProcessSettings;
-        post.bOverride_VignetteIntensity=true;post.VignetteIntensity=.31f;
-        post.bOverride_AutoExposureMethod=true;post.AutoExposureMethod=AEM_Manual;
-        post.bOverride_AutoExposureBias=true;post.AutoExposureBias=-1.08f;
-        post.bOverride_AutoExposureApplyPhysicalCameraExposure=true;
-        post.AutoExposureApplyPhysicalCameraExposure=false;
-        post.bOverride_ColorSaturation=true;
-        post.ColorSaturation=FVector4(1.,.99,1.,.96);
-        post.bOverride_DepthOfFieldFocalDistance=true;
-        post.bOverride_DepthOfFieldFstop=true;
-        post.bOverride_DepthOfFieldSensorWidth=true;post.DepthOfFieldSensorWidth=36.f;
-        Eyes->PostProcessBlendWeight=1.f;
+        // 仅非梦幻旧镜头保留历史基线曝光与补光，确保回归零漂移；
+        // 梦幻分镜（dream_* / f1_*）完全交由 FDreamLighting 按黄金晨曦/翡翠正午/紫罗兰黄昏精准掌控。
+        if(!L.Reel->IsDreamTake()){
+            auto* Key=Fixture<UDirectionalLightComponent>(Stage);
+            Key->SetWorldRotation(FRotator(-29.,-35.,0));Key->SetIntensity(1.19f);
+            Key->SetLightColor(FLinearColor(1.,.847,.72));Key->SetCastShadows(false);
+            Fill->SetIntensity(.85f);
+            KeyLight->SetDynamicShadowDistanceMovableLight(9200.f);
+            auto& post=Eyes->PostProcessSettings;
+            post.bOverride_VignetteIntensity=true;post.VignetteIntensity=.31f;
+            post.bOverride_AutoExposureMethod=true;post.AutoExposureMethod=AEM_Manual;
+            post.bOverride_AutoExposureBias=true;post.AutoExposureBias=-1.08f;
+            post.bOverride_AutoExposureApplyPhysicalCameraExposure=true;
+            post.AutoExposureApplyPhysicalCameraExposure=false;
+            post.bOverride_ColorSaturation=true;
+            post.ColorSaturation=FVector4(1.,.99,1.,.96);
+            post.bOverride_DepthOfFieldFocalDistance=true;
+            post.bOverride_DepthOfFieldFstop=true;
+            post.bOverride_DepthOfFieldSensorWidth=true;post.DepthOfFieldSensorWidth=36.f;
+            Eyes->PostProcessBlendWeight=1.f;
+        }else{
+            auto& post=Eyes->PostProcessSettings;
+            post.bOverride_DepthOfFieldFocalDistance=true;
+            post.bOverride_DepthOfFieldFstop=true;
+            post.bOverride_DepthOfFieldSensorWidth=true;post.DepthOfFieldSensorWidth=36.f;
+            Eyes->PostProcessBlendWeight=1.f;
+        }
 #if WITH_EDITOR
         FAssetCompilingManager::Get().FinishAllCompilation();
 #endif
+    }else if(L.DreamLight){
+        // 桌面互动游玩默认开启翡翠正午，让玩家打开即进入次世代梦幻大气与水体体验。
+        L.DreamLight->ApplyMood(EDreamMood::EmeraldNoon,0.0,L.Game.head()+field::origin,L.Dressing.Get());
     }
 #endif
     FCoreDelegates::ApplicationWillDeactivateDelegate.AddUObject(this,&AFieldPawn::Suspend);
     FCoreDelegates::ApplicationHasReactivatedDelegate.AddUObject(this,&AFieldPawn::Resume);
     FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this,&AFieldPawn::Suspend);
     FCoreDelegates::ApplicationHasEnteredForegroundDelegate.AddUObject(this,&AFieldPawn::Resume);
-    L.UI.draw(L.Game);ApplyPose();Compose();
+    L.UI.draw(L.Game);ApplyPose();
+    Compose();
 #if !AINCRAD_VISIONOS
     Fill->RecaptureSky();
 #endif
@@ -477,7 +511,12 @@ void AFieldPawn::Desktop(float Dt,APlayerController* PC){
     if(pressed(EKeys::E))C.interact=true;
     const FKey Digits[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine,EKeys::Zero};
     for(int32 I=0;I<10;I++)if(pressed(Digits[I])){
-        C.choose=I;C.book=S.page==field::Page::Arts?field::Tool::Sword:field::Tool::Spell;
+        if(I==3 && (key(EKeys::LeftShift)||key(EKeys::RightShift))){
+            // Shift+4 触发独立时间催熟魔法：令前方范围内的活树年轮暴长并抽枝成参天古木。
+            S.applyTimeGrowAt(S.feet()+field::heading(S.player.yaw)*6.0,11.0,22.0);
+        }else{
+            C.choose=I;C.book=S.page==field::Page::Arts?field::Tool::Sword:field::Tool::Spell;
+        }
     }
     if(!Menu){
         C.press=leftMouse||pressed(EKeys::F);
@@ -532,7 +571,10 @@ void AFieldPawn::Tick(float DeltaSeconds){
     if(L.Reel){
         PC->bShowMouseCursor=false;
         L.Reel->Render(this,Eyes,Actors,Glass,L);
-        KeyLight->SetIntensity(float(5.73-4.41*L.Game.sim.weather.shade()));
+        // 梦幻时段激活时由 FDreamLighting 掌控主阳强度，禁止旧逻辑用 5.73 硬覆盖。
+        if(!L.DreamLight || !L.DreamLight->IsDreamActive()){
+            KeyLight->SetIntensity(float(5.73-4.41*L.Game.sim.weather.shade()));
+        }
         return;
     }
 #endif
@@ -706,7 +748,15 @@ void AFieldPawn::Compose(){
             L.NextPaint=S.elapsed+(animated?.033:.088);
         }
     }
-    KeyLight->SetIntensity(float(5.73-4.41*S.sim.weather.shade()));
+    if(!L.DreamLight || !L.DreamLight->IsDreamActive()){
+        KeyLight->SetIntensity(float(5.73-4.41*S.sim.weather.shade()));
+    }else{
+        // 桌面互动模式下每帧更新动态路灯吸附与天光重捕获状态
+        L.DreamLight->ApplyMood(L.DreamLight->CurrentMood,S.elapsed,S.head()+field::origin,L.Dressing.Get());
+    }
+    if(L.MagicShow){
+        L.MagicShow->Sync(S,L.Dressing?L.Dressing->RealLeaf.Get():nullptr,Finish);
+    }
 #if !UE_BUILD_SHIPPING && PLATFORM_MAC
     if(L.VerifyLens){
         using namespace SAOOptics;

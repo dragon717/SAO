@@ -1,0 +1,24 @@
+{
+  "asset": {"version": "2.0", "generator": "SAO_R8_HeroTrees"},
+  "scene": 0,
+  "scenes": [{"nodes": [0]}],
+  "nodes": [{"mesh": 0, "name": "SM_R8_Broadleaf_Leaves"}],
+  "buffers": [{"uri": "SM_R8_Broadleaf_Leaves.bin", "byteLength": 1075200}],
+  "bufferViews": [
+    {"buffer": 0, "byteOffset": 0, "byteLength": 201600, "target": 34962},
+    {"buffer": 0, "byteOffset": 201600, "byteLength": 201600, "target": 34962},
+    {"buffer": 0, "byteOffset": 403200, "byteLength": 268800, "target": 34962},
+    {"buffer": 0, "byteOffset": 672000, "byteLength": 134400, "target": 34962},
+    {"buffer": 0, "byteOffset": 806400, "byteLength": 67200, "target": 34962},
+    {"buffer": 0, "byteOffset": 873600, "byteLength": 201600, "target": 34963}
+  ],
+  "accessors": [
+    {"bufferView": 0, "componentType": 5126, "count": 16800, "type": "VEC3", "min": [-2.358309, 2.272412, -2.149249], "max": [3.201292, 6.138092, 3.624278]},
+    {"bufferView": 1, "componentType": 5126, "count": 16800, "type": "VEC3"},
+    {"bufferView": 2, "componentType": 5126, "count": 16800, "type": "VEC4"},
+    {"bufferView": 3, "componentType": 5126, "count": 16800, "type": "VEC2"},
+    {"bufferView": 4, "componentType": 5121, "normalized": true, "count": 16800, "type": "VEC4"},
+    {"bufferView": 5, "componentType": 5125, "count": 50400, "type": "SCALAR"}
+  ],
+  "meshes": [{"name": "SM_R8_Broadleaf_Leaves", "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "TANGENT": 2, "TEXCOORD_0": 3, "COLOR_0": 4}, "indices": 5}]}]
+}

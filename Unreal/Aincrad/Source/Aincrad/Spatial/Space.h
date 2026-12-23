@@ -24,15 +24,15 @@ inline double length(V a){return std::sqrt(dot(a,a));}
 inline V unit(V a){double n=length(a); return n>1e-12?a/n:V{};}
 struct Floor { int number; double radius,z,clear; };
 struct Tri { V a,b,c; double tone; };
-// Half-open ranges refer only to decorative paint. The world and its collision index stay intact.
-struct PlantRange { size_t first,end; V position; double height,yaw; int species; };
+// 装饰植被的半开区间与生态元数据；不影响世界几何与碰撞索引，供 RegionsTool 离线烘焙到 Plants.bin。
+struct PlantRange { size_t first,end; V position; double height,yaw; int species; uint32_t meta=0; };
 struct Part {
     std::string name;
     int floor;
     std::vector<Tri> tris;
     std::vector<PlantRange> plants{};
-    void plant(size_t first,V p,double h,double yaw,int species){
-        plants.push_back({first,tris.size(),p,h,yaw,species});
+    void plant(size_t first,V p,double h,double yaw,int species,uint32_t meta=0){
+        plants.push_back({first,tris.size(),p,h,yaw,species,meta});
     }
 };
 struct FaceRef { int part,index; };
@@ -70,6 +70,8 @@ void buildStair(World&);
 void buildCraft(World&);
 void buildContext(World&);
 void buildEnvelope(World& w);
+// 在道路与路肩地编完成后，统一由生态植被管线按气候/坡度/道路退让生成多层群落。
+void buildFlora(World& w);
 void build(World& w);
 Player spawn();
 bool canStand(const World&,const Player&,V candidateFoot);

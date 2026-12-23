@@ -1,0 +1,20 @@
+{
+  "asset": {"version": "2.0", "generator": "export_r8_vines_proxy"},
+  "scene": 0,
+  "scenes": [{"nodes": [0]}],
+  "nodes": [{"name": "StoneProxy_L5Arch", "mesh": 0}],
+  "buffers": [{"uri": "StoneProxy_L5Arch.bin", "byteLength": 139968}],
+  "bufferViews": [
+    {"buffer": 0, "byteOffset": 0, "byteLength": 44208, "target": 34962},
+    {"buffer": 0, "byteOffset": 44208, "byteLength": 44208, "target": 34962},
+    {"buffer": 0, "byteOffset": 88416, "byteLength": 29472, "target": 34962},
+    {"buffer": 0, "byteOffset": 117888, "byteLength": 22080, "target": 34963}
+  ],
+  "accessors": [
+    {"bufferView": 0, "componentType": 5126, "count": 3684, "type": "VEC3", "min": [-6.150000,-0.350000,-1.854560], "max": [6.150000,6.144163,1.854560]},
+    {"bufferView": 1, "componentType": 5126, "count": 3684, "type": "VEC3"},
+    {"bufferView": 2, "componentType": 5126, "count": 3684, "type": "VEC2"},
+    {"bufferView": 3, "componentType": 5125, "count": 5520, "type": "SCALAR"}
+  ],
+  "meshes": [{"name": "StoneProxy_L5Arch", "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2}, "indices": 3}]}]
+}

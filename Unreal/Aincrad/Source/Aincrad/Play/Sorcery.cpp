@@ -3,6 +3,180 @@
 #include "LegacySpell.h"
 #include "BladeBrush.h"
 namespace ain::play {
+void Session::stepWorldMagic(double dt){
+    if(!std::isfinite(dt) || dt<=0.)return;
+    // 1. 监听长蓄力发射的三颗陨星撞击瞬间（因不改动 Clock.cpp/Matter.cpp，在此处以飞行剩余时间触发弹坑与碎岩）。
+    for(const auto& bolt:sim.bolts){
+        if(bolt.element!=Element::Meteor)continue;
+        if(bolt.age+dt+1.e-8<bolt.delay+bolt.duration)continue;
+        // 去重：若同落点 0.25m 内 0.15s 刚生成过弹坑则跳过，避免 90Hz 子步重复炸坑。
+        bool dup=false;
+        for(const auto& c:sim.craters){
+            if(std::abs(sim.now-c.createdAt)<.15 && length(flat(c.center-bolt.end))<.25){dup=true;break;}
+        }
+        if(!dup){
+            const V hit=flat(bolt.end)+Z*bolt.end.z;
+            destruct::carveCraterAndRock(sim.craters,sim.rocks,sim.debris,sim.trees,
+                hit,2.4+1.1*bolt.power,.65+.55*bolt.power,sim.now,true);
+        }
+    }
+    // 2. 推进活树倾倒刚体、震颤与生长脉冲衰减。
+    for(auto& tr:sim.trees){
+        const double beforeImpact=tr.fallImpact;
+        flora::stepLivingTree(tr,dt);
+        if(beforeImpact<.05 && tr.fallImpact>=.25){
+            // 树冠重重砸地扬尘并触发木头闷响事件。
+            emit(Sound::Timber,tr.rootPos+tr.fallDir*std::max(1.5,flora::treeHeightOf(tr.genome)*.5),
+                std::clamp(tr.fallImpact,.35,1.0),int(tr.treeId),Element::Physical);
+        }
+    }
+    // 3. 推进碎岩刚体与实时含 SoilCrater 凹坑地表碰撞。
+    if(!sim.debris.empty()){
+        // 以弹坑/岩块附近地表基准 Z 为参考（无坑时回退 0），保证高海拔地区演示也可准确落地弹坑底部。
+        auto refGround=[this](double x,double y){
+            double bestZ=0., bestD=1.e9;
+            for(const auto& c:sim.craters){
+                const double d=std::hypot(x-c.center.x,y-c.center.y);
+                if(d<bestD){bestD=d;bestZ=c.center.z;}
+            }
+            for(const auto& rk:sim.rocks){
+                const double d=std::hypot(x-rk.center.x,y-rk.center.y);
+                if(d<bestD){bestD=d;bestZ=rk.center.z;}
+            }
+            return bestZ;
+        };
+        destruct::stepRockDebris(sim.debris,dt,sim.craters,refGround);
+    }
+}
+bool Session::applyTimeGrowAt(V center,double radius,double deltaYears){
+    bool touched=false;
+    for(auto& tr:sim.trees){
+        if(length(flat(tr.rootPos-center))>radius)continue;
+        const bool wasSevered=tr.severed;
+        flora::applyTimeMagic(tr,deltaYears);
+        if(wasSevered && !tr.severed){
+            emit(Sound::Restore,tr.rootPos+Z*1.2,.62,int(tr.treeId),Element::Time);
+        }
+        touched=true;
+    }
+    for(auto& v:sim.vines){
+        if(length(flat(v.rootPos-center))>radius)continue;
+        v.ageYears=flora::clampTree(v.ageYears+deltaYears*.4,.5,120.);
+        v.growth=flora::clampTree(v.growth+deltaYears*.025,0.,1.);
+        touched=true;
+    }
+    if(touched && deltaYears>0.)emit(Sound::Flower,center,.55,-1,Element::Time);
+    return touched;
+}
+bool Session::applyBloomGrowthAt(V center,double radius,V lightBias,double dt){
+    bool any=false;
+    // 1. 先催生范围内所有已存在活树与绑定爬山虎藤蔓。
+    for(auto& tr:sim.trees){
+        if(length(flat(tr.rootPos-center))>radius)continue;
+        flora::applyGrowthMagic(tr,1.0,lightBias,dt);
+        any=true;
+        for(auto& v:sim.vines){
+            if(v.hostTreeId==tr.treeId){
+                v.growth=flora::clampTree(v.growth+dt*.58,0.,1.);
+                v.ageYears=flora::clampTree(v.ageYears+dt*6.,.5,120.);
+                v.hostRadius=std::max(.12,flora::trunkBaseRadius(tr.genome)*.96);
+            }
+        }
+    }
+    // 2. 推动范围内已萌发的藤蔓攀爬，若岩石尚无藤蔓则自动缠绕新爬山虎。
+    for(auto& v:sim.vines){
+        if(length(flat(v.rootPos-center))<=radius){
+            v.growth=flora::clampTree(v.growth+dt*.58,0.,1.);
+            v.ageYears=flora::clampTree(v.ageYears+dt*6.,.5,120.);
+            any=true;
+        }
+    }
+    for(const auto& rk:sim.rocks){
+        if(length(flat(rk.center-center))>radius)continue;
+        bool hasVine=false;
+        for(const auto& v:sim.vines)if(length(flat(v.rootPos-rk.center))<1.2){hasVine=true;break;}
+        if(!hasVine && sim.vines.size()<destruct::kMaxGrowthVines){
+            destruct::GrowthVine gv;
+            gv.vineId=sim.nextMagicId++;
+            gv.rootPos=rk.center;
+            gv.hostRadius=std::max(.45,std::max(rk.halfSize.x,rk.halfSize.y)*.86);
+            gv.climbHeight=std::max(2.6,rk.halfSize.z*1.95);
+            gv.growth=.18;
+            gv.autumn=(gv.vineId%2)==0;
+            gv.seed=1700ULL+uint64_t(gv.vineId)*97ULL;
+            sim.vines.push_back(gv);
+            any=true;
+        }
+    }
+    // 3. 若落点附近较空旷且未进入池塘/保护区，则萌发 1 株新幼苗并附着嫩绿爬山虎藤蔓。
+    bool tooClose=false;
+    for(const auto& tr:sim.trees){
+        if(length(flat(tr.rootPos-center))<2.4){tooClose=true;break;}
+    }
+    if(!tooClose && sim.trees.size()<destruct::kMaxLivingTrees &&
+       !inPond(center) && !destruct::isProtectedLocalAnchor(center)){
+        flora::LivingTreeState st;
+        st.treeId=sim.nextMagicId++;
+        const uint8_t speciesPool[]={
+            uint8_t(flora::TreeSpecies::Ginkgo),
+            uint8_t(flora::TreeSpecies::Maple),
+            uint8_t(flora::TreeSpecies::Sakura),
+            uint8_t(flora::TreeSpecies::Broadleaf)
+        };
+        st.genome=flora::makeGenome(777ULL+uint64_t(st.treeId)*131ULL,
+            flora::TreeSpecies(speciesPool[st.treeId%4]),1.8);
+        st.genome.lightBias=length(lightBias)>.05?unit(lightBias):Z;
+        st.rootPos=center;
+        st.vineProgress=.15;
+        st.growthPulse=1.0;
+        sim.trees.push_back(st);
+        if(sim.vines.size()<destruct::kMaxGrowthVines){
+            destruct::GrowthVine gv;
+            gv.vineId=sim.nextMagicId++;
+            gv.rootPos=center;
+            gv.hostTreeId=st.treeId;
+            gv.hostRadius=std::max(.16,flora::trunkBaseRadius(st.genome));
+            gv.climbHeight=std::max(3.6,flora::treeHeightOf(st.genome)*.72);
+            gv.growth=.18;
+            gv.autumn=(st.treeId%2)==0;
+            gv.seed=2300ULL+uint64_t(st.treeId)*67ULL;
+            sim.vines.push_back(gv);
+        }
+        any=true;
+    }
+    return any;
+}
+int Session::cleaveTreesAndRocks(V start,V r0,V r1){
+    int affected=0;
+    for(auto& tr:sim.trees){
+        double cutH=0.;V cutN=Z,pushDir=X;
+        if(flora::wedgeHitsTree(tr,start,r0,r1,cutH,cutN,pushDir)){
+            if(flora::chopTree(tr,cutH,cutN,pushDir)){
+                emit(Sound::Timber,tr.rootPos+Z*cutH,.92,int(tr.treeId),Element::Cleave,pushDir);
+                ++affected;
+            }
+        }
+    }
+    const V axis=unit(cross(r0,r1));
+    if(length(axis)>.9){
+        const V middle=unit(r0+r1);
+        for(auto& rk:sim.rocks){
+            const V disp=rk.center+Z*rk.halfSize.z*.5-start;
+            const double d=std::abs(dot(disp,axis));
+            const double span=std::max({rk.halfSize.x,rk.halfSize.y,rk.halfSize.z});
+            if(d<span*1.15 && length(disp)<36. && dot(r0+r1,disp)>0.){
+                rk.sliced=true;
+                rk.sliceNormal=axis.z<0.?-axis:axis;
+                rk.damage=std::clamp(rk.damage+.45,0.,1.);
+                destruct::spawnRockDebris(sim.debris,rk.center+Z*rk.halfSize.z*.6,
+                    unit(middle+axis*.6),8,1.0,false,rk.seed+uint32_t(sim.debris.size()+1));
+                emit(Sound::Stone,rk.center+Z*rk.halfSize.z*.5,.85,int(rk.rockId),Element::Cleave,axis);
+                ++affected;
+            }
+        }
+    }
+    return affected;
+}
 namespace {
 using namespace dye;
 constexpr double tau=2*pi;

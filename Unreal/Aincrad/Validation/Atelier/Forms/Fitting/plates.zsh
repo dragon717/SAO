@@ -12,7 +12,7 @@ flags=(-std=c++17 -O3 -ffp-contract=off -Wall -Wextra -Werror -DAINCRAD_VISIONOS
 clang++ "${flags[@]}" -fobjc-arc -c "$here/src/Colour.mm" -o Colour.o
 clang++ "${flags[@]}" -c "$src/Spatial/Space.cpp" -o Space.o
 clang++ "${flags[@]}" -c "$src/Play/Draw.cpp" -o Draw.o
-for tool in TravelerProof EyesProof ArmoryProof HandProof GazeFilm;do
+for tool in TravelerProof EyesProof ArmoryProof HandProof ResidentsProof GazeFilm;do
     clang++ "${flags[@]}" "$here/src/$tool.cpp" Colour.o Draw.o Space.o -Wl,-dead_strip \
         -framework Foundation -framework Metal -framework CoreText -framework CoreGraphics -framework ImageIO -o "$tool"
     if [[ "$tool" != GazeFilm ]];then "./$tool" "$root/Art/People" "$tool";fi

@@ -23,6 +23,7 @@ struct Cutter {
     Finish hide{0x603e2d,.59f}, dark{0x392922,.65f}, welt{0x956641,.54f},
            steel{0x889095,.36f,.88f}, brass{0xb4945c,.42f,.8f},
            iron{0x485158,.45f,.74f}, wool{0x202d39}, shirt{0xbba37b}, skirt{0x32625e};
+    bool bespoke=false,withApron=true,withPouch=true;
     // Tangents from the actual cut include pleats and folds. Average the duplicate UV seam.
     template<class F> void cut(int n,int m,Finish mat,F point,bool wrap=true){
         auto first=uint32_t(mesh.vertices.size());
@@ -56,8 +57,10 @@ struct Cutter {
     }
     void dress(){
         bool lady=role==1,smith=role==2,guard=!role;
-        if(lady)wool=shirt;
-        if(smith){wool={0x776955};hide={0x54392a,.68f};}
+        if(!bespoke){
+            if(lady)wool=shirt;
+            if(smith){wool={0x776955};hide={0x54392a,.68f};}
+        }
         const Basis C=p.chest,P=p.pelvis;
         int N=fine?40:(lady?20:16),L=fine?18:(lady?11:8);
         // Natural waist is the datum shared by the coat, apron and belt.
@@ -84,6 +87,10 @@ struct Cutter {
             if(!guard)local.z+=.017*x*x*exp(-58*(t-.77)*(t-.77));
             return center+between(P.world(local),C.world(local),h)*s;
         };
+        if(!bespoke)standardUpper(body,N,C,guard,lady,smith);
+        lower(body,guard,lady,smith,N,L,C,P,W,width,depth);
+    }
+    template<class Surface>void standardUpper(Surface body,int N,Basis C,bool guard,bool lady,bool smith){
         cut(N,fine?24:8,wool,[&](double u,double t){return body(2*pi*u,guard?t*.934:t*.855,0);});
         auto strip=[&](double start,double end,double half,Finish mat,double lift){
             cut(fine?6:2,fine?16:8,mat,[&](double u,double t){
@@ -190,6 +197,8 @@ struct Cutter {
                 return between(wrap(a,.827),p.eyes+p.skull.world({.039*cos(a),-.084+.035*sin(a),-.134})*s,v);
             });
         }
+    }
+    template<class Surface>void lower(Surface body,bool guard,bool lady,bool smith,int N,int L,Basis C,Basis P,V W,double width,double depth){
         // Linen breeches continue over the hips and meet the waistband under the coat.
         cut(N,6,Finish{0x403b37},[&](double u,double v){
             double a=2*pi*u,r=.002+.998*std::min(1.,sqrt(v*3.8));
@@ -268,6 +277,7 @@ struct Cutter {
                 cut(sections,fine?16:7,skirt,[&](double u,double v){return hem(2*pi*u,v,0);});
                 cut(sections,2,Finish{0x224542},[&](double u,double v){return hem(2*pi*u,.032*v,.003);});
             }
+            if(withApron){
             auto apron=[&](double u,double v,double off){
                 double x=1-2*u,f=1-v;
                 if(lady)return hem(pi*.5-x*(1.16-.3*f),.146+.854*v,.015+off);
@@ -295,6 +305,7 @@ struct Cutter {
                 cut(13,8,dark,[&](double u,double v){return apron(.17+.34*u,.38+.287*v+.016*u,.004+.009*sin(pi*u)*v);},false);
                 cut(13,2,welt,[&](double u,double v){return apron(.17+.34*u,.65+.015*v+.016*u,.005+.009*sin(pi*u));},false);
                 for(double u:{.19,.49})pad(apron(u,.638+.016*u,.009),P,.006,.004,.006,brass);
+            }
             }
         }
         auto belt=[&](double a,double t,double off){
@@ -324,6 +335,7 @@ struct Cutter {
         }
         rod(buckle-P.x*(s*.04),buckle+P.x*(s*.009),.003,brass);
         double ba=2.66;
+        if(withPouch){
         Basis bagB{P.x*sin(ba)-P.y*cos(ba),P.x*cos(ba)+P.y*sin(ba),P.z};
         V bag=belt(ba,0,.044)-P.z*(.052*s);
         pad(bag,bagB,.079,.038,.065,hide,.48,12);
@@ -336,6 +348,7 @@ struct Cutter {
             }
         }
         pad(bag+bagB.y*(.054*s),bagB,.009,.005,.009,brass);
+        }
         for(int i=0;i<2;++i){
 
             V A=p.ankle[i],K=p.knee[i],H=p.thigh[i],S=p.shoulder[i],E=p.elbow[i],R=p.wrist[i];
@@ -415,7 +428,8 @@ struct Cutter {
             Basis cuff=orient(fore,transported);
             auto sleeve=[&](double a,double t,double off){
                 double q=smooth((t-.79)/.42);
-                V center=t<1?between(R,E,t):between(E,S,t-1);
+                double along=bespoke && t>1.88?1.88+.177*smooth((t-1.88)/.44):t;
+                V center=t<1?between(R,E,t):between(E,S,along-1);
                 double w=lady?.90:smith?1.02:.98;
                 double r=t<1?.041+.021*sin(t*2.66):.052+.023*smooth((t-1)/.84);
                 r+=.006*exp(-42*(t-1.59)*(t-1.59))+.006*exp(-60*(t-.75)*(t-.75));
@@ -425,9 +439,10 @@ struct Cutter {
                     (.002+.004*crease)*sin(23*t+2.4*sin(2*a+t)+i)+.002*crease*sin(47*t+sin(3*a))
                     +.005*sin(5*a+t*7)*sin(3*t);
                 r=(r+wrinkle*(t<1?.47:1))*w+off;
+                if(bespoke)r*=1.-(guard?.164:.266)*smooth((t-1.1)/.7);
                 if(t>1.94)r*=sqrt(std::max(.0001,1-pow((t-1.94)/.38,2)));
                 Basis curve=orient(unit(between(fore,upper,q)),between(cuff.x,arm.x,q));
-                center=center+((p.neck-S)*.50-C.z*(.012*s))*smooth((t-1.80)/.52);
+                center=center+((p.neck-S)*(bespoke?.37:.50)-C.z*(.012*s))*smooth((t-1.80)/.52);
                 return center+curve.world({r*cos(a)*.96,r*sin(a)*(1+.085*sin(t*3)),0})*s;
             };
             cut(L,fine?39:15,wool,[&](double u,double t){return sleeve(2*pi*u,t*2.25+.07,0);});

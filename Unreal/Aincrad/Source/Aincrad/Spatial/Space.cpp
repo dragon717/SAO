@@ -93,6 +93,8 @@ void build(World& w) {
     buildStair(w);
     buildCraft(w);
     frontier::buildVerge(w);
+    // 在地形、道路与路肩全部生成完毕后再构建生态植被群落，确保避让与贴地高度精确一致。
+    buildFlora(w);
     indexSpace(w);
 }
 } // namespace ain

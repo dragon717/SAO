@@ -6,7 +6,6 @@
 #include "Play/GlassStatusInk.h"
 #include "Play/Avatar.h"
 #import "IOS/IOSAppDelegate.h"
-#import <AVFAudio/AVFAudio.h>
 #include <atomic>
 #include <deque>
 #endif
@@ -72,12 +71,6 @@ void speakSpells(bool enabled){
     dispatch_async(dispatch_get_main_queue(),^{
         if(!enabled){XRVoice(0);return;}
         if(!Running)return;
-        NSError* problem=nil;
-        AVAudioSession* audio=[AVAudioSession sharedInstance];
-        if(![audio setCategory:AVAudioSessionCategoryPlayAndRecord mode:AVAudioSessionModeDefault options:0 error:&problem] ||
-           ![audio setActive:YES error:&problem]){
-            Receive(6,4,1,nullptr);return;
-        }
         XRVoice(2);
     });
 }
@@ -102,15 +95,7 @@ void endNative(){
 }
 void listenNative(bool enabled){
     dispatch_async(dispatch_get_main_queue(),^{
-        if(enabled){
-            if(!Running)return;
-            AVAudioSession* audio=[AVAudioSession sharedInstance];
-            NSError* problem=nil;
-            if(![audio setCategory:AVAudioSessionCategoryPlayAndRecord mode:AVAudioSessionModeDefault options:0 error:&problem] ||
-               ![audio setActive:YES error:&problem]){
-                Receive(5,0,4,nullptr);return;
-            }
-        }
+        if(enabled && !Running)return;
         XRVoice(enabled?1:0);
     });
 }

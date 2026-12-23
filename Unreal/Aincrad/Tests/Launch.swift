@@ -49,6 +49,15 @@ import Foundation
                 let table = try dictionary(locale.appendingPathComponent(name + ".strings"))
                 precondition(name == "HUD" ? table.count >= 50 : table.count >= (name == "InfoPlist" ? 5 : 12))
                 precondition(table.values.allSatisfy {!$0.isEmpty && !$0.contains("SwiftMain") && !$0.contains("Waiting for configuration")})
+                if name == "Localizable" {
+                    for key in ["title","hover","mic","speech","world","ask","system","online","privacy","test","local","empty"] {
+                        precondition(table["access." + key] != nil, "Missing access.\(key) in \(lang)")
+                    }
+                } else if name == "InfoPlist" {
+                    for key in ["Microphone","SpeechRecognition","WorldSensing"] {
+                        precondition(table["NS" + key + "UsageDescription"] != nil)
+                    }
+                }
                 if let english = catalogs["en/"+name] {
                     precondition(Set(table.keys) == Set(english.keys))
                     for (key,value) in table {

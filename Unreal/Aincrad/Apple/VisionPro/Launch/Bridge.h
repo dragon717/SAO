@@ -10,6 +10,7 @@ extern "C" {
 #endif
 bool SAOStartEngine(void);
 void SAOAttachLayer(CP_OBJECT_cp_layer_renderer *layer);
+void XRVoice(int32_t enabled);
 void SAOSceneChanged(int phase);
 #ifdef __cplusplus
 }

@@ -53,11 +53,11 @@
 	<key>NSHandsTrackingUsageDescription</key>
 	<string>在原野里用手抓取物品、施法、格挡和触碰菜单。</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>仅在启用语音启动或持杖语音施法时听取口令。</string>
+	<string>用于语音试音、启动和持杖施法。</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>在设备上识别启动口令、法术名和发射指令。不授权仍可用手势操作。</string>
+	<string>识别试音文字和游戏口令。默认在设备上识别，允许联网后音频可能发送给 Apple。</string>
 	<key>NSWorldSensingUsageDescription</key>
-	<string>跟踪头显与虚拟场景的空间位置，保持手与物体对齐。</string>
+	<string>允许感知周围空间的表面和布局。</string>
 	<key>UERequiresFullScreen</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

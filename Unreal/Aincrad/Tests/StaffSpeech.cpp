@@ -63,6 +63,12 @@ int main(){
                 if(d.release){assert(k>=hz*1.65-1.);++releases;}
             }
             assert(releases==(which==0?1:0));
+            if(which==2){
+                Command retry;retry.physical=retry.gripped=true;
+                assert(v.failed && v.apply(s,retry,true)==0);
+                retry.gripped=false;v.apply(s,retry,false);
+                retry.gripped=true;assert(v.apply(s,retry,true)==1);
+            }
         }
     }
     std::cout<<"PASS local speech: all 10 names, explicit release, cancellation, no speech without consent and grip, 30/60/90/120 Hz\n";

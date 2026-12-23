@@ -56,14 +56,59 @@ class Regions {
     std::vector<region_file::Facet> solids;
     std::vector<std::pair<double,int>> wanted;
     V centre{},last{},velocity{};
-    bool indexed=false,started=false;
+    bool indexed=false,started=false,locked=false;
     size_t visual=0;
     template<class T> bool load(const region_file::RegionPage& page,std::vector<T>& buffer){
         buffer.resize(page.count);
         size_t bytes=page.count*sizeof(T);
         return readAt(page.offset,buffer.data(),bytes) && region_file::digest(buffer.data(),bytes)==page.checksum;
     }
+    template<class Add>
+    bool loadVisualPage(int id,Add&& add){
+        using namespace region_file;
+        const RegionPage& p=pages[id];
+        if(!load(p,paint))return false;
+        output.clear();
+        for(auto& f:paint){
+            output.push_back({{f.a.vec(),f.b.vec(),f.c.vec(),f.tone},f.shade});
+        }
+        add(id,p.kind!=Ground && p.kind!=Slab && p.kind!=Grass,output);
+        live[id]=1;
+        return true;
+    }
 public:
+    // R4 确定性加载锁：一旦锁定（locked=true），已装载区块进入永久稳态（SETTLED），
+    // 禁止在视野内执行 drop 卸载或随相机朝向随机逐帧增删页，彻底消除闪烁与 Pop-in。
+    void setLocked(bool on){ locked=on; }
+    bool isLocked()const{ return locked; }
+    size_t pageCount()const{ return pages.size(); }
+    size_t visualStart()const{ return visual; }
+    const region_file::RegionPage& pageInfo(size_t i)const{ return pages[i]; }
+    bool isPageLive(size_t i)const{ return i<live.size() && live[i]!=0; }
+    // R4 确定性全视域一次性预装：在电影开拍第 0 帧之前或《起始之城》全息展开之前，
+    // 按【世界坐标米】锚点（与 RegionPage::box 及 tick() 的 eye 参数严格同系！切勿再减 origin）
+    // 一次性将范围内的全部最终稳态几何页装载完毕并可选直接锁定，杜绝“边走边补、随机蹦出”。
+    template<class Add>
+    bool preloadSphere(V anchor,double detailRadiusM,double groundRadiusM,Add&& add,int* outAdded=nullptr,bool lockAfter=true){
+        using namespace region_file;
+        if(!readAt || !(length(anchor)<1e6))return false;
+        int added=0;
+        for(size_t i=visual;i<pages.size();i++){
+            if(live[i])continue;
+            const RegionPage& p=pages[i];
+            const double dist=length(p.box.delta(anchor));
+            bool want=(p.kind==Slab || p.kind==Skyline);
+            if(p.kind==Ground) want=want || dist<=groundRadiusM;
+            else if(p.kind==Structure || p.kind==Detail || p.kind==Leaves || p.kind==Grass)
+                want=want || dist<=detailRadiusM;
+            if(!want)continue;
+            if(!loadVisualPage(int(i),add))return false;
+            ++added;
+        }
+        if(lockAfter)locked=true;
+        if(outAdded)*outAdded=added;
+        return true;
+    }
     // Use a fresh instance per scene. Reader must remain valid for its entire lifetime.
     bool open(uint64_t bytes,Reader reader){
         using namespace region_file;
@@ -115,6 +160,9 @@ public:
     bool tick(V eye,V forward,double dt,Add&& add,Drop&& drop,int budget=6000,bool cinematic=false){
         using namespace region_file;
         if(!readAt || !(length(eye)<1e6) || !(length(forward)<1e6))return false;
+        // R4 稳态锁：一旦锁定为 SETTLED，严禁在镜头内执行任何新增、卸载或随机增删页操作，
+        // 保证已渲染完成的世界画面 100% 稳定零闪烁、零 Pop-in。
+        if(locked)return true;
         V motion=eye-last;
         if(started && dt>0 && dt<.5 && length(motion)<4.){
             velocity=velocity+(clampLength(motion/dt,8.)-velocity)*(1.-std::exp(-dt*6.));
@@ -152,13 +200,8 @@ public:
             int id=item.second;
             const RegionPage& p=pages[id];
             if(int(p.count)>budget || (!cinematic && adds>=16))break;
-            if(!load(p,paint))return false;
-            output.clear();
-            for(auto& f:paint){
-                output.push_back({{f.a.vec(),f.b.vec(),f.c.vec(),f.tone},f.shade});
-            }
-            add(id,p.kind!=Ground && p.kind!=Slab && p.kind!=Grass,output);
-            live[id]=1;budget-=int(p.count);++adds;
+            if(!loadVisualPage(id,add))return false;
+            budget-=int(p.count);++adds;
         }
         return true;
     }

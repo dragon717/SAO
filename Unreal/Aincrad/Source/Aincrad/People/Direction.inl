@@ -1,12 +1,37 @@
 // Member functions of FSAOReel. Only this offline camera owns authored cuts.
 // They never change the orientation of a headset on the player.
+bool IsFloor1Panorama()const{
+    return Scene==TEXT("f1_bird_to_eye")||Scene==TEXT("f1_long_to_close")||Scene==TEXT("f1_closeup_360");
+}
+bool IsDreamTake()const{
+    return Scene==TEXT("dream_dawn")||Scene==TEXT("dream_water")||Scene==TEXT("dream_mountain")||
+        Scene==TEXT("dream_twilight")||Scene==TEXT("dream_panoramic")||Scene==TEXT("dream_materialize")||
+        Scene==TEXT("dream_godrays")||Scene==TEXT("dream_vine_arch")||Scene==TEXT("dream_river_falls")||
+        Scene==TEXT("dream_maple_ginkgo")||Scene==TEXT("dream_magic_play")||IsFloor1Panorama();
+}
 bool IsGameplay()const{
     return SpellTake(Scene)!=ain::visit::Action::Recall || Scene==TEXT("roll") || Scene==TEXT("tether") || Scene==TEXT("fight") ||
         Scene==TEXT("cut") || Scene==TEXT("meteor") || Scene==TEXT("storm") ||
         Scene==TEXT("loot") || Scene==TEXT("recall")||Scene==TEXT("forge")||
         Scene==TEXT("mug") || Scene==TEXT("stills") || Scene==TEXT("market")||
-        Scene==TEXT("saber")||Scene==TEXT("wrist")||Scene==TEXT("clock")||Scene==TEXT("ascent")||Scene==TEXT("bristle");
+        Scene==TEXT("saber")||Scene==TEXT("wrist")||Scene==TEXT("neighbors")||Scene==TEXT("clock")||Scene==TEXT("ascent")||Scene==TEXT("bristle")||
+        Scene==TEXT("biome_road")||Scene==TEXT("biome_cliff")||Scene==TEXT("biome_forest")||Scene==TEXT("biome_glide")||
+        IsDreamTake();
 }
+#if !AINCRAD_VISIONOS
+EDreamMood DreamMoodFor(const FString& id)const{
+    // 按 R6 120 分 8 支电影分镜映射对应大气光照时段（保留 R5 旧镜头名兼容）：
+    // dream_materialize 切换为 GoldenDawn，令暖金晨光与电光青/鎏金双色扫波形成更震撼的视觉对比；
+    // dream_magic_play 采用 GoldenDawn，斜照晨曦凸显年轮凹凸、藤蔓蜡质高光与焦土弹坑土垄层次。
+    if(id==TEXT("dream_dawn")||id==TEXT("dream_panoramic")||id==TEXT("dream_materialize")||
+       id==TEXT("dream_godrays")||id==TEXT("dream_maple_ginkgo")||id==TEXT("dream_magic_play")||
+       IsFloor1Panorama())return EDreamMood::GoldenDawn;
+    if(id==TEXT("dream_water")||id==TEXT("dream_mountain")||id==TEXT("dream_vine_arch")||
+       id==TEXT("dream_river_falls"))return EDreamMood::EmeraldNoon;
+    if(id==TEXT("dream_twilight"))return EDreamMood::VioletTwilight;
+    return EDreamMood::Standard;
+}
+#endif
 ain::visit::Action SpellTake(const FString& id)const{
     using A=ain::visit::Action;
     if(id==TEXT("fire"))return A::Fire;
@@ -110,6 +135,368 @@ void Shoot(FFieldRuntime& L,field::Model& live,ain::V& eye,ain::V& target,double
         s.elapsed=s.sim.now=t;
         s.player.foot=V{eye.x+origin.x,eye.y+origin.y,ain::levelRise};
         s.player.eyeZ=eye.z+origin.z;
+        return;
+    }
+    if(IsDreamTake()){
+        // 梦幻国度 5 支电影级 1080p 分镜：全部基于 Geography.h 单一真值高度场与七大地标冻结坐标，
+        // 严格保证相机高于地表/水面零穿模，且全程 Z <= 86m 防止触发 94m 二层底板封顶遮挡云海。
+        const double dur=std::max(1.,double(std::max(1,Total-1))/double(std::max(1,Rate)));
+        const double p=sat(t/dur);
+        const double u=smooth(p);
+        // 星落溪流与碧潭水面高于河床（碧潭水面 8.2m、河床仅 4.2m），只取 field() 会让贴水机位沉入水下，
+        // 因此在河道半宽内取水面高度作为安全地表。
+        auto surfaceZ=[](double wx,double wy){
+            double z=std::max(ain::land::field(wx,wy),3.10);
+            const auto rq=ain::land::riverQuery(wx,wy);
+            if(rq.dist<rq.halfWidth+2.)z=std::max(z,rq.waterZ);
+            // R6.5 修复 dream_twilight f198 贴地穿帮：跨过 L2 石拱桥时必须叠加 bridgeDeckZ 标高（7.8m），
+            // 否则 surfaceZ 只取水面 4.3m 会导致镜头紧贴桥面青石板仅 30cm。
+            if(std::abs(wx-ain::land::bridgeCenterX)<ain::land::bridgeHalfW+1.5 &&
+               std::abs(wy-ain::land::bridgeCenterY)<=ain::land::bridgeHalfSpan+1.5){
+                z=std::max(z,ain::land::bridgeDeckZ(wy));
+            }
+            return z;
+        };
+        // 分段平滑路径插值器，用于长曲线低空滑翔/俯冲，消除折角顿挫并维持 TSR 历史帧稳定。
+        auto spline4=[](double s,V p0,V p1,V p2,V p3){
+            const double q=sat(s);
+            const double o=1.-q;
+            return p0*(o*o*o)+p1*(3.*o*o*q)+p2*(3.*o*q*q)+p3*(q*q*q);
+        };
+        V worldEye{},worldLook{};
+        if(shot==TEXT("f1_bird_to_eye")){
+            // 一层全景第一步（20s / 600f）：鸟瞰图顺滑俯冲转为玩家平视镜头。
+            // 起点 (-128,-2958,84) 严格低于 94m 二层底板，横览三段瀑布→大 S 弯星落溪→全 R8 彩林→三孔拱桥→翡翠湖与湖心塔；
+            // 终点落至湖畔开阔草坪 (246,-2715) 眼高 1.85m，平视东北侧逆光下的 R8 英雄红枫/密银杏/绕背藤灯组与湖心塔倒影。
+            const double hz=ain::land::field(265.,-2700.);
+            worldEye=spline4(u,
+                V{-128.,-2958.,84.0},
+                V{ 18.,-2892.,56.0},
+                V{164.,-2790.,24.0},
+                V{246.,-2715.,surfaceZ(246.,-2715.)+1.85});
+            worldEye.z=std::clamp(std::max(worldEye.z,surfaceZ(worldEye.x,worldEye.y)+1.70),4.6,86.0);
+            worldLook=spline4(u,
+                V{168.,-2805.,10.0},
+                V{245.,-2720.,8.0},
+                V{264.,-2702.,hz+4.0},
+                V{266.5,-2699.,hz+2.95});
+            fov=66.-10.*u;
+        }else if(shot==TEXT("f1_long_to_close")){
+            // 一层全景第二步（20s / 600f）：长远镜头指数等速推进至 R8 英雄红枫微距特写。
+            // 起点在开阔翡翠湖面上空 (382,-2608,16.5) 距英雄组 148.8m 零树障，背湖望岸串联整片一层 R8 彩林与远山；
+            // 采用指数距离插值 r(u)=r0*(r1/r0)^u 避免线性推进前慢后猛，终帧精确落在半径 3.85m 衔接第三步 360° 环绕。
+            const V heroPos{265.,-2700.,ain::land::field(265.,-2700.)};
+            const V focus{heroPos.x,heroPos.y,heroPos.z+3.25};
+            const V dirStart=ain::unit(V{382.-heroPos.x,-2608.-heroPos.y,0.});
+            const double r0=std::hypot(382.-heroPos.x,-2608.-heroPos.y);
+            const double r1=3.85;
+            const double r=r0*std::pow(r1/r0,u);
+            const double lift=13.1*(1.-u)*(1.-u)+0.25;
+            worldEye=V{heroPos.x+dirStart.x*r,heroPos.y+dirStart.y*r,heroPos.z+3.25+lift};
+            worldEye.z=std::max(worldEye.z,surfaceZ(worldEye.x,worldEye.y)+1.50);
+            worldLook=focus+V{0.,0.,2.2*(1.-u)*(1.-u)};
+            fov=54.-8.*u;
+        }else if(shot==TEXT("f1_closeup_360")){
+            // 一层全景第三步（20s / 600f）：以 R8 英雄红枫树冠与叶柄为圆心平滑 360° 特写环绕。
+            // 起始角与第二步终帧严格一致零跳切；环绕至西南侧时东北朝阳逆透五裂叶脉，
+            // 同时在四周背景完整转动呈现翡翠湖、湖心塔、全 R8 彩林、加密银杏与绕背藤灯。
+            const V heroPos{265.,-2700.,ain::land::field(265.,-2700.)};
+            const V focus{heroPos.x,heroPos.y,heroPos.z+3.25};
+            const double a0=std::atan2(-2608.-heroPos.y,382.-heroPos.x);
+            const double ang=a0+2.*ain::pi*p;
+            const double r=3.85-0.30*std::sin(p*2.*ain::pi);
+            const double dz=0.25+0.42*std::sin(p*2.*ain::pi);
+            worldEye=V{focus.x+std::cos(ang)*r,focus.y+std::sin(ang)*r,focus.z+dz};
+            worldEye.z=std::max(worldEye.z,surfaceZ(worldEye.x,worldEye.y)+1.35);
+            worldLook=focus;
+            fov=46.;
+        }else if(shot==TEXT("dream_godrays")){
+            // R7 镜头 2（GoldenDawn，180f，toSun=(+0.669,+0.693,+0.267) 东北 44°）：
+            // 略微靠古道西侧推进并微右眺，利用左侧红枫暗树干形成非对称暗框前景，
+            // 让东北晨曦在右前 30.8°~35.8°（3D 33.5°~37.5°）黄金侧逆光锥内斜穿银杏/樱花林窗，
+            // 把真实 Froxel 体积光柱、光斑池、灯柱爬山虎与磨损青石板及远方三孔拱桥一次收尽（Plants.bin 实测 worstClear=7.78m、los=0）。
+            const double wy=-2976.+138.*u;
+            const double wx=ain::land::axis(wy)-1.85+2.5*smooth((p-.22)/.65);
+            const double lift=1.66+0.42*smooth((p-.48)/.52);
+            worldEye={wx,wy,surfaceZ(wx,wy)+lift};
+            const double ly=wy+34.+18.*smooth((p-.30)/.70);
+            const double lx=ain::land::axis(ly)+1.85+0.9*std::sin(p*ain::pi);
+            const double lookLift=1.60+1.90*smooth((p-.22)/.58);
+            worldLook={lx,ly,surfaceZ(lx,ly)+lookLift};
+            fov=58.+3.*u;
+        }else if(shot==TEXT("dream_vine_arch")){
+            // R7 镜头 3（EmeraldNoon，180f，toSun=(-0.679,+0.611,+0.407) 西北 48°）：
+            // 站位较 R6.5 适度向东偏南外收，将视线与太阳夹角精准扩至左前 31.2°~37.3°（3D 36.7°~43.6°），
+            // 避免拱门正面全背光死黑，令西北阳光斜穿 L5 巨石拱门洞口打亮大片爬山虎藤帘边缘与真实体积光柱，
+            // 并保持主副浮空岛群完整同框（Plants.bin 实测 worstClear=24.34m、los=0）。
+            worldEye=spline4(u,
+                V{-116.,372.,47.0},
+                V{-122.,396.,48.2},
+                V{-129.,422.,49.2},
+                V{-134.,442.,49.8});
+            worldEye.z=std::clamp(std::max(worldEye.z,surfaceZ(worldEye.x,worldEye.y)+12.0),24.0,85.0);
+            worldLook=spline4(u,
+                V{-144.,520.,46.0},
+                V{-150.,530.,48.5},
+                V{-162.,556.,53.5},
+                V{-184.,608.,59.0});
+            fov=60.-4.*u;
+        }else if(shot==TEXT("dream_river_falls")){
+            // R7 镜头 4（EmeraldNoon，210f，toSun=(-0.679,+0.611,+0.407) 西北 48°）：
+            // 彻底根治 R6.5 后半段偏离至 71°/87° 侧光及终点被河岸树顶遮挡的两大硬伤：
+            // 全程保持在溪谷南偏东向西北俯瞰，将太阳锁在右前 24.5°~29.7°（3D 35.6°~59.1°）通透逆侧光锥内；
+            // 起帧低悬碧潭仰拍上瀑/中瀑双叠、爬山虎分水礁与迎光闪耀水雾，后段平滑拔高至 41.5m 俯收大 S 弯侵蚀河岸与下瀑跌水（worstClear=7.90m）。
+            worldEye=spline4(u,
+                V{-22.,-2864.,15.2},
+                V{16.,-2876.,34.5},
+                V{72.,-2874.,41.0},
+                V{112.,-2864.,41.5});
+            worldEye.z=std::max(worldEye.z,surfaceZ(worldEye.x,worldEye.y)+6.0);
+            worldLook=spline4(u,
+                V{-66.,-2854.,17.0},
+                V{-40.,-2857.,12.5},
+                V{12.,-2853.,8.2},
+                V{48.,-2850.,7.0});
+            fov=62.-2.*u;
+        }else if(shot==TEXT("dream_maple_ginkgo")){
+            // R7 镜头 5（GoldenDawn，180f，toSun=(+0.669,+0.693,+0.267) 东北 44°）：
+            // 彻底修正 R6.5 水平仅 0.3°~25.6° 正对太阳造成的发灰背阴死闷感：
+            // 航线沿彩林西南上空稳健向北偏东滑翔，令东北晨曦从右前 34.5°~37.2°（3D 45.2°~45.8°）黄金侧逆光锥斜切树海，
+            // 彻底打透银杏纯金扇叶与鸡爪槭红枫的 MSM_TwoSidedFoliage 次表面散射（Plants.bin 实测 worstClear=7.06m）。
+            worldEye=spline4(u,
+                V{108.,-2972.,31.5},
+                V{92.,-2946.,32.5},
+                V{72.,-2920.,33.5},
+                V{52.,-2896.,34.5});
+            worldEye.z=std::clamp(std::max(worldEye.z,surfaceZ(worldEye.x,worldEye.y)+14.0),24.0,85.0);
+            worldLook=spline4(u,
+                V{118.,-2888.,14.5},
+                V{102.,-2862.,14.0},
+                V{84.,-2836.,13.5},
+                V{66.,-2812.,13.0});
+            fov=58.+2.*u;
+        }else if(shot==TEXT("dream_magic_play")){
+            // R6 镜头 8（GoldenDawn，240f / 8.0s）：直接委派 MagicPlayShow.inl 驱动实机互动闭环：
+            // 0..2s 雷闪断树与 36 轮偏心年轮特写 → 2..4.2s 生长藤蔓与时间催生参天银杏/红枫 →
+            // 4.2..6s 炎爆弹坑与翻滚碎岩 → 6..8s 真 8 键时溯完美复原。
+#if !AINCRAD_VISIONOS
+            if(L.MagicShow && L.MagicShow->StepMagicShowcase(s,t,dur,eye,target,fov))return;
+#endif
+            // 兜底机位同步迁至 R7 受光草坪舞台 (178, -2858) 的东偏南清晰受光侧
+            worldEye=V{189.4,-2860.6,11.8};
+            worldLook=V{177.8,-2856.8,8.9};
+            fov=58.;
+        }else if(shot==TEXT("dream_dawn")){
+            // 镜头 1（黄金晨曦）：沿 L1 樱金林冠青石古道（y: -2985 -> -2830）推进至 L2 三孔拱桥中央，
+            // R5 盲审发现旧 lift 在 f165..169 提前抬升至 4.69m 扎进桥头下垂樱花冠（MAD=39.58），
+            // 现改为拱廊内贴 1.55m 优雅低轨穿过花瀑穹顶，仅在驶出树冠进入开阔桥面（p>0.74）后再缓缓抬升亮出晨雾湖景。
+            const double wy=-2985.+155.*u;
+            const double wx=ain::land::axis(wy)-1.8+3.2*smooth((p-.20)/.62);
+            const double lift=1.55+1.65*smooth((p-.74)/.26);
+            worldEye={wx,wy,surfaceZ(wx,wy)+lift};
+            const double ly=wy+46.+16.*smooth((p-.35)/.65);
+            const double lx=ain::land::axis(ly)+1.2*std::sin(p*ain::pi);
+            const double lookLift=3.8-0.9*smooth((p-.70)/.30);
+            worldLook={lx,ly,surfaceZ(lx,ly)+lookLift};
+            fov=58.+4.*u;
+        }else if(shot==TEXT("dream_water")){
+            // 镜头 2（翡翠正午）：全程严格保持在星落溪河道内部无树净空航线滑行（实测 maxRivD/hw<=0.67、距高大乔木>=11.7m），
+            // R5 盲审发现旧 worldLook 由西向东直线穿过机位正下方导致 f090 低头直盯岸边泥石（MAD=46.75）；
+            // 现将中间控制点向北侧外弧展开（f090 水平视距>=42m、柔和俯角 -11°），丝滑衔接飞瀑→樱金河谷→三孔拱桥→翡翠湖湾。
+            worldEye=spline4(u,
+                V{-14.,-2860.,14.8},
+                V{38.,-2846.,18.5},
+                V{126.,-2824.,20.5},
+                V{256.,-2802.,19.0});
+            worldEye.z=std::max(worldEye.z,surfaceZ(worldEye.x,worldEye.y)+3.2);
+            worldLook=spline4(u,
+                V{-58.,-2860.,18.5},
+                V{42.,-2772.,12.5},
+                V{196.,-2796.,8.0},
+                V{345.,-2690.,5.2});
+            fov=59.+4.*u;
+        }else if(shot==TEXT("dream_mountain")){
+            // 镜头 3（雄奇山川）：沿中部山谷东侧高台恢弘横移推升，
+            // 同框呈现构造山脊、苔藓绝壁、L5 天穹巨石拱门（{-145,520,48}）、
+            // L6 浮空晶石群岛（主岛 {-240,660,74} 与副岛）以及翻涌银边多重散射体积云海。
+            worldEye=spline4(u,
+                V{54.,305.,52.0},
+                V{44.,435.,61.0},
+                V{18.,560.,68.0},
+                V{-32.,652.,74.0});
+            worldEye.z=std::clamp(std::max(worldEye.z,surfaceZ(worldEye.x,worldEye.y)+12.0),16.0,85.0);
+            worldLook=spline4(u,
+                V{-145.,515.,46.0},
+                V{-158.,548.,54.0},
+                V{-195.,612.,63.0},
+                V{-228.,658.,68.0});
+            fov=62.-6.*u;
+        }else if(shot==TEXT("dream_twilight")){
+            // 镜头 4（紫罗兰星辉黄昏）：紫金落霞 + 幽蓝巨月双天体！
+            // 沿 L1/L7 秘境低轨滑行至开阔 L2 星落青石拱桥（y: -2945 -> -2832），
+            // R5 盲审发现 f046 附近右侧下垂樱枝轻掠镜头；现微降拱廊内 lift 至 1.50m 并更居中滑行，
+            // 仅在出拱廊（p>0.72）后平稳抬升至 3.3m 收束于暖金石桥与紫罗兰晚霞。
+            // R6 镜头 6（VioletTwilight，210f）：极致冷暖多重打光 + 暖金桥灯湿润石砖倒影 +
+            // 爬山虎拱桥 + 荧光蕈与 3D 萤火虫。提高低轨基准至 1.66m 避免前景樱枝擦镜，收束于拱桥暖金倒影。
+            const double wy=-2938.+112.*u;
+            const double wx=ain::land::axis(wy)-0.9+2.0*smooth((p-.26)/.62);
+            const double lift=1.66+1.84*smooth((p-.68)/.32);
+            worldEye={wx,wy,surfaceZ(wx,wy)+lift};
+            const double ly=wy+34.+18.*u;
+            const double lx=ain::land::axis(ly)+1.2*std::sin(p*ain::pi);
+            const double lookLift=2.0+1.8*smooth((p-.52)/.48);
+            worldLook={lx,ly,surfaceZ(lx,ly)+lookLift};
+            fov=56.;
+        }else if(shot==TEXT("dream_materialize")){
+            // R6 镜头 1（dream_materialize，GoldenDawn，240f / 8.0s）：
+            // 开阔高台俯瞰机位（完全高于林冠零树叶糊脸），晨光金辉斜映远方三孔拱桥、
+            // 蜿蜒星落溪流、彩林与翡翠湖湾，由青蓝全息网格经双色光带指数缓出推扫 52->4800m 后锁死稳态。
+            worldEye=spline4(u,
+                V{122.,-2928.,34.0},
+                V{132.,-2910.,36.0},
+                V{146.,-2888.,37.5},
+                V{160.,-2866.,39.0});
+            worldEye.z=std::max(worldEye.z,surfaceZ(worldEye.x,worldEye.y)+14.0);
+            worldLook=spline4(u,
+                V{162.,-2818.,8.5},
+                V{178.,-2798.,7.5},
+                V{205.,-2765.,6.0},
+                V{240.,-2725.,5.0});
+            fov=62.;
+        }else{
+            // R7 镜头 7（dream_panoramic 云海俯冲全览，GoldenDawn，240f / 8.0s 一镜到底）：
+            // 彻底修正 R6.5 水平仅 0.3°~10.5° 直怼太阳造成的白屏致盲与湖面死耀斑：
+            // 将俯冲弧线偏东展开并收束于湖湾北岸斜望湖心塔 (674,-2503)，使东北晨曦稳定落于左前 27.7°~33.8°（3D 32.7°~54.1°）侧逆光锥，
+            // 同时完整串联 3 段瀑布、爬山虎三孔拱桥、翡翠湖金波与清晰塔身倒影（Plants.bin 实测 worstClear=14.73m）。
+            worldEye=spline4(u,
+                V{-182.,-2886.,82.0},
+                V{-40.,-2878.,60.0},
+                V{140.,-2796.,40.0},
+                V{314.,-2620.,36.0});
+            worldEye.z=std::clamp(std::max(worldEye.z,surfaceZ(worldEye.x,worldEye.y)+8.5),12.0,86.0);
+            worldLook=spline4(u,
+                V{-62.,-2860.,18.0},
+                V{82.,-2834.,10.0},
+                V{246.,-2760.,7.0},
+                V{674.,-2503.,24.0});
+            fov=66.-5.*u;
+        }
+        eye=worldEye-origin;
+        target=worldLook-origin;
+        s.elapsed=s.sim.now=t;
+        // 同步玩家足底与视角朝向，驱动 Regions 地块流送与 Dressing 植被高模按当前机位实时加载。
+        s.player.foot=V{worldEye.x,worldEye.y,ain::land::field(worldEye.x,worldEye.y)};
+        s.player.eyeZ=worldEye.z;
+        const V dir=worldLook-worldEye;
+        s.player.yaw=std::atan2(dir.x,dir.y);
+        s.player.pitch=std::atan2(dir.z,std::max(1e-4,ain::length(flat(dir))));
+        return;
+    }
+    if(shot==TEXT("biome_road")||shot==TEXT("biome_cliff")||shot==TEXT("biome_forest")||shot==TEXT("biome_glide")){
+        // 生态地编 1080p 专项验收镜头：直接采样 Geography.h 单真值高度场与主路轴线，
+        // 保证相机始终位于地表与湖面之上且零穿模，同时同步 player.foot 驱动分页流送。
+        const double dur=std::max(1.,double(std::max(1,Total-1))/double(std::max(1,Rate)));
+        const double p=sat(t/dur);
+        const double u=smooth(p);
+        auto surfaceZ=[](double wx,double wy){return std::max(ain::land::field(wx,wy),3.05);};
+        V worldEye{},worldLook{};
+        if(shot==TEXT("biome_road")){
+            // 镜头一：主干道与岔路 0（林间猎径，路口 (45.65,-3350) 向东延伸）交汇段，
+            // 前半段贴近东侧路肩看车辙/碎石/坡坎/路缘野草，中后段抬升并转向东侧俯视 Y 型路口汇入。
+            const double wy=-3405.+115.*u;
+            const double wx=ain::land::axis(wy)-2.2+6.4*smooth((p-.28)/.58);
+            const double lift=1.55+3.15*smooth((p-.46)/.50);
+            const double gz=surfaceZ(wx,wy);
+            worldEye={wx,wy,gz+lift};
+            const double ly=wy+32.+10.*smooth((p-.35)/.55);
+            const double spurSwing=18.5*smooth((p-.24)/.46)*(1.-.38*smooth((p-.76)/.24));
+            const double lx=ain::land::axis(ly)+spurSwing;
+            worldLook={lx,ly,surfaceZ(lx,ly)+1.15-.35*smooth((p-.55)/.45)};
+            fov=62.+6.*u;
+        }else if(shot==TEXT("biome_cliff")){
+            // 镜头二：中部山谷高峰与 3D 陡坡崖岩段（y≈280→820），高台侧移环扫西侧构造脊线、
+            // 侵蚀沟谷与露岩分层，后段兼顾东侧背风干坡雨影分带。
+            const double wy=290.+490.*u;
+            const double wx=ain::land::axis(wy)+34.-56.*smooth((p-.12)/.82);
+            const double gz=surfaceZ(wx,wy);
+            const double aheadZ=surfaceZ(wx-24.,wy+45.);
+            const double camZ=std::max(gz+17.+7.5*u,aheadZ+7.5);
+            worldEye={wx,wy,camZ};
+            const double ly=wy+120.-35.*smooth((p-.55)/.45);
+            const double lx=ain::land::axis(ly)-135.+210.*smooth((p-.58)/.42);
+            worldLook={lx,ly,surfaceZ(lx,ly)+6.5};
+            fov=64.-5.*u;
+        }else if(shot==TEXT("biome_forest")){
+            // 镜头三：湖湾南侧岔路 1 周边（y≈-2672→-2560，x≈196→234），抬升至 2.4m→4.2m 越过岸边巨石，
+            // 同框呈现前景湿地芦苇与野花草甸、左侧阔叶/混交林冠与林下灌木苔石、以及右前方开阔湖面，
+            // 后 2.5s 近稳镜凝视以清晰检验分级风动与草甸风浪。
+            const double moveU=smooth(sat(t/4.5));
+            const double holdU=sat((t-4.5)/2.5);
+            const double wy=-2672.+108.*moveU+2.5*holdU;
+            const double wx=196.+36.*moveU+0.8*holdU;
+            const double gz=surfaceZ(wx,wy);
+            const double lift=2.35+1.85*moveU+0.10*std::sin(holdU*ain::pi);
+            worldEye={wx,wy,gz+lift};
+            const double ly=wy+38.+10.*moveU;
+            const double lx=wx-18.+40.*smooth(sat((t-1.2)/3.5));
+            worldLook={lx,ly,surfaceZ(lx,ly)+1.9+0.4*moveU};
+            fov=62.;
+        }else{
+            // 镜头四（biome_glide）：高空航拍湖湾栈桥与林带，中段俯冲切入中部山谷主干道，
+            // 后段眼高巡游检验双尺度抗平铺、远中近植被 LOD 过渡与道路连续性。
+            const double wy=-2650.+3070.*u;
+            const double dive=smooth((p-.36)/.34);
+            const double wx=ain::land::axis(wy)+175.*(1.-dive)+3.5*std::sin(p*ain::pi*2.)*dive;
+            const double gz=surfaceZ(wx,wy);
+            const double safeCrest=std::max(gz,surfaceZ(wx,wy+35.));
+            const double alt=56.*(1.-dive)+2.7*dive;
+            worldEye={wx,wy,std::max(gz+alt,safeCrest+2.2)};
+            const double ly=wy+150.*(1.-dive)+42.*dive;
+            const double lx=ain::land::axis(ly)+24.*(1.-dive);
+            worldLook={lx,ly,surfaceZ(lx,ly)+2.0*(1.-dive)+1.5*dive};
+            fov=70.-6.*dive;
+        }
+        eye=worldEye-origin;
+        target=worldLook-origin;
+        s.elapsed=s.sim.now=t;
+        // 同步玩家足底与朝向到当前世界坐标，让 Regions 与 Dressing 按实时机位分页流送。
+        s.player.foot=V{worldEye.x,worldEye.y,ain::land::field(worldEye.x,worldEye.y)};
+        s.player.eyeZ=worldEye.z;
+        const V dir=worldLook-worldEye;
+        s.player.yaw=std::atan2(dir.x,dir.y);
+        s.player.pitch=std::atan2(dir.z,std::max(1e-4,ain::length(flat(dir))));
+        return;
+    }
+    if(shot==TEXT("neighbors")){
+        // Visit each real actor at their world mark. Segment boundaries get a
+        // warm frame budget before capture so temporal history cannot leak.
+        const int order[]={1,7,2,0,5,3,4,6};
+        double offset=8.*frame/std::max(8,Total);
+        int cut=std::clamp(int(offset),0,7);
+        int which=order[cut];
+        if(LastStudy!=cut){
+            people.HideAll();LastStudy=cut;Warmup=std::max(Warmup,10);
+        }
+        const double q=Total<=8?.44:offset-cut;
+        const double sceneTime=(cut*4.83+q*2.8+.277);
+        const auto actor=ain::people::town::castOrder[which];
+        V mark=ain::people::town::mark(s,which);
+        const double yaw=which==7?-2.433:which==0?1.15:which%2?-.5*ain::pi:.5*ain::pi;
+        auto heading0=heading(yaw),side=unit(cross(heading0,Z));
+        auto center=mark+Z*(1.422*ain::people::town::height(actor));
+        double distance=(cut==4||cut==7?2.14:cut==6?2.06:1.88)-(cut==4?.14:.33)*smooth(q);
+        double around=(.55-1.09*smooth(q))*(cut%2?1.:-1.);
+        if(cut==0||cut==5){around*=.51;distance-=.101;}
+        if(cut==3)around=-.69-.14*smooth(q);
+        if(cut==4)around=-.75+.46*smooth(q);
+        eye=center+heading0*distance+side*around+Z*(cut==4?.31:.154);
+        target=center+heading0*.103+Z*(cut==4?-.147:cut==6?-.103:-.022);
+        s.elapsed=s.sim.now=sceneTime;
+        s.player.foot=eye+origin-Z*1.65;s.player.eyeZ=eye.z+origin.z;
+        V ray=target-eye;
+        s.player.yaw=std::atan2(ray.x,ray.y);s.player.pitch=std::atan2(ray.z,ain::length(flat(ray)));
+        fov=56.;
+        people.Populate(s);
         return;
     }
     if(shot==TEXT("market")||shot==TEXT("forge")||shot==TEXT("clock")){

@@ -1,0 +1,20 @@
+{
+  "asset": {"version": "2.0", "generator": "export_r8_vines_proxy"},
+  "scene": 0,
+  "scenes": [{"nodes": [0]}],
+  "nodes": [{"name": "StoneProxy_L1Lamp", "mesh": 0}],
+  "buffers": [{"uri": "StoneProxy_L1Lamp.bin", "byteLength": 33376}],
+  "bufferViews": [
+    {"buffer": 0, "byteOffset": 0, "byteLength": 10608, "target": 34962},
+    {"buffer": 0, "byteOffset": 10608, "byteLength": 10608, "target": 34962},
+    {"buffer": 0, "byteOffset": 21216, "byteLength": 7072, "target": 34962},
+    {"buffer": 0, "byteOffset": 28288, "byteLength": 5088, "target": 34963}
+  ],
+  "accessors": [
+    {"bufferView": 0, "componentType": 5126, "count": 884, "type": "VEC3", "min": [-0.440000,-0.750000,-0.440000], "max": [0.440000,4.330000,0.440000]},
+    {"bufferView": 1, "componentType": 5126, "count": 884, "type": "VEC3"},
+    {"bufferView": 2, "componentType": 5126, "count": 884, "type": "VEC2"},
+    {"bufferView": 3, "componentType": 5125, "count": 1272, "type": "SCALAR"}
+  ],
+  "meshes": [{"name": "StoneProxy_L1Lamp", "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2}, "indices": 3}]}]
+}

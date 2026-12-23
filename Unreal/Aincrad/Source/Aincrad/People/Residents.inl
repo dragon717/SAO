@@ -20,18 +20,32 @@ struct FResidentScene {
     ain::people::Cast Cast;
     ain::people::Traveler Player;
     int LoadedRole=-1;
+    ain::people::town::FaceBase Profiles[2];
+    bool Requested[2]{};
+    template<class T>static bool Asset(const char* name,T& asset){
+#if AINCRAD_VISIONOS
+        std::vector<uint8_t> data;
+        return field::readCharacter(name,data) && asset.load(data.data(),data.size());
+#else
+        TArray<uint8> data;
+        FString file=FPaths::Combine(FPaths::ProjectDir(),TEXT("Art/People"),FString(UTF8_TO_TCHAR(name))+TEXT(".bin"));
+        return FFileHelper::LoadFileToArray(data,*file) && asset.load(data.GetData(),data.Num());
+#endif
+    }
+    const ain::people::town::FaceBase& Profile(int role){
+        if(!Requested[role]){
+            Requested[role]=true;
+            auto& face=Profiles[role];
+            if(LoadedRole==role)face.take(Player);
+            else Asset(role?"Traveler1":"Traveler0",face);
+        }
+        return Profiles[role];
+    }
     bool OpenPlayer(int role){
         if(LoadedRole==role)return true;
         if(role<0 || role>1)return false;
         const char* name=role?"Traveler1":"Traveler0";
-#if AINCRAD_VISIONOS
-        std::vector<uint8_t> data;
-        bool loaded=field::readCharacter(name,data) && Player.load(data.data(),data.size());
-#else
-        TArray<uint8> data;
-        FString file=FPaths::Combine(FPaths::ProjectDir(),TEXT("Art/People"),FString(UTF8_TO_TCHAR(name))+TEXT(".bin"));
-        bool loaded=FFileHelper::LoadFileToArray(data,*file) && Player.load(data.GetData(),data.Num());
-#endif
+        const bool loaded=Asset(name,Player);
         LoadedRole=(loaded && int(Player.info.role)==role)?role:-1;
         UE_LOG(LogTemp,Display,TEXT("SAO_PLAYER loaded=%d vertices=%d motions=%d"),LoadedRole,
             int(Player.points.size()),LoadedRole<0?0:int(Player.bank.clips()));
@@ -44,16 +58,7 @@ struct FResidentScene {
     bool Open(AActor* Actor){
         Scene=Actor;
         Finish.Reset(LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Runtime/Landscape/M_Land.M_Land")));
-        auto read=[](const char* name,auto& asset){
-#if AINCRAD_VISIONOS
-            std::vector<uint8_t> bytes;
-            return field::readCharacter(name,bytes) && asset.load(bytes.data(),bytes.size());
-#else
-            const auto file=FPaths::Combine(FPaths::ProjectDir(),TEXT("Art/People"),FString(UTF8_TO_TCHAR(name))+TEXT(".bin"));
-            TArray<uint8> bytes;
-            return FFileHelper::LoadFileToArray(bytes,*file) && asset.load(bytes.GetData(),bytes.Num());
-#endif
-        };
+        auto read=[](const char* name,auto& asset){return FResidentScene::Asset(name,asset);};
         if(!Cast.load(read))return false;
         int i=0;
         for(const TCHAR* name:{TEXT("M_Cloth"),TEXT("M_Ren"),TEXT("M_Cornea"),TEXT("M_Groom"),
@@ -120,17 +125,12 @@ struct FResidentScene {
     void HideAll(){for(auto& f:Figures)f.Hide();}
     void Populate(const field::Session& s){
         using namespace ain::people;using ain::V;
-        // The north field witness walks to actual fallen masonry following a
-        // victory. The six market residents occupy verified walkable patches.
-        constexpr V market[]={{72.94,-4789,0},{68.7,-4788.4,0},{72.94,-4771.5,0},
-                              {68.7,-4770.9,0},{72.1,-4754,0},{68.7,-4753.4,0}};
-        constexpr int identity[]={1,2,0,1,2,0};
-        for(int i=0;i<=6;i++){
+        static_assert(town::castOrder.size()+1==std::tuple_size_v<decltype(Figures)>);
+        for(int i=0;i<int(town::castOrder.size());i++){
             auto& actor=Figures[i+1];
             bool witness=i==0;
-            auto at=witness?s.kept.witness:market[i-1]-origin;
-            // The witness's original home may be flooded. Keep it on the bank.
-            if(witness && s.sim.water(at))at.x=std::max(at.x,-2.43);
+            const auto id=town::castOrder[i];
+            const auto at=town::mark(s,i);
             auto to=s.head()-at;
             const double distance=length(to);
             if(s.mode!=Entry::Field || distance>24. || dot(unit(to),-s.aim())<-.24){
@@ -138,8 +138,8 @@ struct FResidentScene {
             }
             if(AINCRAD_VISIONOS && actor.Visible && actor.Next>s.elapsed)continue;
             auto m=i%3==1?Motion::Talk:Motion::Idle;
-            int variant=witness?2:identity[i-1];
-            double yaw=witness?1.15:(i%2?-1.:1.)*ain::pi*.5;
+            int variant=town::variant(id);
+            double yaw=witness?1.15:i==7?-2.433:(i%2?-1.:1.)*ain::pi*.5;
             double stamp=s.elapsed*.87+i*.621;
             if(witness && (s.kept.task==Errand::Inspect || s.kept.task==Errand::Carry)){
                 const bool coming=s.kept.task==Errand::Carry;
@@ -150,11 +150,15 @@ struct FResidentScene {
                 }
             }
             if(m==Motion::Idle || m==Motion::Talk){
-                if(distance<4.)yaw+=std::clamp(std::remainder(std::atan2(to.x,to.y)-yaw,2*ain::pi),-.62,.62);
+                if(distance<4. && id!=town::Local::Smith && id!=town::Local::Scout)yaw+=std::clamp(std::remainder(std::atan2(to.x,to.y)-yaw,2*ain::pi),-.62,.62);
             }
             auto lookAt=distance<3.?s.head():at+heading(yaw)*2.4+Z*1.55;
             bool detailed=distance<(AINCRAD_VISIONOS?2.45:6.5);
-            if(!witness && (i%2)){
+            const auto& face=Profile(town::lady(id)?1:0);
+            if(face.ready()){
+                if(actor.Article)actor.Article->SetVisibility(false);
+                town::perform(Cast,actor.State,face,id,at,yaw,stamp,s.sim.now+.44*i,m,lookAt,detailed);
+            }else if(!witness && i<7 && (i%2)){
                 field::Model props;
                 ain::people::trade(Cast,actor.State,props,(i-1)/2,variant,at,-.5*ain::pi,s.sim.now,detailed);
                 if(!actor.Article)actor.Article=FieldMesh(Scene,Finish.Get(),true);

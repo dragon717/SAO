@@ -1,0 +1,24 @@
+{
+  "asset": {"version": "2.0", "generator": "SAO_R8_HeroTrees"},
+  "scene": 0,
+  "scenes": [{"nodes": [0]}],
+  "nodes": [{"mesh": 0, "name": "SM_R8_Ginkgo_Trunk"}],
+  "buffers": [{"uri": "SM_R8_Ginkgo_Trunk.bin", "byteLength": 569856}],
+  "bufferViews": [
+    {"buffer": 0, "byteOffset": 0, "byteLength": 100980, "target": 34962},
+    {"buffer": 0, "byteOffset": 100980, "byteLength": 100980, "target": 34962},
+    {"buffer": 0, "byteOffset": 201960, "byteLength": 134640, "target": 34962},
+    {"buffer": 0, "byteOffset": 336600, "byteLength": 67320, "target": 34962},
+    {"buffer": 0, "byteOffset": 403920, "byteLength": 33660, "target": 34962},
+    {"buffer": 0, "byteOffset": 437580, "byteLength": 132276, "target": 34963}
+  ],
+  "accessors": [
+    {"bufferView": 0, "componentType": 5126, "count": 8415, "type": "VEC3", "min": [-1.731848, -0.123650, -1.725148], "max": [1.808225, 6.894270, 1.638674]},
+    {"bufferView": 1, "componentType": 5126, "count": 8415, "type": "VEC3"},
+    {"bufferView": 2, "componentType": 5126, "count": 8415, "type": "VEC4"},
+    {"bufferView": 3, "componentType": 5126, "count": 8415, "type": "VEC2"},
+    {"bufferView": 4, "componentType": 5121, "normalized": true, "count": 8415, "type": "VEC4"},
+    {"bufferView": 5, "componentType": 5125, "count": 33069, "type": "SCALAR"}
+  ],
+  "meshes": [{"name": "SM_R8_Ginkgo_Trunk", "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "TANGENT": 2, "TEXCOORD_0": 3, "COLOR_0": 4}, "indices": 5}]}]
+}

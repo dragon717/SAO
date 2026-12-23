@@ -20,8 +20,8 @@ if [[ "$mode" == "--xcode-package" ]]; then
 else
   mkdir -p "$output"
 fi
-"$project_dir/启动游戏（平面游戏）.command" --headless --import
-"$project_dir/启动游戏（平面游戏）.command" --headless "$export_mode" "Vision Pro" "$output/SAOMeadow.zip"
+"$project_dir/启动游戏.command" --headless --import
+"$project_dir/启动游戏.command" --headless "$export_mode" "Vision Pro" "$output/SAOMeadow.zip"
 python3 "$project_dir/native/visionos/link_room.py" "$output/SAOMeadow"
 project="$output/SAOMeadow.xcodeproj"
 python3 -B "$project_dir/tools/launch/vision.py" --configure-project "$project/project.pbxproj"

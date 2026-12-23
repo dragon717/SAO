@@ -54,7 +54,7 @@ struct Traveler {
         auto rot=[&](V a){return a+cross(q,cross(q,a)+a*r.w)*2.;};
         return {rot(X),rot(Y),rot(Z)};
     }
-    bool load(const void* data,size_t n){
+    bool load(const void* data,size_t n,bool surfaceOnly=false){
         if(!data || n<sizeof(Header) || n>16*1024*1024)return false;
         Header h;
         std::memcpy(&h,data,sizeof(h));
@@ -68,7 +68,7 @@ struct Traveler {
             if(count)std::memcpy(array.data(),cursor,count*sizeof(array[0]));
             cursor+=count*sizeof(array[0]);
         };
-        read(points,h.count);read(triangles,h.indices);read(shapes,h.deltas);read(bytes,h.bytes);
+        read(points,h.count);read(triangles,h.indices);read(shapes,h.deltas);
         for(const auto& v:points){
             int sum=0;
             for(int k=0;k<4;++k){if(v.joint[k]>=30)return false;sum+=v.weight[k];}
@@ -77,6 +77,9 @@ struct Traveler {
         }
         for(auto i:triangles)if(i>=h.count)return false;
         for(auto& s:shapes)if(s.index>=h.count || s.code>3 || !(length(vec(s.delta))<.18))return false;
+        bank={};bytes.clear();
+        if(surfaceOnly){info=h;return true;}
+        read(bytes,h.bytes);
         if(!bank.attach(bytes.data(),bytes.size()) || bank.clips()!=61 || bank.joints()!=42 ||
            bank.bone(0).tag!=std::string_view("pelvis") || bank.bone(40).tag!=std::string_view("tracking"))return false;
         for(unsigned k=1;k<=61;k++){
