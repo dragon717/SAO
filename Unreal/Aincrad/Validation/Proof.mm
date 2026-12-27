@@ -453,7 +453,7 @@ int main(int argc,char** argv){
                     field::Model live;
                     field::objects(live,session);
                     field::boar(live,session,key=="walk"?1:key=="trot"?2:key=="run"?3:key=="turn"?4:key=="step"?5:0);
-                    if(key=="target")field::actorHands(live,session);
+                    if(key=="target")field::heldEquipment(live,session);
                     field::drawArts(live,session);field::drawWeather(live,session);
                     engine.setLive(live);
                     auto shot=playShot(key,session,n);

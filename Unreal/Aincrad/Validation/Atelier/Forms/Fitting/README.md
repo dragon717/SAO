@@ -23,6 +23,16 @@
 - Mac 需要 Apple Silicon、Xcode、Metal、已安装的 UE 5.9 与 FFmpeg。仅重做模型使用 NumPy。引擎目录默认为 `/Users/Shared/Epic Games/UE_5.9`，可设置 `UE_ROOT`。
 - 本机授权来源、缓存、成片及个人签名设置不入 Git。头身基准和源动作也不属于通用游戏包。运行时保留原有角色数据与手部追踪，试装镜头与头显镜头分别验收。
 
+## 第一人称双手
+
+从 UE 工程目录执行下列命令。输入目录中保留各自的 `Kirito.glb` 和 `Asuna.glb`。先在独立复验目录中放入待匹配的 `Traveler0.bin` 和 `Traveler1.bin`，脚本会检查每一侧腕骨的位置。完整 GLB 留在制作区。
+
+```sh
+python3 Validation/Atelier/Forms/Fitting/pack_hands.py "$FITTED_GLB_DIR" "$HAND_PROOF_DIR"
+```
+
+每位角色输出 Left 和 Right 两份数据。使用原始掌面、指尖、骨段法线及蒙皮，保留腕后 52 毫米以内可被袖口覆盖的连接。游戏实际读取 `Art/People/Traveler0Left.bin` 至 `Traveler1Right.bin`。打包后核对四份二进制与资源清单。详见[手部规范](../../../../Docs/角色规范/03-骨骼动作规范.md) 和 [输入测试](../../../../Tests/HandFrame.cpp)。
+
 ## 修改与测试
 
 先改 cuts 下的参数副本，检查缝合边、摆长和袖宽。版型和解算在 `Source/Aincrad/Wear`，紧凑读取在 `Source/Aincrad/Animation`。衣物几何在 `Tailor.h`，分层护甲在 `Armour.h`，保护和限位参数在 `Protection.h`。不要把美术试片的帧率当作设备帧率。详见[服装和护甲规范](../../../../Docs/裁衣与护甲.md)。

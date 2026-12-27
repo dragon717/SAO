@@ -1,42 +1,93 @@
-#include "Play/WristRoll.h"
-#include "Vision/Battle.h"
+#include "SupportHand.h"
 #include <cassert>
-#include <cstdio>
-using namespace ain;
-using namespace ain::play;
-hands::Landmarks hand(int side,double roll,double yaw=0.,double x=0){
-    hands::Landmarks p{};
-    V centre={x,.32,1.24};p[0]=centre;
-    V span=V{std::cos(roll),0,std::sin(roll)}*(side==0?-1.:1.);
-    for(int k=0;k<4;k++){
-        V m=turn(Y*.085+span*((1.5-k)*.024),yaw);
-        p[5+k*4]=centre+m;
-    }
-    return p;
-}
+#include <iostream>
+#include <limits>
+using namespace handtest;
 int main(){
-    int checks=0;
-    for(int hz:{30,60,90,120})for(int side:{0,1})for(int direction:{-1,1}){
-        for(int action=0;action<6;action++){
-            WristRoll w;
-            int triggered=0;
-            for(int k=0;k<2*hz;k++){
-                double t=k/double(hz);
-                auto turnAt=[&](double start){double v=std::clamp((t-start)/.26,0.,1.);return 1.24*std::sin(pi*v);};
-                double angle=direction*(turnAt(.13)+(action!=1?turnAt(.45):0.));
-                auto p=hand(side,action==2?0.:(action==4?.15:1.)*angle,action==3?angle:0.,.16*std::sin(t*19.));
-                bool lost=action==5 && std::abs(t-.43)<.045;
-                if(w.sample(p,t,side,!lost,action!=3))++triggered;
+    int directions=0,ordinary=0,dodges=0,raised=0;
+    for(int hz:{20,30,60,90,120})for(int side:{left,right}){
+        const double dt=1./hz;
+        GripStick stick;double now=0;
+        const V pivot={side==left?-.2:.2,.32,.79};
+        auto read=[&](V offset={},Grip grip=Grip::Loose,bool live=true,bool permitted=true,bool locked=false,double yaw=0.){
+            auto h=pose(side,{},grip,pivot+offset).h;
+            // The old wrist point is deliberately unusable on every frame.
+            h[0]={std::numeric_limits<double>::quiet_NaN(),0,0};
+            auto f=live?FingerGrip::read(h,false,stick.centredAt>=0):FingerGrip{};
+            return stick.sample(f,{},side,now+=dt,yaw,permitted,locked,X*4.,true);
+        };
+        auto rest=[&](){for(int k=0;k<=hz*.35;k++)assert(!length(read().velocity));};
+        for(auto grip:{Grip::Point,Grip::Pinch,Grip::Open,Grip::Fist})assert(!read({},grip).engaged);
+        rest();assert(stick.ready);
+        for(int dir=0;dir<8;dir++)for(int trial=0;trial<20;trial++){
+            const V way=heading(pi*dir/4);
+            const bool fast=trial%2;
+            for(int k=0;k<hz/3;k++){
+                auto m=read(way*(fast?.12:.035)+Z*(std::sin(k)*.012),
+                    trial%3?Grip::Loose:Grip::Relaxed,true,true,false,k?.98:0.);
+                assert(m.engaged && dot(unit(m.velocity),way)>.998 && !length(m.roll));
+                if(fast)assert(length(m.velocity)>3.35);
+                else assert(length(m.velocity)>.12 && length(m.velocity)<.77);
             }
-            assert(triggered==(action==0?1:0));++checks;
+            ++directions;rest();
         }
-        xr::Loadout kit;Session s;s.mode=Entry::Field;s.page=Page::Hidden;
-        for(int j=0;j<2;j++)for(int k=0;k<18;k++){
-            Command c;s.elapsed+=1./hz;kit.motion.active=k<16;
-            kit.motion.yawDelta=k<16?.08:0;kit.motion.delta={};kit.finishDrag(s,c,1./hz);
-            assert(c.roll==0);
+        for(int trial=0;trial<50;trial++){
+            for(int k=0;k<hz*.65;k++){
+                const auto m=read(heading(trial*.4+k*.004)*(.091*smooth(k*dt/.29)));
+                assert(!length(m.roll));
+            }
+            rest();++ordinary;
+            for(int k=0;k<hz*.42;k++){
+                auto m=read(Z*(.39*std::sin(k*dt*pi/.42)));
+                assert(!length(m.roll) && !length(m.velocity));
+            }
+            ++raised;
         }
-        Command forwardRoll;kit.rollPending=true;kit.finishDrag(s,forwardRoll,1./hz);assert(forwardRoll.roll==10);
+        for(int dir=0;dir<8;dir++)for(int kind=0;kind<7;kind++){
+            const V way=heading(pi*dir/4);int fired=0;
+            for(int k=0;k<hz;k++){
+                double t=k*dt;
+                auto pulse=[&](double at){return .115*std::sin(pi*sat((t-at)/.19));};
+                V offset=way*pulse(.05);
+                if(kind!=1)offset=offset+(kind==2?-way:way)*pulse(kind==3?.695:.34);
+                if(kind==4)offset=offset*.11;
+                auto m=read(offset,kind==6 && t>.24 && t<.32?Grip::Open:Grip::Loose,!(kind==5 && t>=.24 && t<.31));
+                if(length(m.roll)>.1){assert(dot(m.roll,way)>.99);++fired;}
+            }
+            assert(fired==(kind==0));dodges+=fired;
+            // A new grip gets its own position. No stale neutral or flick.
+            read({},Grip::Open);rest();
+        }
+        assert(read(X*.09).velocity.x>1.);
+        assert(!length(read({},Grip::Loose,false).velocity));
+        for(int i=0;i<hz;i++)assert(!length(read(X*.09).velocity));
+        assert(stick.ready && read(X*.18).velocity.x>1.);
+        assert(!read(X*.09,Grip::Loose,true,false).engaged);rest();
+        auto strafe=read(X*.09,Grip::Loose,true,true,true);
+        assert(dot(unit(strafe.velocity),-Y)>.999);rest();
+        stick.sensitivity=.5;auto slow=length(read(Y*.05).velocity);
+        rest();stick.sensitivity=2;auto fast=length(read(Y*.05).velocity);
+        assert(fast>slow*3);
+        read({},Grip::Open);assert(!stick.ready && !stick.walking);
+        rest();assert(stick.ready);
+        // Feed the integrated combat path a valid C-shaped hand with NO
+        // forearm and NO wrist. Physical movement of the player base cannot
+        // feed back into the next input sample.
+        Session s;s.mode=Entry::Field;s.page=Page::Hidden;s.dominant=1-side;
+        xr::Loadout kit;
+        for(int i=0;i<3*hz;i++){
+            Command c;c.physical=true;
+            const V push=i<hz?V{}:i<2*hz?Y*.085:-Y*.085;
+            auto h=pose(side,{},Grip::Loose,s.feet()+pivot+push).h;
+            h[0]={NAN,NAN,NAN};
+            kit.bareHand(s,c,h,{},true,false,100.+i*dt,dt,s.head(),false);
+            kit.finishDrag(s,c,dt);
+            if(i<hz)assert(!length(c.bodyStep));
+            if(i>=hz && i<2*hz)assert(c.bodyStep.y>dt);
+            if(i>2*hz+hz/6)assert(c.bodyStep.y<-dt);
+            s.player.foot=s.player.foot+c.bodyStep;
+        }
     }
-    printf("Wrist: %d combinations. Two twist peaks fire once. Single twist, fast lateral pulls, aim, jitter, interruption and menus do not roll.\n",checks);
+    std::cout<<"Five fingers, no wrist/forearm: "<<directions<<" moves, "<<ordinary<<" holds, "<<raised
+             <<" vertical lifts, "<<dodges<<" directional double pushes. Sensitivity, drop-outs, fresh centre and sustained travel passed.\n";
 }

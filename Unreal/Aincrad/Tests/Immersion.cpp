@@ -29,7 +29,7 @@ void panes(){
     expect(length(orbit.diagnostic.p-pinch)>.086 && length(hp-orbit.health.p)<1.e-8,"gesture pane/blood coupling");
     expect(!orbit.begin(0,pinch,pinch),"second hand stole window");
     V f=unit(orbit.health.p-head);
-    expect(std::abs(std::asin(f.z)-.612)<1.e-8,"meter floating overhead");
+    expect(std::abs(std::asin(f.z)-xr::Orbit::lifeElevation)<1.e-8,"meter floating overhead");
     {
         Session game;Interface menu;
         game.mode=Entry::Field;game.page=Page::Actions;menu.draw(game);
@@ -46,7 +46,10 @@ void panes(){
         expect(length(menu.plane.p-anchor.p)<1.e-8,"tab jump during lean");
         game.page=Page::Hidden;menu.draw(game);
         game.page=Page::Actions;menu.draw(game);
-        expect(length(menu.plane.p-anchor.p-game.headOffset)<1.e-8,"reopen should recenter");
+        expect(length(menu.plane.p-anchor.p)<1.e-8,"interrupted close moved glass");
+        game.page=Page::Hidden;menu.draw(game);game.elapsed+=.6;menu.draw(game);
+        game.page=Page::Actions;menu.draw(game);
+        expect(length(menu.plane.p-anchor.p-game.headOffset)<1.e-8,"fresh opening should recenter");
     }
     Session s;Interface ui;s.mode=Entry::Field;s.page=Page::Satchel;ui.draw(s);s.elapsed+=1.;ui.draw(s);
     for(int i=0;i<3;i++){

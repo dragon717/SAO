@@ -8,7 +8,7 @@ mode="${1:-stills}"
 frames="${2:-16}"
 width="${3:-1920}"
 case "$mode" in
-  portrait|face|neighbors|stills|saber|wrist|mug|roll|tether|fight|cut|meteor|storm|loot|recall|market|forge|clock|tour|route|shoreview|fire|frost|gale|bloom|vortex|tornado|time|water|ascent|bristle|biome_road|biome_cliff|biome_forest|biome_glide|dream_dawn|dream_water|dream_mountain|dream_twilight|dream_panoramic|dream_materialize|dream_godrays|dream_vine_arch|dream_river_falls|dream_maple_ginkgo|dream_magic_play|f1_bird_to_eye|f1_long_to_close|f1_closeup_360) ;;
+  ui_motion|entry_surface|portrait|face|neighbors|stills|saber|wrist|mug|roll|tether|fight|cut|meteor|storm|loot|recall|market|forge|clock|tour|route|shoreview|fire|frost|gale|bloom|vortex|tornado|time|water|ascent|bristle|biome_road|biome_cliff|biome_forest|biome_glide|dream_dawn|dream_water|dream_mountain|dream_twilight|dream_panoramic|dream_materialize|dream_godrays|dream_vine_arch|dream_river_falls|dream_maple_ginkgo|dream_magic_play|f1_bird_to_eye|f1_long_to_close|f1_closeup_360) ;;
   *) print -u2 "未知镜头 $mode"; exit 2;;
 esac
 [[ "$frames" == <-> && "$width" == <-> && "$frames" -ge 1 && "$frames" -le 10800 && "$width" -ge 640 && "$width" -le 3840 ]] || exit 2
@@ -55,16 +55,34 @@ if [[ "$mode" == dream_* || "$mode" == f1_* ]]; then
   #    实测 r.Fog.ScreenSpaceScattering 1 在 Mac SM6 下零 Ensure、零 Halo 脏晕，保持开启。
   exec_cmds="r.AntiAliasingMethod 4,r.TSR.History.ScreenPercentage 200,r.ScreenPercentage ${SAO_SUPERSAMPLE:-100},r.DynamicGlobalIlluminationMethod 1,r.ReflectionMethod 1,r.Lumen.Reflections.Allow 1,r.Shadow.Virtual.Enable 1,r.VolumetricCloud 1,r.VolumetricCloud.DisableCompute 1,r.VolumetricRenderTarget 0,r.VolumetricCloud.HighQualityAerialPerspective 0,r.VolumetricFog 1,r.VolumetricFog.GridPixelSize 4,r.VolumetricFog.GridSizeZ 224,r.VolumetricFog.HistoryWeight 0.85,r.VolumetricFog.DepthDistributionScale 32,r.VolumetricFog.HistoryMissSupersampleCount 4,r.Fog.ScreenSpaceScattering 1,r.LocalFogVolume.MaxDensityIntoVolumetricFog 0.035,r.Water.SingleLayer.Reflection 1,r.BloomQuality 5,r.DepthOfFieldQuality 3,r.SSR.Quality 3,r.MotionBlurQuality 0"
 fi
+typeset -a take_args review_args
+quality=14
+if [[ "$mode" == ui_motion ]];then
+  quality=18
+  if [[ "${SAO_ATLAS_TAKE:-0}" == 1 ]];then take_args+=(-SAOAtlasTake);fi
+  if [[ "${SAO_ROLE:-0}" == 1 ]];then take_args+=(-SAORole=1);fi
+  if [[ "${SAO_PLATE:-0}" == 1 ]];then take_args+=(-SAOPlate);fi
+  if [[ "${SAO_CLEAR_HANDS:-0}" == 1 ]];then take_args+=(-SAOClearHands);fi
+  exec_cmds="r.DepthOfFieldQuality 0,r.AntiAliasingMethod 1,r.MotionBlurQuality 0,r.ScreenPercentage ${SAO_SUPERSAMPLE:-125}"
+  # Store short, independently playable review clips from the live pixel
+  # stream. Every frame is original and the clocks agree with the master.
+  mkdir -p "$out/ui_sections"
+  review_args+=(-map 0:v:0 -vf 'scale=960:540:in_range=full:out_color_matrix=bt709:out_range=tv,format=yuv420p'
+     -c:v libx264 -preset veryfast -crf 18 -g 180 -keyint_min 180 -sc_threshold 0
+     -force_key_frames 'expr:gte(t,n_forced*6)' -f segment -segment_time 6 -segment_time_delta 0.01667 -reset_timestamps 1
+     "$out/ui_sections/%02d.mp4")
+  take_args+=("-SAOTakeStills" "-SAOStart=${SAO_UI_START:-0}" "-culture=zh-Hans" "-AppleLanguages" "(zh-Hans)")
+fi
 ffmpeg -nostdin -hide_banner -loglevel error -y -f rawvideo -pixel_format bgra -video_size "${width}x${height}" \
     -framerate 30 -i "$stream" -vf 'scale=in_range=full:out_color_matrix=bt709:out_range=tv,format=yuv420p' \
-    -c:v libx264 -crf 14 -preset medium -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
-    -movflags +faststart "$out/$mode-partial.mp4" > "$out/$mode-encode.log" 2>&1 &
+    -c:v libx264 -crf "$quality" -preset medium -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
+    -movflags +faststart "$out/$mode-partial.mp4" "${review_args[@]}" > "$out/$mode-encode.log" 2>&1 &
 worker=$!
 "$engine/Binaries/Mac/UnrealEditor" "$root/Aincrad.uproject" /Engine/Maps/Entry \
     -game "-SAOReel=$mode" "-SAOFrames=$frames" -SAOPipe -SAOStreamCapture -NewVisit -NoLiveCoding \
     -NoTextureStreaming -NoScreenMessages -NoSound -NoVSync -NoSplash -NoAnalytics -unattended \
     -RenderOffscreen -windowed -ForceRes "-ResX=$width" "-ResY=$height" -stdout -FullStdOutLogOutput \
-    "-ExecCmds=$exec_cmds" \
+    "-ExecCmds=$exec_cmds" "${take_args[@]}" \
     "-abslog=$out/$mode-engine.log" > "$log" 2>&1 &
 ue_pid=$!
 # 为什么加退出看门狗：R6 实拍中 dream_vine_arch 已写出 complete=1 且 ffmpeg 收齐全部帧，

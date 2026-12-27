@@ -1,17 +1,17 @@
 #include "Play/Regions.h"
 #include "Vision/Battle.h"
-#include "People/RenHands.h"
+#include "People/HandRig.h"
 #include <cassert>
 #include <fstream>
 #include <iostream>
 namespace {
 using namespace ain;
 using namespace ain::play;
-using Form=renhands::Pose;
-renhands::Rig rigs[2];
-renhands::V author(V p){return {float(-p.x),float(p.y),float(p.z)};}
+using Form=handrig::Pose;
+handrig::Rig rigs[2];
+handrig::V author(V p){return {float(-p.x),float(p.y),float(p.z)};}
 Finger hand(int j,V target,Form form,double amount=1.,bool push=false,double tilt=0){
-    // The MetaHuman source faces +Y with +X toward the character's left.
+    // The hand rig faces +Y with +X toward the character's left.
     // The game uses the opposite lateral axis. Reflect positions once.
     const V axis=push?Z:Y,normal=push?Y:(j?-X:X)*std::cos(tilt)+Z*std::sin(tilt);
     auto js=rigs[j].script(form,author(target),author(axis),author(normal),float(amount));
@@ -93,7 +93,7 @@ void hold(const World& w,int hz,int main){
 }
 int main(int argc,char** argv){
     for(int j=0;j<2;j++){
-        std::ifstream f(j?"Art/People/RenRight.bin":"Art/People/RenLeft.bin",std::ios::binary);
+        std::ifstream f(j?"Art/People/Traveler0Right.bin":"Art/People/Traveler0Left.bin",std::ios::binary);
         std::vector<char> bytes((std::istreambuf_iterator<char>(f)),{});
         assert(rigs[j].load(bytes.data(),bytes.size()));
     }
@@ -106,5 +106,5 @@ int main(int argc,char** argv){
         for(int kind=0;kind<4;kind++)walk(w,hz,j,kind);
         hold(w,hz,j);
     }
-    std::cout<<"PASS MetaHuman hands and packaged collision: 32 moves and 8 staff / shield sequences\n";
+    std::cout<<"PASS Player hands and packaged collision: 32 moves and 8 staff / shield sequences\n";
 }
