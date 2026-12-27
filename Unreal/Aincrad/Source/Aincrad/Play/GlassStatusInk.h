@@ -78,7 +78,7 @@ struct Ink {
         }
     }
     NSString* output(const GlassHand& hand){
-        if(hand.moving)return tr(@"Moving",@"抓拖移动",@"抓拖移動");
+        if(hand.moving)return tr(@"Moving",@"推拉移动",@"推拉移動");
         if(hand.weapon==3 && hand.casting)return tr(@"Draw back to cast",@"回拉发射",@"回拉發射");
         if(hand.weapon==4)return tr(@"Grip retained",@"失追保握",@"失追保握");
         if(hand.weapon==7)return tr(@"Sheathed",@"已收剑",@"已收劍");
@@ -152,7 +152,7 @@ struct Ink {
         }else{
             NSString* msg=s.voice==2?tr(@"Chinese voice unavailable · Gestures active",@"中文语音不可用 · 可用手势",@"中文語音無法使用 · 可用手勢"):
                 (s.voice==1?tr(@"Listening · Name a spell, then say 发射",@"正在听 · 念法术名，再说「发射」",@"正在聽 · 念法術名，再說「發射」"):
-                 tr(@"Move with your free hand · Cast with your dominant hand",@"非惯用手抓拖移动 · 惯用手攻击施法",@"非慣用手抓拖移動 · 慣用手攻擊施法"));
+                 tr(@"Push or pull to walk · Drag sideways to turn",@"副手虚握，推拉移动 · 横拉转向",@"副手虛握，推拉移動 · 橫拉轉向"));
             text(msg,448,370,22,811,false,.5,.92);
         }
     }
@@ -205,10 +205,44 @@ struct Ink {
         }
         CGContextRestoreGState(c);
     }
+    void playerLife(const GlassStatus& s,NSString* name){
+        if(s.maxHP<=0)return;
+        const int hp=std::clamp(s.hp,0,s.maxHP);
+        const double fraction=double(hp)/s.maxHP;
+        auto polygon=[&](std::initializer_list<CGPoint> points,int rgb,double alpha){
+            path(points);
+            CGContextSetRGBFillColor(c,(rgb>>16)/255.,((rgb>>8)&255)/255.,(rgb&255)/255.,alpha);
+            CGContextFillPath(c);
+        };
+        // A narrow folded rim, with the upper and lower tabs supporting text.
+        polygon({{8,81},{24,49},{218,49},{235,79},{757,79},{739,113},{722,113},
+                 {709,144},{475,144},{456,114},{26,114}},0x101c25,.78);
+        polygon({{11,82},{756,82},{740,111},{26,111}},0xc8e4e9,.87);
+        polygon({{15,84},{752,84},{738,109},{28,109}},0x101f27,.98);
+        CGContextSaveGState(c);
+        path({{22,88},{745,88},{735,105},{31,105}});CGContextClip(c);
+        box(22,88,723*fraction,17,0,.98,fraction<=.20?0xff544b:0x88eaa5);
+        box(22,88,723*fraction,3,0,.51);
+        CGContextRestoreGState(c);
+        text(name,37,65,21,168,true);
+        polygon({{27,46},{107,46},{102,49},{25,49}},0xe8c588,.91);
+        polygon({{717,124},{723,116},{736,116},{729,124}},0xe8c588,.92);
+        NSString* hpText=[NSString stringWithFormat:@"%d / %d",hp,s.maxHP];
+        text(hpText,601,128,22,122,true,1);
+        box(620,116,1.5,23,0,.43);
+        text([NSString stringWithFormat:@"Lv. %d",s.characterLevel],695,128,20,64,true,1);
+        for(int bit=0;bit<8;bit++)if(s.effects&(1u<<bit)){
+            CGContextSaveGState(c);
+            CGContextTranslateCTM(c,255+bit*39,58);
+            CGContextScaleCTM(c,.60,.60);badge(bit,0,0);
+            CGContextRestoreGState(c);
+        }
+    }
     void health(const GlassStatus& s){
         NSString* nickname=s.enemy?tr(@"Wild boar",@"山野猪",@"山野豬"):
             [[NSUserDefaults standardUserDefaults] stringForKey:@"SAOCharacterName"];
         if(!nickname.length)nickname=@"木鸟";
+        if(!s.enemy){playerLife(s,nickname);return;}
         for(int dx=-2;dx<=2;dx+=2)for(int dy=-2;dy<=2;dy+=2)
             if(dx||dy)text(nickname,384+dx,130+dy,23,244,true,.5,1,true);
         text(nickname,384,130,23,244,true,.5);
@@ -216,10 +250,8 @@ struct Ink {
             path({{376,88},{392,88},{384,101}});
             CGContextSetRGBFillColor(c,1.,.31,.17,1);CGContextFillPath(c);
         }
-        int slot=0;
         for(int bit=0;bit<8;++bit)if(s.effects&(1u<<bit)){
-            badge(bit,44+59*(slot%4),119-59*(slot/4));
-            ++slot;
+            badge(bit,44+59*(bit%4),119-59*(bit/4));
         }
         if(s.maxHP<=0)return;
         int hp=std::clamp(s.hp,0,s.maxHP);

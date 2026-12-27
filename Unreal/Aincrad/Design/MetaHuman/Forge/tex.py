@@ -3,7 +3,7 @@ from pathlib import Path
 root=Path(__file__).parent
 r=u.AssetRegistryHelpers.get_asset_registry();r.wait_for_completion();r.scan_paths_synchronous(['/Game','/MetaHumanCharacter/Optional/Presets'],force_rescan=True)
 s=u.get_editor_subsystem(u.MetaHumanCharacterEditorSubsystem)
-c=u.load_asset('/Game/ForgeSource/Ren')
+c=u.load_asset('/MetaHumanCharacter/Optional/Presets/Ada')
 assert s.try_add_object_to_edit(c)
 for t in u.ObjectIterator(u.Texture2D):
  if '/Engine/Transient' in t.get_path_name() or 'ForgeSource' in t.get_path_name():

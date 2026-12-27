@@ -13,7 +13,7 @@ struct GlassHand {
 struct GlassStatus {
     GlassHand left{},right{};
     bool leftDominant=false,enemy=false,targeted=false;
-    int hp=0,maxHP=0,floor=1;
+    int hp=0,maxHP=0,characterLevel=1;
     int charge=0,stage=0,voice=0;
     bool dragging=false,hovered=false;
     uint32_t effects=0; // Guard, time stop, charge, cooldown, burn, wet, frost, hit.

@@ -2,6 +2,23 @@
 #include "Draw.h"
 #include <initializer_list>
 namespace ain::play {
+// The thumbnail camera also sets the initial 3D orientation and apparent size.
+// Treat its screen basis as X, depth into the page, Z.
+struct SatchelView {
+    Basis frame{};
+    double span=0,offset=0;
+    SatchelView(int index,const Apple& fruit){
+        V eye=unit({.24,-1,.27});
+        if(index==0 && fruit.bites>0 && fruit.bites<=int(fruit.cuts.size())){
+            V bite=unit(fruit.cuts[fruit.bites-1]);
+            eye=unit(bite+cross(Z,bite)*.69+V{.10,-.05,.16});
+            if(length(flat(eye))<.08)eye=unit(eye-Y*.14);
+        }
+        V rightAxis=unit(cross(Z,eye));
+        frame={rightAxis,-eye,cross(eye,rightAxis)};
+        span=index==0?.147:index<3?.117:1.022;offset=index?0.:.009;
+    }
+};
 // Local dimensions in millimetres. Front faces -Y. Caller owns placement.
 inline void satchelObject(Model& g,int index,Pose pose,double scale=1,double pull=1){
     if((index!=1&&index!=2)||scale<=0)return;

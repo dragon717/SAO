@@ -52,7 +52,8 @@ cd "$engine/Source"
 xcrun --sdk xros clang++ -target "arm64-apple-xros${XROS_DEPLOYMENT_TARGET:-26.0}" \
   -std=c++20 -fobjc-arc -c "$here/Drawable.mm" -o "$tmp/Drawable.o"
 xcrun --sdk xros clang++ "@$tmp/Launch.rsp" "$tmp/Drawable.o" -framework RealityKit \
-  -Wl,-alias,_SAOQueryDrawable,_cp_frame_query_drawable
+  -Wl,-alias,_SAOQueryDrawable,_cp_frame_query_drawable \
+  -Wl,-alias,_SAOSampleHands,_ar_hand_tracking_provider_get_latest_anchors
 # A later UBT build can rewrite project .o files while the headset still has
 # this executable. Snapshot symbols now, before a subsequent build can do so.
 if [[ "${DEPLOYMENT_POSTPROCESSING:-NO}" != YES ]]; then

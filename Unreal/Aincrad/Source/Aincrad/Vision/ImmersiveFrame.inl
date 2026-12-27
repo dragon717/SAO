@@ -16,8 +16,26 @@ void ComposeVision(FFieldRuntime& L,UProceduralMeshComponent* Held,UDirectionalL
     if(L.People){
         if(InGame)L.People->Populate(S);else L.People->HideAll();
         if(!V.Kit.bodyVisible || !S.bodyMove || !InGame)L.People->Figures[0].Hide();
+        if(InGame && !V.Kit.bodyVisible && V.Problem==EFieldHint::Clear)
+            L.People->FirstView(S,L.HeroVariant,Control.orbit.initialized?Control.orbit.yaw:S.player.yaw,L.Tracking.observed,V.Bag.fruitContact(S));
+        else L.People->HidePlayer();
+    }
+    const bool roleHands=InGame && L.People && (L.People->BodyShown || V.Kit.bodyVisible);
+    if(roleHands!=V.UsingAvatar){
+        V.UsingAvatar=roleHands;
+        field::playerHandsVisible(roleHands);
+        UE_LOG(LogTemp,Display,TEXT("SAO_FIRST_PERSON present=%d role=%d layer=%d"),
+            int(roleHands),L.HeroVariant,int(S.clothing.layer));
     }
     const bool Loading=ShowWorld && S.mode==Entry::Starting;
+    if(S.arrival.enabled && L.Dressing){
+        const auto& entry=S.arrival;
+        if(Loading && L.Dressing->HoloGrid){
+            L.Dressing->EntryWave(entry,true);
+        }else if(L.Dressing->bWaveActive){
+            L.Dressing->EntryWave(entry,false);
+        }
+    }
     if(!Control.orbit.initialized)Control.orbit.update(S.head()-S.headOffset,S.player.yaw,0,S.dominant==0);
     V.Night->SetVisibility(!ShowWorld);V.Sky->SetVisibility(ShowWorld);
     if(ain::length(S.feet()-V.LastEye)>82.){
@@ -53,8 +71,10 @@ void ComposeVision(FFieldRuntime& L,UProceduralMeshComponent* Held,UDirectionalL
         }
         V.SkyLoad.Reset();
     }
-    ShowHint(L,V.Problem!=EFieldHint::Clear?V.Problem:(Loading && S.elapsed-S.entered<.74?EFieldHint::Preparing:EFieldHint::Clear));
-    if(Loading){
+    const bool waiting=Loading && !S.arrival.enabled && S.elapsed-S.entered<.74;
+    ShowHint(L,V.Problem!=EFieldHint::Clear?V.Problem:(waiting?EFieldHint::Preparing:EFieldHint::Clear));
+    if(S.arrival.enabled && V.Problem==EFieldHint::Clear)V.Grid->SetVisibility(false);
+    if(Loading && !S.arrival.enabled){
         double t=smooth((S.elapsed-S.entered)/.69);
         V.Grid->SetWorldScale3D({1.+3.4*t,1.+3.4*t,1.});
     }else if(!V.Grid->GetComponentScale().Equals(FVector::OneVector))V.Grid->SetWorldScale3D(FVector::OneVector);
@@ -112,7 +132,9 @@ void ComposeVision(FFieldRuntime& L,UProceduralMeshComponent* Held,UDirectionalL
     // The fruit travels independently of the home sector. Its shape changes
     // only on a bite. Position changes require a component transform alone.
     const auto& apple=S.kept.fruit;
-    bool showApple=ShowWorld&&!apple.stowed&&(apple.hand>=0 || ain::length(apple.pose.p-S.head())<23.);
+    const bool lifted=V.Bag.visible.index==0;
+    const auto& fruitPose=lifted?V.Bag.visible.pose:apple.pose;
+    bool showApple=ShowWorld && (lifted || (!apple.stowed && (apple.hand>=0 || ain::length(apple.pose.p-S.head())<23.)));
     V.Fruit->SetVisibility(showApple);
     if(showApple){
         if(V.LastBites!=apple.bites){
@@ -120,8 +142,9 @@ void ComposeVision(FFieldRuntime& L,UProceduralMeshComponent* Held,UDirectionalL
             field::Model fruit;appleMesh(fruit,localApple);UpdateModel(V.Fruit,fruit);
             V.LastBites=apple.bites;
         }
-        const auto& R=apple.pose.r;
-        V.Fruit->SetWorldLocationAndRotation(FieldCM(apple.pose.p),
+        const auto& R=fruitPose.r;
+        V.Fruit->SetWorldScale3D(FVector(lifted?V.Bag.visible.scale:1.));
+        V.Fruit->SetWorldLocationAndRotation(FieldCM(fruitPose.p),
             FRotationMatrix::MakeFromXY(FieldCM(R.y),FieldCM(R.x)).ToQuat());
     }
     if(InGame)V.Flowers.sync(S,[&](int i,const field::Model& m){
@@ -256,16 +279,31 @@ void ComposeVision(FFieldRuntime& L,UProceduralMeshComponent* Held,UDirectionalL
     measure(4);
     field::Model Debug;
     if(Control.showBones&&!V.Kit.bodyVisible){
-        for(int j=0;j<2;j++)if(Control.visible[j])xr::handLines(Debug,Control.joints[j],S.head());
+        for(int j=0;j<2;j++)if(Control.visible[j]){
+            auto markers=Control.joints[j];
+            if(L.People && L.People->BodyShown && L.People->Wearer.hands[j]){
+                const auto& wearer=L.People->Wearer;
+                for(int k=0;k<21;k++)markers[xr::HandFrame::indices[k]]=wearer.world(wearer.player.fingers[j].joints[k]);
+            }
+            xr::handLines(Debug,markers,S.head());
+        }
     }
     if(!V.Kit.bodyVisible)V.Bag.draw(Debug,S,UI);
+    if(InGame && UI.inspectItems() && !V.Kit.bodyVisible){
+        field::ContactInk probe{Debug,S.head()};probe.shape(S);probe.mesh(L.Base);
+        for(const auto* gear:{&V.Kit.sword,&V.Kit.staff,&V.Kit.second})if(gear->grounded())
+            probe.reach(gear->center,.098,probe.colour(gear->pickupArmed()?ContactStage::Touch:ContactStage::Reach));
+        if(!V.Kit.shield && !V.Kit.shieldFalling && !V.Kit.second.owned())
+            probe.reach(V.Kit.shieldCentre,.121,probe.colour(V.Kit.shieldArmed?ContactStage::Touch:ContactStage::Reach));
+    }
     if(InGame && !V.Kit.bodyVisible)V.Kit.tether.draw(Debug,S,L.Input);
     if(InGame && Control.orbit.drag<0 && V.Bag.owner<0){
         auto sight=xr::aim(S,L.Input,Control.source);
         if(V.Kit.locked){
             sight.valid=true;sight.contact=true;sight.point=S.sim.boar.p+Z*.63;
             ain::V marker=S.sim.boar.p+Z*1.3;
-            Debug.band(marker,X,Y,.16,.011,shade(xr::Contact,.74),32);
+            const double settle=UI.warning || UI.reduced()?1.:smooth((S.elapsed-V.Kit.lastLock)/.195);
+            Debug.band(marker,X,Y,.16+.037*(1.-settle),.011,shade(xr::Contact,.74),32);
         }
         xr::reticle(Debug,S,sight,Control.pull);
     }
@@ -273,24 +311,29 @@ void ComposeVision(FFieldRuntime& L,UProceduralMeshComponent* Held,UDirectionalL
     measure(5);
     V.ActorMs+=(FPlatformTime::Seconds()-started)*1000;
     if(UI.count>0){
-        if(S.page==Page::Hidden){
-            const double yaw=Control.orbit.yaw;
-            UI.plane={S.head()-S.headOffset+heading(yaw)*arc::menuDepth-Z*.061,axes(yaw)};
-        }
         auto& P=V.Main;
-        Surface(P,UI.plane,arc::menuRadius,1600./field::Interface::ppm,900./field::Interface::ppm,S.page==Page::Hidden);
-        uint64 signature=uint64(S.page)*3041+uint64(UI.highlight+2)*503+uint64(S.magic)*7+
-            uint64(S.technique)*11+uint64(S.equipped)*317+uint64(UI.count)*179+
-            uint64(S.kept.revision)*599+uint64(S.kept.fruit.bites)*29+
-            uint64(UI.pocketHover+1)*271+uint64(UI.pocketPull+1)*773+uint64(UI.pocketProgress*24.)*41+
-            uint64(UI.pocketCounts[0]+1)*1171+uint64(UI.pocketCounts[1]+1)*941+uint64(UI.pocketCounts[2]+1)*1483+uint64(UI.groundSword)*2777+
-            uint64(UI.groundStaff)*3391+uint64(UI.lockedTarget)*5381+uint64(UI.withShield)*9127+uint64(UI.revive)*19279;
-        bool animated=S.elapsed-UI.opened<.71 || S.elapsed-UI.pressed<.29;
-        if(S.elapsed>=P.Next&&(P.Signature!=signature||animated||L.NextPaint==0.)){
-            ReplaceInk(P.Pixels,UI,S);
-            P.Signature=signature;P.Next=S.elapsed+(animated?.042:.07);L.NextPaint=P.Next;
+        const int w=P.Pixels->GetSizeX(),h=P.Pixels->GetSizeY();
+        const bool native=S.arrival.enabled;
+        if(native || S.mode==Entry::Field){
+            // Key the pose we actually publish, including the last frame at rest.
+            const auto key=field::glass::geometryKey(UI);
+            if(native){
+                P.Mesh->SetVisibility(false);
+                if(P.GeometryKey!=key){
+                    V.GlassShape=field::glass::surface(UI);P.GeometryKey=key;
+                    ++V.SurfaceBuilds;
+                }
+            }else MenuGlass(P,UI,key);
+        }else{
+            P.GeometryKey=~uint64(0);
+            Surface(P,UI.plane,arc::menuRadius,1600./field::Interface::ppm,900./field::Interface::ppm);
         }
-    }else V.Main.Mesh->SetVisibility(false);
+        if(native){
+            V.Atlas.update(L.Print,UI,S,w,h,[&](SAOSurface::Ink& sheet,InkArea area){
+                field::paintPanel(UI,S,w,h,sheet.bgra,&sheet.letters,area);
+            });
+        }else L.Print.update(UI,S,w,h,false,[&](InkArea area){ReplaceInk(P.Pixels,UI,S,area);});
+    }else {V.Main.Mesh->SetVisibility(false);L.Print.invalidate();}
     RefreshStatus(L);
     float intensity=float(4.19-3.11*S.sim.weather.shade());
     if(!FMath::IsNearlyEqual(Sun->Intensity,intensity,.03f))Sun->SetIntensity(intensity);
@@ -302,6 +345,8 @@ void ComposeVision(FFieldRuntime& L,UProceduralMeshComponent* Held,UDirectionalL
         UE_LOG(LogTemp,Display,TEXT("SAO_PERF frames=%d avg_ms{compose=%.2f dynamic=%.2f load=%.2f input=%.2f} peak=%.2f pages=%d tris=%d no_pose=%d boundary=%d"),
             V.Frames,V.BuildMs/V.Frames,V.ActorMs/V.Frames,V.LoadMs/V.Frames,V.ControlMs/V.Frames,
             V.PeakMs,V.Pages.Num(),V.Geometry,V.Lost,V.Bounds);
+        UE_LOG(LogTemp,Display,TEXT("SAO_INK total_full=%d total_patches=%d total_pixels=%llu total_surfaces=%d"),
+            L.Print.full,L.Print.patches,static_cast<unsigned long long>(L.Print.pixels),V.SurfaceBuilds);
         UE_LOG(LogTemp,Display,TEXT("SAO_HAND samples=%d input_ms=%.3f peak_ms=%.3f over_5ms=%d poll_ms=%.2f max_gap_ms=%.2f"),
             V.InputSamples,V.ControlMs/FMath::Max(1,V.InputSamples),V.PeakInputMs,V.OverBudget,
             V.PollSum/FMath::Max(1,V.PollIntervals),V.MaxPoll);

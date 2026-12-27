@@ -1,56 +1,4 @@
 // Included only for visionOS, inside the FieldPawn translation unit.
-void UpdateSurface(UTexture2D* Image,const std::vector<uint8_t>& Pixels){
-    const int W=Image->GetSizeX(),H=Image->GetSizeY();
-    if(Pixels.size()!=size_t(W*H*4))return;
-    auto* Bytes=static_cast<uint8*>(FMemory::Malloc(Pixels.size()));
-    FMemory::Memcpy(Bytes,Pixels.data(),Pixels.size());
-    auto* Rect=new FUpdateTextureRegion2D(0,0,0,0,W,H);
-    Image->UpdateTextureRegions(0,1,Rect,W*4,4,Bytes,
-        [](uint8* Data,const FUpdateTextureRegion2D* Regions){FMemory::Free(Data);delete Regions;});
-}
-
-void InitPane(AActor* Parent,UMaterialInterface* Material,FSpatialPane& Pane,int W,int H){
-    auto* GlassMaterial=UMaterialInstanceDynamic::Create(Material,Parent);
-    Pane.Pixels=UTexture2D::CreateTransient(W,H,PF_B8G8R8A8);
-    Pane.Pixels->SRGB=true;Pane.Pixels->NeverStream=true;Pane.Pixels->Filter=TF_Bilinear;
-    Pane.Pixels->UpdateResource();
-    GlassMaterial->SetTextureParameterValue(TEXT("Panel"),Pane.Pixels);
-    Pane.Mesh=FieldMesh(Parent,GlassMaterial,false);
-    Pane.Mesh->SetTranslucentSortPriority(12);
-    Pane.Mesh->SetVisibility(false);
-}
-void Surface(FSpatialPane& Pane,const field::Pose& Plane,double Radius,double Width,double Height,bool compact=false){
-    // A single static curved strip. Moving a panel only updates the component
-    // transform, never replaces its render resource for a head rotation.
-    if(std::abs(Pane.Radius-Radius)>.001 || compact!=Pane.Compact){
-        Pane.Compact=compact;
-        Pane.Radius=Radius;
-        FProcMeshSection Shape;
-        constexpr int Slices=48;
-        for(int i=0;i<=Slices;i++){
-            double u=i/double(Slices);
-            if(compact)u=.402+u*.196;
-            double a=Width*(u-.5);
-            for(int j=0;j<2;j++){
-                FProcMeshVertex Vertex;
-                double v=compact?.842+j*.131:double(j);
-                Vertex.Position=FieldCM(field::arc::point(a,(.5-v)*Height,Radius));
-                Vertex.Normal=-FieldCM(field::heading(a/Radius)).GetSafeNormal();
-                Vertex.Tangent=FProcMeshTangent(FieldCM(field::heading(a/Radius+ain::pi/2)).GetSafeNormal(),false);
-                Vertex.Color=FColor::White;Vertex.UV0=FVector2D(u,v);
-                Shape.SectionLocalBox+=Vertex.Position;Shape.ProcVertexBuffer.Add(Vertex);
-            }
-            if(i>0){
-                uint32 start=uint32(2*(i-1));
-                for(unsigned k:{0u,3u,2u,0u,1u,3u})Shape.ProcIndexBuffer.Add(start+k);
-            }
-        }
-        Complete(Pane.Mesh,Shape);
-    }
-    const auto rotation=FRotationMatrix::MakeFromXY(FieldCM(Plane.r.y),FieldCM(Plane.r.x)).ToQuat();
-    Pane.Mesh->SetWorldLocationAndRotation(FieldCM(Plane.p),rotation);
-    Pane.Mesh->SetVisibility(true);
-}
 FProcMeshSection ModelSection(const field::Model& Model){
     FProcMeshSection Section;
     int Count=0;
@@ -90,8 +38,13 @@ void SpawnFieldShell(AActor* Stage,UMaterialInterface* Finish,UMaterialInterface
     InitPane(Stage,GlassMaterial,V.Foe,ain::display::HealthGlassWidth,ain::display::HealthGlassHeight);
     InitPane(Stage,GlassMaterial,V.Hint,880,124);
     V.Hint.Mesh->SetTranslucentSortPriority(24);
-    V.Controls.showBones=!UE_BUILD_SHIPPING && !FParse::Param(FCommandLine::Get(),TEXT("SAONoBones"));
-    V.Controls.showStatus=!UE_BUILD_SHIPPING && !FParse::Param(FCommandLine::Get(),TEXT("SAONoInspection"));
+    auto& ui=L.UI;
+    ui.debugDefault=!UE_BUILD_SHIPPING;
+    ui.settings=field::loadSpatialSettings(ui.debugDefault);
+    ui.settings.bones|=!UE_BUILD_SHIPPING && FParse::Param(FCommandLine::Get(),TEXT("SAOShowBones"));
+    ui.settings.diagnostics|=!UE_BUILD_SHIPPING && FParse::Param(FCommandLine::Get(),TEXT("SAOInspection"));
+    V.Controls.showBones=ui.settings.bones;
+    V.Controls.showStatus=ui.settings.diagnostics;
     V.LastFoot=V.LastSaved=L.Game.player.foot;
 }
 void ShowHint(FFieldRuntime& L,EFieldHint hint){
@@ -100,6 +53,32 @@ void ShowHint(FFieldRuntime& L,EFieldHint hint){
     auto& Pane=view.Hint;
     view.Fence->SetVisibility(hint==EFieldHint::Boundary);
     view.Grid->SetVisibility(!view.SawScene || hint!=EFieldHint::Clear);
+    if(hint==EFieldHint::Boundary && view.Rescue.active){
+        Pane.Mesh->SetVisibility(false);
+        view.Fence->SetWorldLocation(FieldCM(L.Game.feet()+Z*.018));
+        view.Grid->SetWorldLocation(FieldCM(L.Game.feet()+Z*.025));
+        auto& ui=view.Rescue.ui;
+        ui.boundaryFailed=view.Rescue.failed;
+        const int key=ui.boundaryFailed?1:0;
+        if(L.Game.arrival.enabled){
+            if(view.RescueKey!=key){
+                auto sheet=std::make_shared<SAOSurface::Ink>();
+                sheet->width=1280;sheet->height=720;
+                field::paintPanel(ui,L.Game,sheet->width,sheet->height,sheet->bgra,&sheet->letters);
+                view.Atlas.base=MoveTemp(sheet);view.Atlas.changes.reset();view.RescueKey=key;
+                view.Main.Signature=view.Main.GeometryKey=~uint64(0);L.Print.invalidate();
+                UE_LOG(LogTemp,Display,TEXT("SAO_BOUNDARY active=1 failed=%d"),key);
+            }
+            const uint64 pose=uint64(view.Rescue.contact+3);
+            if(view.Main.GeometryKey!=pose){
+                view.GlassShape=field::glass::surface(ui);view.Main.GeometryKey=pose;
+            }
+        }else{
+            if(view.RescueKey!=key){ReplaceInk(view.Main.Pixels,ui,L.Game);L.Print.invalidate();}
+            view.RescueKey=key;MenuGlass(view.Main,ui,127);
+        }
+        return;
+    }
     if(hint!=EFieldHint::Clear){
         view.Fence->SetWorldLocation(FieldCM(L.Game.feet()+Z*.018));
         view.Grid->SetWorldLocation(FieldCM(L.Game.feet()+Z*.025));
@@ -119,7 +98,15 @@ void ShowHint(FFieldRuntime& L,EFieldHint hint){
 void RefreshPages(FFieldRuntime& L,AActor* Parent,UMaterialInterface* Material,double Dt){
     auto& V=L.Vision;
     auto& S=L.Game;
-    if(!V.HaveFloor || S.mode==field::Entry::Idle || (S.mode==field::Entry::Paused&&!V.SawScene))return;
+    if(!V.HaveFloor)return;
+    if(!S.arrival.enabled && (S.mode==field::Entry::Idle || (S.mode==field::Entry::Paused&&!V.SawScene)))return;
+    const bool arriving=S.arrival.enabled && S.mode!=field::Entry::Field;
+    auto sceneryReady=[&](){return !L.Dressing || L.Dressing->Pending.empty();};
+    if(arriving && V.AwaitingPages && V.ArrivalFence.IsFenceComplete()){
+        V.AwaitingPages=false;
+        S.arrival.ready=sceneryReady() && V.Stream.viewReady() && V.Geometry>0 && V.Problem==EFieldHint::Clear;
+        if(S.arrival.ready)UE_LOG(LogTemp,Display,TEXT("SAO_ENTRY ready=1 pages=%d triangles=%d"),V.Pages.Num(),V.Geometry);
+    }
     const bool First=!V.SawScene;
     if(!First && S.elapsed<V.NextLoad)return;
     const double Start=FPlatformTime::Seconds();
@@ -144,11 +131,17 @@ void RefreshPages(FFieldRuntime& L,AActor* Parent,UMaterialInterface* Material,d
                     if(auto* Part=Mesh->GetProcMeshSection(k))V.Geometry-=Part->ProcIndexBuffer.Num()/3;
                 Mesh->DestroyComponent();V.Pages.Remove(key);
             }
-        },First?18000:(S.mode==field::Entry::Starting?8500:4500));
-    if(!ok){V.Problem=EFieldHint::ReadFailure;V.NextLoad=S.elapsed+.8;return;}
-    V.SawScene=true;
+        },First?18000:(arriving || S.mode==field::Entry::Starting?8500:4500));
+    if(!ok){S.arrival.ready=false;V.Problem=EFieldHint::ReadFailure;V.NextLoad=S.elapsed+.8;return;}
+    V.SawScene=V.Geometry>0;
     if(L.Dressing)L.Dressing->Tick(S,S.head(),false);
-    V.NextLoad=S.elapsed+(loaded?0.:.088);
+    if(arriving){
+        if(!V.Stream.viewReady() || loaded || !sceneryReady())S.arrival.ready=false;
+        if(V.Stream.viewReady() && sceneryReady() && V.SawScene && !S.arrival.ready && !V.AwaitingPages){
+            V.ArrivalFence.BeginFence(FRenderCommandFence::ESyncDepth::RHIThread);V.AwaitingPages=true;
+        }
+    }
+    V.NextLoad=S.elapsed+(loaded || (arriving && !sceneryReady())?0.:.088);
     V.LoadMs+=(FPlatformTime::Seconds()-Start)*1000;
     if(First)UE_LOG(LogTemp,Display,TEXT("SAO_REGION first=%d pages=%d"),V.Geometry,V.Pages.Num());
 }
@@ -160,6 +153,7 @@ void RefreshStatus(FFieldRuntime& L){
     bool fieldMode=S.mode==field::Entry::Field;
     if(S.sim.health<V.LastHealth)V.LastDamage=S.elapsed;
     V.LastHealth=S.sim.health;
+    status.characterLevel=S.characterLevel;
     status.leftDominant=S.dominant==0;status.hp=FMath::RoundToInt(S.sim.health);status.maxHP=100;
     uint32 mask=0;
     if(L.Input.guard)mask|=1;
@@ -183,22 +177,14 @@ void RefreshStatus(FFieldRuntime& L){
         field::paintStatus(status,gesture,pixels);UpdateSurface(Pane.Pixels,pixels);
     };
     if(fieldMode){
-        uint64 signature=uint64(status.hp)*512+mask;
+        uint64 signature=(uint64(status.characterLevel)<<24)+uint64(status.hp)*512+mask;
         if(signature!=V.Life.Signature){draw(V.Life,false);V.Life.Signature=signature;}
-        const double reach=std::round(V.Kit.nearArc*50.)/50.;
-        const double width=reach*(2*ain::pi/3.);
-        // The centre of curvature is the wearer's own vertical body axis.
-        // Head pitch never rotates the meter out of sight.
-        double yaw=O.yaw;
-        auto meterOrigin=S.head()+field::Z*(reach*.66+.101);
-        if(V.Kit.bodyVisible){
-            meterOrigin=S.feet()+field::Z*2.07;
-            yaw=S.bodyYaw+ain::pi;
-        }
-        O.health={meterOrigin+field::heading(yaw)*reach,field::axes(yaw)};
-        Surface(V.Life,O.health,reach,width,.247);
+        const double radius=field::xr::Orbit::lifeRadius(V.Kit.nearArc);
+        const double span=radius*field::xr::Orbit::lifeAngle;
+        O.health=O.meter(S.head()-S.headOffset+V.Kit.perspective,radius);
+        Surface(V.Life,O.health,radius,span,span*ui::HealthGlassHeight/ui::HealthGlassWidth);
         const auto& b=S.sim.boar;
-        if(b.phase!=field::Phase::Down && b.phase!=field::Phase::Lost && ain::length(b.p-S.feet())<26.){
+        if(b.active() && ain::length(b.p-S.feet())<26.){
             auto enemy=status;
             enemy.enemy=true;enemy.targeted=V.Kit.locked;
             enemy.hp=FMath::RoundToInt(b.hp);
@@ -208,12 +194,7 @@ void RefreshStatus(FFieldRuntime& L){
                 std::vector<uint8_t> pixels;field::paintStatus(enemy,false,pixels);
                 UpdateSurface(V.Foe.Pixels,pixels);V.Foe.Signature=key;
             }
-            // This arc follows the animal's right shoulder; no viewer-facing
-            // billboard. Reversing the plane lets an observer read its outside.
-            double side=std::atan2(b.facing.x,b.facing.y)+.82;
-            auto centre=b.p+field::Z*1.43;
-            field::Pose plane{centre+field::heading(side)*reach,field::axes(side+ain::pi)};
-            Surface(V.Foe,plane,-reach,width,.244);
+            PlaceEnemyMeter(V.Foe,b,S.head());
         }else V.Foe.Mesh->SetVisibility(false);
     }else {V.Life.Mesh->SetVisibility(false);V.Foe.Mesh->SetVisibility(false);}
     if(C.showStatus && O.initialized && S.hasTracking && !V.Kit.bodyVisible){

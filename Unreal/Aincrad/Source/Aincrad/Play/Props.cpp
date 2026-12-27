@@ -200,22 +200,32 @@ void appleMesh(Model& g,const Apple& a){
     // Sample the first zero of the bitten solid along radial sections.
     // Both the skin and all exposed flesh are part of this one mesh.
     constexpr int n=64,m=42;
-    std::array<V,n*(m+1)> local{};
+    struct Sample {V p;bool inside;};
+    std::array<Sample,n*(m+1)> local{};
+    auto surface=[&](V d){
+        const V point=a.onSkin(d);
+        return Sample{point,a.bites>0 && a.flesh(point)};
+    };
     for(int j=0;j<=m;j++)for(int i=0;i<n;i++){
         double theta=i*2.*pi/n,phi=(j/double(m)-.5)*pi;
-        V d=radial(theta)*std::cos(phi)+Z*std::sin(phi);
-        double lo=0,hi=.067;
-        for(int k=0;k<13;k++){
-            double r=(lo+hi)*.5;
-            if(a.density(d*r)>0)hi=r;else lo=r;
-        }
-        local[j*n+i]=d*((lo+hi)*.5);
+        local[j*n+i]=surface(radial(theta)*std::cos(phi)+Z*std::sin(phi));
     }
-    auto facet=[&](V u,V v,V z){
-        V p=(u+v+z)/3.;
-        bool flesh=a.flesh(p);
+    auto draw=[&](Sample u,Sample v,Sample z){
+        V p=(u.p+v.p+z.p)/3.;
+        // A face bridging the lip belongs to the flesh. Its centroid is
+        // inside the solid, so testing only the centroid creates red spikes.
+        bool flesh=u.inside || v.inside || z.inside;
         double tone=.678+.091*std::sin(p.x*42+p.y*84)+.083*std::sin(p.y*182+p.z*73);
-        g.tri(a.pose.at(u),a.pose.at(v),a.pose.at(z),shade(flesh?Flesh:AppleSkin,flesh?.84:tone));
+        g.tri(a.pose.at(u.p),a.pose.at(v.p),a.pose.at(z.p),shade(flesh?Flesh:AppleSkin,flesh?.84:tone));
+    };
+    auto facet=[&](Sample u,Sample v,Sample z){
+        if(u.inside==v.inside && v.inside==z.inside){draw(u,v,z);return;}
+        // Split only edges that cross a bite. Both neighbours choose the
+        // identical midpoints, including on the seam of the radial sections.
+        if(u.inside==v.inside){auto first=u;u=z;z=v;v=first;}
+        else if(u.inside==z.inside){auto first=u;u=v;v=z;z=first;}
+        auto p=surface(unit(unit(u.p)+unit(v.p))),q=surface(unit(unit(u.p)+unit(z.p)));
+        draw(u,p,q);draw(p,v,z);draw(p,z,q);
     };
     for(int j=0;j<m;j++)for(int i=0;i<n;i++){
         int a0=j*n+i,b=j*n+(i+1)%n;

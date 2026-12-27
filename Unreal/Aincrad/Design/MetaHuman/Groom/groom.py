@@ -6,8 +6,9 @@ F=Path(sys.argv[1])
 def head(name):
  global P,T,B,center,R,N,ada
  ada=name=='Ada'
- d=json.load(open(F/(name+'Head.json')))
- P=(np.array([v[:3] for v in d['vertices']])-([.0077,8.76875,162.3301] if ada else [-.0669,10.8823,182.7225]))*[-1,1,1]
+ # Fit the remaining reference surface without overriding the smith's styling.
+ d=json.load(open(F/'AdaHead.json'))
+ P=(np.array([v[:3] for v in d['vertices']])-[.0077,8.76875,162.3301])*[-1,1,1]
  T=np.array([t[1:] for t in d['triangles'] if t[0] in (0,3,4)])
  Q=P[np.unique(T)];Q=Q[Q[:,2]>-6]
  center=np.array([0,-7 if ada else -8,1.4])
@@ -225,9 +226,9 @@ def preview(v,f,name):
   result.paste(Image.fromarray(img),(i%2*w,i//2*w))
  result=result.resize((1280,1280),Image.LANCZOS)
  result.save(name+'.png');result.resize((720,720)).save(name+'s.png')
-for name in ['Ren','Ada','Smith']:
+for name in ['Ada','Smith']:
  smith=name=="Smith"
- head("Ren" if smith else name)
+ head(name)
  with open(name+'Hair.bin','wb') as out:
   out.write(b'HR01')
   for detail in [True,False]:

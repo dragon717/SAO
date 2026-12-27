@@ -29,7 +29,7 @@ m=pathlib.Path(sys.argv[1])
 s=(m/'MetalViewport.cpp').read_text()
 key='cp_drawable_encode_present(VisionOSParams.SwiftDrawable, (__bridge id<MTLCommandBuffer>)FinalCommandBuffer->GetMTLCmdBuffer());'
 assert s.count(key)==1
-pathlib.Path('Viewport.cpp').write_text('extern "C" void SAOEncodeHover(void*,void*);\n'+s.replace("if (VisionOSParams.PresentChoice == MetalRHIVisionOS::EPresentChoice::DoNotPresent)", "if (!VisionOSParams.SwiftDrawable || VisionOSParams.PresentChoice == MetalRHIVisionOS::EPresentChoice::DoNotPresent) SAOEncodeHover(nullptr,nullptr);\n\tif (VisionOSParams.PresentChoice == MetalRHIVisionOS::EPresentChoice::DoNotPresent)").replace(key,'SAOEncodeHover((__bridge void*)VisionOSParams.SwiftDrawable, (void*)FinalCommandBuffer->GetMTLCmdBuffer());\n\t\t\t'+key))
+pathlib.Path('Viewport.cpp').write_text('extern "C" void SAOEncodeHover(void*,void*,void*,void*);\n'+s.replace("if (VisionOSParams.PresentChoice == MetalRHIVisionOS::EPresentChoice::DoNotPresent)", "if (!VisionOSParams.SwiftDrawable || VisionOSParams.PresentChoice == MetalRHIVisionOS::EPresentChoice::DoNotPresent) SAOEncodeHover(nullptr,nullptr,nullptr,nullptr);\n\tif (VisionOSParams.PresentChoice == MetalRHIVisionOS::EPresentChoice::DoNotPresent)").replace(key,'SAOEncodeHover((__bridge void*)VisionOSParams.SwiftDrawable, (void*)FinalCommandBuffer->GetMTLCmdBuffer(), (void*)MyLastCompleteFrame->Texture.get(), (void*)MyLastCompleteDepth->Texture.get());\n\t\t\t'+key))
 files=sorted(m.rglob('*.cpp'))
 assert len(files)==52
 for i in range(3):
@@ -46,7 +46,7 @@ cd "$T"
 xcrun --sdk xros metal -target air64-apple-xros26.0 -c "$H/Handle.metal" -o Handle.air
 xcrun --sdk xros metallib Handle.air -o Handle.metallib
 xxd -i Handle.metallib > Shader.inc
-xcrun --sdk xros clang++ -target arm64-apple-xros26.0 -std=c++20 -fobjc-arc -I"$T" -c "$H/Hover.mm" -o Hover.o
+xcrun --sdk xros clang++ -target arm64-apple-xros26.0 -std=c++20 -fobjc-arc -I"$T" -I"$P/Source/AincradOptics/Public" -c "$H/Hover.mm" -o Hover.o
 sed -E '/^"|^-MD |^-o /d' "$D/../AincradOptics/SpatialLens.cpp.o.rsp" > Lens.rsp
 cd "$E/Source"
 xcrun --sdk xros clang++ -DSAO_SYSTEM_HOVER=1 -I"$P/Source/AincradOptics/Public" @"$T/Lens.rsp" "$P/Source/AincradOptics/Private/SpatialLens.cpp" -o "$T/Lens.o"

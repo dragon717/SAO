@@ -2,7 +2,7 @@
     auto& L=*State;auto& S=L.Game;auto& C=L.Input;auto& UI=L.UI;
     auto& V=L.Vision;auto& X=V.Controls;
     using Gesture=ain::hands::Action;
-    auto& K=V.Kit;K.motion={};
+    auto& K=V.Kit;K.motion={};UI.beginInput();L.Tracking.begin();
     const double now=FPlatformTime::Seconds();
     auto pauseInput=[&](EFieldHint reason){
         V.Problem=reason;C.tracked=false;L.Neutral=true;
@@ -10,16 +10,18 @@
         V.LastPoll=0;
 #endif
         if(V.Speech.running){field::speakSpells(false);V.Speech.stop();}
-        X.cancel();K.clearInput();V.Bag.clear();L.PendingTap=0;
+        X.cancel();UI.endMove();UI.cancelFeedback();K.clearInput();V.Bag.clear();L.PendingTap=0;
         for(int k=0;k<2;k++){
-            L.Hands[k].reset();L.Pad[k]={};V.ControllerReady[k]=false;
+            V.Fingers[k].cancel();
+            L.Tracking.cancel(k);L.Pad[k]={};L.AttackButton[k]={};V.ControllerReady[k]=false;
             L.Stick[k][0]=L.Stick[k][1]=V.ControllerSeen[k]=0;
             L.Trigger[k]=L.Button[k]=L.Back[k]=L.Latched[k]=false;
         }
         if(reason==EFieldHint::Tracking && V.MissingSince<0)V.MissingSince=now;
         if(reason==EFieldHint::Tracking)++V.Lost;
         if(reason==EFieldHint::Boundary)++V.Bounds;
-        field::pollNative(L.Messages);L.Messages.clear();
+        field::pollNative(L.Messages);
+        if(reason!=EFieldHint::Boundary){L.Messages.clear();V.Rescue.reset();V.RescueKey=-1;}
     };
     if(!V.HaveDisk || V.Problem==EFieldHint::ReadFailure){
         if(now<V.NextAttempt){pauseInput(EFieldHint::ReadFailure);return;}
@@ -61,76 +63,104 @@
     C.headOffset=field::turn(LocalMetres(Head-L.Initial),L.Turn);
     const auto base=S.feet()+field::Z*(S.player.eyeZ-S.player.foot.z);
     const ain::V eye=base+C.headOffset;
+    const FTransform trackingToWorld=GEngine->XRSystem->GetTrackingToWorldTransform();
+    auto fromTracking=[&](ain::V pos){return base+field::turn(pos-LocalMetres(L.Initial),L.Turn);};
+    auto ar=[](const float* v){return ain::V{v[0],-v[2],v[1]};};
     // A lean over the fruit tray is not a step onto the tray. Only the walking
     // capsule uses Session::permitted; the user's head must never move the feet.
     if(ain::length(field::flat(C.headOffset))>2.45 ||
        !ClearHeadPath(ain::length(field::flat(C.headOffset)),[&](double F){
         return ain::canStand(L.Base,S.player,S.player.foot+field::flat(C.headOffset)*F);
     })){
-        pauseInput(EFieldHint::Boundary);return;
+        pauseInput(EFieldHint::Boundary);
+#include "Vision/BoundaryInput.inl"
+    }
+    if(V.Rescue.active || V.RescueKey!=-1){
+        V.Rescue.reset();V.RescueKey=-1;
+        V.Main.Signature=V.Main.GeometryKey=~uint64(0);L.Print.invalidate();
+        UI.initialized=false;L.Neutral=true;L.PendingTap=0;
+    }
+    if((!V.HaveSafeFoot || ain::length(S.player.foot-V.SafeFoot)>.10) &&
+       ain::canStand(L.Base,S.player,S.player.foot) && S.permitted(S.feet())){
+        V.HaveSafeFoot=true;V.SafeFoot=S.player.foot;
     }
     V.Problem=EFieldHint::Clear;
     const ain::V headDirection=field::forward(C.yaw,C.pitch);
-    const FTransform trackingToWorld=GEngine->XRSystem->GetTrackingToWorldTransform();
-    auto fromTracking=[&](ain::V pos){return base+field::turn(pos-LocalMetres(L.Initial),L.Turn);};
-    auto ar=[](const float* v){return ain::V{v[0],-v[2],v[1]};};
     // Follow locomotion, not the physical lean used to reach the controls.
-    X.orbit.update(base,C.yaw,Dt,S.dominant==0);X.consumed=false;
+    X.orbit.update(base,C.yaw,Dt,S.dominant==0);
+    UI.bodyBearing=X.orbit.yaw;UI.haveBearing=true;
     X.source=field::xr::Source::Head;
     // visionOS owns pre-selection hover. Head direction is not gaze.
     UI.changeFocus(-1,S.elapsed);
     V.HandleOver=false;
-    if(S.page!=field::Page::Satchel || S.elapsed-V.Bag.hoverAt>.3)V.Bag.hover=-1;
-    auto moveHand=[&](int j,const ain::hands::Landmarks& points,bool ok,bool blocked,const field::Finger* controller){
+    auto blockedHand=[&](int j){
+        return L.Neutral || !S.canPlayThrough(C.order) || S.kept.fruit.hand==j ||
+               V.Bag.owner==j || X.dragging(j) || UI.moving(j) || S.bodyMove!=0;
+    };
+    auto movePad=[&](int j,const field::Finger& pad){
+        K.stick.release();K.fingers={};K.steering=false;K.rollDirection={};K.supportArm={};
         field::DragInput packet;
         packet.time=now;packet.hand=j;packet.yaw=C.yaw;
         packet.head=LocalMetres(Head);packet.forward=field::turn(headDirection,-L.Turn);
         packet.feet=S.feet();packet.target=S.sim.boar.p;packet.locked=K.locked;packet.shield=K.shield;
-        packet.tracked=ok;
-        packet.blocked=blocked||L.Neutral||S.mode!=field::Entry::Field||S.page==field::Page::Hold||S.page==field::Page::Start||
-            S.kept.fruit.hand==j||V.Bag.owner==j||X.orbit.drag>=0||X.spatialDrag!=0||S.bodyMove!=0;
-        auto localPoint=[&](ain::V p){return LocalMetres(L.Initial)+field::turn(p-base,-L.Turn);};
-        if(controller){
-            packet.controller=true;packet.grip=localPoint(controller->grasp.p);packet.grab=controller->held;
-        }else if(ok)for(int i=0;i<21;i++)packet.points[i]=localPoint(points[i]);
-        // Never count grabs or lateral travel as a roll. A separate wrist
-        // gesture must cross two twist peaks separated by a return stroke.
-        if(!controller){
-            const bool ready=!packet.blocked && !K.wasDragging && !S.stopped &&
-                !S.attack.casting && S.attack.index<0 && S.cooldown<=0;
-            K.rollPending=K.wrist.sample(packet.points,now,j,ok,ready);
-        }else K.wrist.cancel();
-        K.motion=K.drag.sample(packet);
-        const auto wrist=controller?controller->grasp.p:points[0];
-        const auto at=controller?controller->grasp.p:(points[5]+points[17])*.5;
-        const bool spread=controller?!controller->held:ok && ain::length(points[8]-points[5])>.048 &&
-             ain::length(points[12]-points[9])>.049 && ain::length(points[16]-points[13])>.042;
+        packet.tracked=V.ControllerReady[j];packet.blocked=blockedHand(j);
+        packet.controller=true;packet.grip=LocalMetres(L.Initial)+field::turn(pad.grasp.p-base,-L.Turn);
+        packet.grab=pad.held;K.motion=K.drag.sample(packet);
         const bool caught=K.shield || K.second.owned() || K.second.returning() || K.callItem!=0;
-        if(ok && K.motion.active && !K.wasDragging && !caught && !K.motion.pushing && S.page==field::Page::Hidden){
-            const auto pickFrom=controller?controller->tip:eye;
-            const auto pickRay=controller?ain::unit(controller->bladeEnd-controller->grasp.p):ain::unit(at-eye);
-            if(controller)K.tether.select(S,pickFrom,pickRay,j);
-            // Preserve a recent indirect pinch, even if the user's resting
-            // wrist happens to line up with a different item on the floor.
-            int item=(!controller && K.tether.lastSelect>=0 && S.elapsed-K.tether.lastSelect<.78)?
-                0:K.pickWeapon(S,pickFrom,pickRay);
-            if(item){K.requestRecall(item,S.elapsed);K.motion={};K.drag.cancel();return true;}
+        if(K.motion.active && !K.wasDragging && !caught && S.page==field::Page::Hidden){
+            auto ray=ain::unit(pad.bladeEnd-pad.grasp.p);
+            K.tether.select(S,pad.tip,ray,j);
+            if(int item=K.pickWeapon(S,pad.tip,ray)){
+                K.requestRecall(item,S.elapsed);K.motion={};K.drag.cancel();return true;
+            }
         }
-        K.tether.gesture(S,C,K.motion,j,eye,wrist,at,ok,packet.blocked,spread,caught,K.locked);
+        K.tether.gesture(S,C,K.motion,j,eye,pad.grasp.p,pad.grasp.p,packet.tracked,packet.blocked,!pad.held,caught,K.locked);
         return K.motion.consume;
     };
     field::pollNative(L.Messages);
+    bool submitted=false;
     auto submit=[&](int id,field::InputType source){
-        if(L.Neutral)return;
+        if(L.Neutral || submitted || !UI.canPress(id,S.elapsed))return;
+        if(id==V.DirectTarget && now-V.LastDirect<.32 && source!=field::InputType::Controller)return;
         if(id==5 && S.page==field::Page::Hidden &&
-           (K.wasDragging||S.attack.casting||K.staff.hold||K.sword.swinging))return;
+           (S.attack.casting||K.staff.hold||K.sword.swinging))return;
+        submitted=true;
+        if(source==field::InputType::Finger){V.LastDirect=now;V.DirectTarget=id;}
+#if !UE_BUILD_SHIPPING
+        UE_LOG(LogTemp,Display,TEXT("SAO_UI press=%d source=%d page=%d"),id,int(source),int(UI.page));
+#endif
+        if(id==120 && S.gmOpen){
+            UI.feedback(id,S.elapsed);C.order=field::Order::Leave;return;
+        }
+        if((S.gmOpen || S.page==field::Page::Appearance) && UI.adjust(id)){
+            UI.feedback(id,S.elapsed);X.showStatus=UI.settings.diagnostics;X.showBones=UI.settings.bones;
+            X.orbit.drag=-1;X.spatialDrag=0;
+            if((id==118 || (id==102 && UI.gmTab==1)) && UI.settings.guide)UI.gripGuide.reset(1-S.dominant);
+            if(id<103 || id>105){field::saveSpatialSettings(UI.settings);V.StoredSettings=UI.settingsRevision; }
+            S.emit(field::Sound::Touch,eye,.32);return;
+        }
+        if(id==98 && S.canPlay() && S.page==field::Page::Appearance){
+            UI.feedback(id,S.elapsed);X.showStatus=!X.showStatus;
+            UI.settings.diagnostics=X.showStatus;field::saveSpatialSettings(UI.settings);
+            X.orbit.drag=-1;X.spatialDrag=0;
+            S.emit(field::Sound::Touch,eye,.32);return;
+        }
+        if(id==96 && S.canPlay() && S.page==field::Page::Appearance){
+            UI.feedback(id,S.elapsed);UI.gripGuide.reset(1-S.dominant);
+            UI.settings.guide=true;field::saveSpatialSettings(UI.settings);
+            K.stick.release();K.motion={};K.rollDirection={};K.steering=false;
+            C.order=field::Order::Back;S.emit(field::Sound::Touch,eye,.32);
+            return;
+        }
         if(id==94||id==97){
+            UI.feedback(id,S.elapsed);
             const auto kind=id==94?field::Tool::Sword:field::Tool::Spell;
             K.choose(kind,S.dominant,eye,headDirection,true);S.cancel();S.equipped=kind;
             C.order=field::Order::Back;V.Bag.clear();S.emit(field::Sound::Grip,eye+headDirection*.46,.43);return;
         }
-        if(id==95){K.lockAt(S,eye,headDirection,true);C.order=field::Order::Back;return;}
-        if(id==19 && S.mode==field::Entry::Idle){
+        if(id==95){UI.feedback(id,S.elapsed);K.lockAt(S,eye,headDirection,true);C.order=field::Order::Back;return;}
+        if(id==19 && (S.mode==field::Entry::Idle || S.mode==field::Entry::Paused)){
+            UI.feedback(id,S.elapsed);
             if(!L.bListening){L.bListening=true;L.VoiceUntil=S.elapsed+13.;field::listenNative(true);}
             return;
         }
@@ -144,7 +174,9 @@
         }
         if(P.type==5){
             L.bListening=false;
-            if(P.phase==1 && S.mode==field::Entry::Idle){C.source=field::InputType::Voice;C.order=field::Order::Enter;}
+            if(P.phase==1 && (S.mode==field::Entry::Idle || S.mode==field::Entry::Paused)){
+                C.source=field::InputType::Voice;C.order=S.mode==field::Entry::Paused?field::Order::Resume:field::Order::Enter;
+            }
             continue;
         }
         if(P.type>=1 && P.type<=3){
@@ -156,6 +188,7 @@
             const ain::V ray=ain::unit(field::turn(ar(values+6),L.Turn));
             if(P.phase==4){
                 if(L.PendingTap==P.id)L.PendingTap=0;
+                if(UI.movingTouch==P.id)UI.endMove();
                 if(X.spatialDrag==P.id){X.spatialDrag=0;X.orbit.drag=-1;}
                 if(X.systemTap==P.id){if(!K.active().owned())C.cancel=true;X.systemTap=0;}
                 continue;
@@ -167,29 +200,69 @@
                 UE_LOG(LogTemp,Display,TEXT("SAO_SELECT system=1 control=%d"),region);
             }
 #endif
-            int target=UI.enabledButton(region)?region:hasRay?UI.selectRay(rayOrigin,ray):UI.selectTip(finger);
-            if(P.phase==1 && !L.Neutral && !K.tether.busy() && region>=129 && region<=131 && S.page==field::Page::Hidden){
-                if(int id=K.pickWeapon(S,eye,hasRay?ray:headDirection,region)){
-                    K.requestRecall(id,S.elapsed);L.PendingTap=0;X.consumed=true;continue;
+            int target=UI.enabledControl(region)?region:hasRay?UI.selectRay(rayOrigin,ray):UI.selectTip(finger);
+            const auto handPos=deviceOK?device:(hasRay?rayOrigin+ray*UI.reach():finger);
+            if(P.type==3 && !UI.settings.direct)continue;
+            if(P.phase==1 && !L.Neutral && target==32 && UI.mover<0 && !X.spatialDrag){
+                ain::V uv;
+                const int side=int(values[15])-1;
+                if((hasRay?UI.mapRay(rayOrigin,ray,uv):UI.mapPoint(finger,uv)) &&
+                   UI.mapGrab(side>=0 && side<2?side:S.dominant,uv,P.id)){
+                    UI.previousHand=handPos-base;L.PendingTap=0;
                 }
             }
-            if(hasRay && target==7)V.Bag.aim(S,UI,rayOrigin,ray);
+            if(P.phase==1 && !L.Neutral && (target==90 || field::ArmWindows::handle(target) || UI.slider(target)) && UI.mover<0 && !X.spatialDrag){
+                const int owner=int(values[15])-1;
+                const int hand=owner>=0 && owner<2?owner:S.dominant;
+                if(UI.slider(target)?UI.beginSlider(hand,P.id,target):UI.beginMove(hand,handPos-base,P.id,target))L.PendingTap=0;
+            }
+            if(P.id!=0 && P.id==UI.movingTouch){
+                V.LastTapContact=now;
+                if(UI.chart.panning){
+                    const auto delta=UI.windows.map.pose.r.local(handPos-base-UI.previousHand);
+                    UI.previousHand=handPos-base;
+                    ain::V uv;
+                    if(P.phase==2 || P.phase==3){
+                        bool validPoint=true;
+                        if(deviceOK)uv=UI.chart.lastPlane+ain::V{delta.x*field::ArmWindows::density,-delta.z*field::ArmWindows::density,0.};
+                        else validPoint=hasRay?UI.mapRay(rayOrigin,ray,uv):UI.mapPoint(finger,uv);
+                        if(!validPoint || !UI.chart.pan(uv))UI.mapRelease(true);
+                        else if(P.phase==3)UI.mapRelease();
+                    }
+                    continue;
+                }
+                if(UI.sliding){
+                    if(deviceOK && UI.haveSliderHand)UI.slideDevice(C,device-base);
+                    else{
+                        if(hasRay)UI.slideRay(C,rayOrigin,ray);else UI.slide(C,finger);
+                        if(deviceOK)UI.slideDevice(C,device-base);
+                    }
+                }else if(P.phase==2)UI.moveTo(handPos-base);
+                if(P.phase>=3)UI.endMove();
+                continue;
+            }
+            if(P.phase==1 && !L.Neutral && !K.tether.busy() && region>=129 && region<=131 && S.page==field::Page::Hidden){
+                if(int id=K.pickWeapon(S,eye,hasRay?ray:headDirection,region)){
+                    K.requestRecall(id,S.elapsed);L.PendingTap=0;continue;
+                }
+            }
+            if(hasRay && target==7)V.Bag.aim(S,UI,rayOrigin,ray,int(values[15])-1);
             bool onWindow=X.showStatus && (hasRay?X.orbit.intersects(rayOrigin,ray,hit,.028):
                 X.orbit.contains(finger)||X.orbit.onHandle(finger));
             if(region==128 && X.showStatus && X.orbit.initialized){
                 onWindow=true;hit=X.orbit.diagnostic.at({0,0,X.orbit.height*.448});target=-1;
             }
             if(onWindow&&X.orbit.onHandle(hit))V.HandleOver=true;
-            if(P.phase==1 && !L.Neutral && !K.wasDragging && !S.attack.casting && !S.attack.drawing &&
-               !S.attack.cutReady && onWindow && (target<0 || S.page==field::Page::Hidden) &&
+            if(P.phase==1 && !L.Neutral && !S.attack.casting && !S.attack.drawing &&
+               !S.attack.cutReady && onWindow && target<0 &&
                X.orbit.beginSpatial(hit,device,deviceOK,finger,rayOrigin,ray,hasRay)){
-                X.spatialDrag=P.id;L.PendingTap=0;K.drag.cancel();K.motion={};
+                X.spatialDrag=P.id;X.dragHand=int(values[15])-1;L.PendingTap=0;
                 S.emit(field::Sound::Touch,hit,.32);
             }
             if(X.spatialDrag==P.id){
                 if(P.phase==2)X.orbit.spatialMove(device,deviceOK,finger,rayOrigin,ray,hasRay,base);
                 if(P.phase>=3 || X.orbit.drag!=2){X.spatialDrag=0;X.orbit.drag=-1;}
-                X.consumed=true;continue;
+                continue;
             }
             if(P.phase==1){L.PendingTap=P.id;L.TapTarget=target;V.TapLeft=false;V.LastTapContact=now;}
             if(P.phase==2 && L.PendingTap==P.id){
@@ -199,14 +272,14 @@
             }
             if(target>=0)UI.changeFocus(target,S.elapsed);
             if(hasRay && target<0 && L.TapTarget<0 && S.page==field::Page::Hidden &&
-               S.mode==field::Entry::Field && !onWindow && ain::length(rayOrigin-eye)<1.74){
+               S.mode==field::Entry::Field && !onWindow && !UI.blocksRay(rayOrigin,ray) && ain::length(rayOrigin-eye)<1.74){
                 X.selectUntil=S.elapsed+.13;X.selectDirection=ray;X.selectOrigin=rayOrigin;
                 if(P.phase==1 && !L.Neutral){
                     const int pick=S.treasureRay(rayOrigin,ray);
-                    if(pick){C.treasurePick=pick;L.PendingTap=0;X.consumed=true;continue;}
+                    if(pick){C.treasurePick=pick;L.PendingTap=0;continue;}
                     const int item=region==0?K.pickWeapon(S,rayOrigin,ray):0;
                     if(item){
-                        K.requestRecall(item,S.elapsed);L.PendingTap=0;X.consumed=true;continue;
+                        K.requestRecall(item,S.elapsed);L.PendingTap=0;continue;
                     }
                     X.systemTap=P.id;
                     K.selected.select(S,rayOrigin,ray);
@@ -226,77 +299,131 @@
         FXRHandTrackingState tracked;
         UHeadMountedDisplayFunctionLibrary::GetHandTrackingState(this,EXRSpaceType::UnrealWorldSpace,
                     j==0?EControllerHand::Left:EControllerHand::Right,tracked);
-        constexpr int indices[]={1,2,3,4,5,7,8,9,10,12,13,14,15,17,18,19,20,22,23,24,25};
-        bool valid=tracked.bValid && tracked.TrackingStatus==ETrackingStatus::Tracked && tracked.HandKeyLocations.Num()>=26;
+        const auto signal=field::readHandSignal(j);
+        const bool live=tracked.bValid && tracked.TrackingStatus==ETrackingStatus::Tracked &&
+            tracked.HandKeyLocations.Num()>=26 && (!signal.sampled || signal.live);
+        // Weapon poses use the whole skeleton. The grip lever needs only the
+        // 20 finger joints. A missing palm, wrist or forearm cannot veto it.
+        bool valid=live,fingerData=live;
         ain::hands::Landmarks joints{};
         auto& bones=X.joints[j];
-        ain::V localWrist{};
-        if(valid)for(int i=0;i<26;i++){
-            // OpenXRHandTracking::GetAllKeypointStates has ALREADY applied
-            // TrackingToWorld. Undo it exactly once, just for the UE hand API.
-            FVector worldPoint=tracked.HandKeyLocations[i];
-            if(worldPoint.ContainsNaN()){valid=false;break;}
-            FVector local=trackingToWorld.InverseTransformPosition(worldPoint);
-            if(local.ContainsNaN() || local.IsNearlyZero()){valid=false;break;}
-            if(i==1)localWrist=LocalMetres(local);
+        ain::V localIndex{};
+        if(live)for(int i=0;i<26;i++){
+            const auto worldPoint=tracked.HandKeyLocations[i];
+            const bool required=i>=2 && i!=6 && i!=11 && i!=16 && i!=21;
+            const FVector local=worldPoint.ContainsNaN()?FVector::ZeroVector:
+                trackingToWorld.InverseTransformPosition(worldPoint);
+            if(local.ContainsNaN() || local.IsNearlyZero()){
+                valid=false;if(required)fingerData=false;continue;
+            }
+            if(i==7)localIndex=LocalMetres(local);
             bones[i]=fromTracking(LocalMetres(local));
-            if(ain::length(bones[i]-eye)>1.7){valid=false;break;}
+            if(ain::length(bones[i]-eye)>1.7){valid=false;if(required)fingerData=false;}
         }
-        if(valid){
-            for(int i=0;i<21;i++)joints[i]=bones[indices[i]];
-            valid=field::xr::validJoints(joints,eye);
-        }
-        auto& tracker=L.Hands[j];
-        if(valid && (ain::length(localWrist-V.LastHandLocal[j])>.000012 ||
-                     ain::length(joints[8]-joints[0]-(tracker.tip-tracker.wrist))>.000018))L.LastHandChange[j]=now;
-        V.LastHandLocal[j]=localWrist;
-        if(now-L.LastHandChange[j]>.33 && !K.wasDragging && !K.active().held())valid=false;
+        if(fingerData)joints=field::xr::HandFrame::landmarks(bones);
+        if(valid)valid=field::xr::HandFrame::usable(joints,eye);
+        auto& tracker=L.Tracking.trackers[j];
+        if(fingerData && ain::length(localIndex-V.LastHandLocal[j])>.000012)L.LastHandChange[j]=now;
+        V.LastHandLocal[j]=localIndex;
+        if(!signal.sampled && now-L.LastHandChange[j]>.33 && !K.active().held())valid=fingerData=false;
         const bool holding=j==S.dominant?K.active().owned():(K.second.owned()||K.shield);
-        const bool inPlay=S.mode==field::Entry::Field && S.page==field::Page::Hidden;
-        const bool pointing=valid && ain::length(joints[8]-joints[5])>.044 &&
-            (ain::length(joints[12]-joints[9])<.054 || ain::length(joints[16]-joints[13])<.046);
-        // A finger brushing a HUD while grasping or walking is not a button.
-        const bool canTouch=!inPlay || (!holding && pointing && !K.wasDragging);
-        const int touch=valid&&canTouch?UI.selectTip(joints[8]):-1;
-        bool diagnostic=X.showStatus && valid && canTouch &&
+        const bool inPlay=S.canPlay();
+        const bool loose=fingerData && j!=S.dominant && field::FingerGrip::read(joints,K.shield,K.stick.centredAt>=0).loose;
+        const bool pointing=valid && field::xr::reaching(joints);
+        const bool busyArm=j==S.dominant?(S.attack.casting || S.attack.drawing || K.active().swinging):
+            (K.wasDragging || K.second.swinging || K.tether.busy() || (loose && K.steering));
+        const bool canTouch=UI.settings.direct && !L.Neutral && pointing && !X.dragging(j) &&
+            S.kept.fruit.hand!=j && V.Bag.owner!=j && (!inPlay || (!busyArm && !S.bodyMove && !loose));
+        if(!valid)V.Fingers[j].cancel();
+        const auto fingerHit=valid?V.Fingers[j].sample(UI,joints[8],now,canTouch):field::xr::FingerHit{};
+        const int touch=fingerHit.focus;
+        if(touch>=0){
+            UI.changeFocus(touch,S.elapsed);
+            if(fingerHit.captured && V.Fingers[j].owner==touch)UI.hold(touch);
+        }
+        bool diagnostic=X.showStatus && valid && canTouch && touch<0 && !UI.moving(j) &&
             (X.orbit.contains(joints[8]) || X.orbit.onHandle(joints[8]));
         if(diagnostic&&X.orbit.onHandle(joints[8]))V.HandleOver=true;
         // Proximity alone cannot disarm the open hand. Only an actual UI
         // capture, menu or item owner consumes the locomotion hand.
-        bool walking=j!=S.dominant && moveHand(j,joints,valid,V.Bag.owner==j,nullptr);
+        bool walking=false;
+        if(j!=S.dominant){
+            K.drag.cancel();
+            const bool hadCentre=K.stick.ready;
+            K.stick.sensitivity=UI.settings.sensitivity;
+            // A hand approaching a slot must still be able to close its
+            // fingers for a pinch. Walking away from the slots stays live.
+            const bool onItem=valid && !holding && S.page==field::Page::Satchel && UI.ready(7) &&
+                (field::xr::Pocket::locate(UI.plane,joints[8])>=0 ||
+                 field::xr::Pocket::locate(UI.plane,(joints[8]+joints[4])*.5)>=0 ||
+                 (V.Bag.aimedAt(S,j) && ain::length(joints[8]-joints[4])<.045));
+            const auto& apple=S.kept.fruit;
+            const bool nearFruit=valid && !holding && inPlay && S.page==field::Page::Hidden &&
+                !apple.stowed && (apple.hand<0 || apple.hand==j) && apple.touches(joints);
+            K.bareHand(S,C,joints,signal.shield,fingerData,blockedHand(j)||touch>=0||diagnostic||onItem||nearFruit,now,Dt,eye,valid);
+            if(!hadCentre && K.stick.ready && !UI.gripGuide.done)
+                S.emit(field::Sound::Touch,eye,.31);
+            walking=K.motion.consume;
+        }
         if(valid){
-            double extension=ain::length(joints[8]-eye);
+            double extension=ain::length(field::flat(joints[8]-base));
             if(V.LastArmAt<=0){
                 V.ReachEstimate=std::clamp(ain::length(joints[9]-joints[0])*6.18+.065,.50,.73);
                 V.LastArmAt=now;
             }
             if(extension>.40 && extension<1.06 && !tracker.pinched && !K.motion.active){
-                const double candidate=std::clamp(extension-.033,.47,.80);
+                const double candidate=std::clamp(extension,.47,1.06);
                 V.ReachEstimate=std::max(V.ReachEstimate,candidate);
-                K.nearArc=std::clamp(V.ReachEstimate,.47,.82);
+                K.nearArc=V.ReachEstimate;
             }
         }
-        auto action=tracker.sample(joints,now,valid,walking||diagnostic||X.orbit.drag>=0||V.Bag.owner>=0||
-                         S.kept.fruit.hand>=0||S.attack.casting,field::heading(C.yaw+ain::pi/2),field::Z);
-        X.visible[j]=tracker.reading.valid;
+        const bool reserved=L.Neutral || holding || diagnostic || touch>=0 || X.dragging(j) || X.spatialDrag;
+        const bool occupied=walking || diagnostic || touch>=0 || X.dragging(j) || UI.moving(j) ||
+            V.Bag.owner==j || S.kept.fruit.hand==j || (j==S.dominant && S.attack.casting);
+        const auto action=L.Tracking.sample(S,C,j,joints,eye,now,valid,occupied,reserved);
+        X.visible[j]=L.Tracking.observed[j].valid;
+        if(X.visible[j] && fingerHit.press>=0 && !X.spatialDrag){
+            L.PendingTap=0;
+            if(UI.slider(fingerHit.press))UI.beginSlider(j,0,fingerHit.press);
+            else if(fingerHit.press==32){
+                ain::V uv;
+                if(UI.mapPoint(joints[8],uv))UI.mapGrab(j,uv);
+            }
+            else if(fingerHit.press==90 || field::ArmWindows::handle(fingerHit.press))
+                UI.beginMove(j,joints[8]-base,0,fingerHit.press);
+            else submit(fingerHit.press,field::InputType::Finger);
+        }
+        L.Latched[j]=fingerHit.captured;
         if(!tracker.reading.valid){
+            if(j!=S.dominant && !K.steering){
+                K.motion={};K.rollDirection={};K.stick.release();K.tether.cancel();
+                C.grabbing=field::Species::None;C.pullStrength=0;
+            }
             L.Latched[j]=false;
             V.Bag.process(S,UI,j,{},false,true);
             if(X.orbit.drag==j)X.orbit.drag=-1;
+            if(UI.moving(j) && (!UI.movingTouch || now-V.LastTapContact>.16))UI.endMove();
             if(j==S.dominant && (S.attack.casting || S.attack.drawing || S.attack.cutReady))C.cancel=true;
             continue;
         }
         auto& H=C.palms[j];
-        H.valid=true;H.hasJoints=true;H.joints=joints;H.held=tracker.pinched;H.grasp.p=tracker.pin;H.tip=tracker.tip;
-        ain::V fy=ain::unit(joints[9]-joints[0]),fx=ain::unit(joints[5]-joints[17])*(j==0?1.:-1.);
-        ain::V fz=ain::unit(ain::cross(fx,fy));
-        H.grasp.r={ain::unit(ain::cross(fy,fz)),fy,fz};
-        H.bladeEnd=H.grasp.p+H.grasp.r.y*.94;
         busy|=tracker.pinched;
         if(walking){H.held=C.grabbing==field::Species::Fruit;H.bladeEnd={};continue;}
-        if(S.kept.fruit.hand==j && field::Weapon::hooks(H)>=2)H.held=true;
+        if(UI.moving(j)){
+            if(!UI.movingTouch){
+                const auto at=UI.unwrap(field::ArmWindows::layer(UI.movingID()),H.tip);
+                if(UI.chart.panning){
+                    if(!pointing || std::abs(at.y)>.065)UI.mapRelease();
+                    else if(!UI.chart.pan({800.+at.x*field::ArmWindows::density-field::LiveMap::cx,450.-at.z*field::ArmWindows::density-field::LiveMap::cy,0}))UI.endMove();
+                }else if(!pointing || std::abs(at.y)>.065)UI.endMove();
+                else if(UI.sliding)UI.slide(C,H.tip);
+                else UI.moveTo(H.tip-base);
+            }
+            L.Latched[j]=true;
+            if(!holding)H={};
+            continue;
+        }
         if(!L.Neutral && (!holding || !inPlay) && V.Bag.process(S,UI,j,H,action==Gesture::Press,action==Gesture::Release)){
-            X.consumed=true;
             if(S.kept.fruit.hand!=j)H={};
             if(V.Bag.owner==j||S.kept.fruit.hand==j)V.PropAt=0;
             continue;
@@ -304,7 +431,7 @@
         if(!L.Neutral && diagnostic && !S.attack.casting && !S.attack.drawing && !S.attack.cutReady && touch<0 &&
            (action==Gesture::Press || X.orbit.onHandle(H.tip))) {
             if(X.orbit.onHandle(H.tip) && X.orbit.begin(j,H.tip,action==Gesture::Press?H.grasp.p:H.tip)){
-                V.DragButton=action!=Gesture::Press;L.PendingTap=0;K.drag.cancel();K.motion={};
+                V.DragButton=action!=Gesture::Press;L.PendingTap=0;
                 S.emit(field::Sound::Touch,H.tip,.31);
             }
         }
@@ -315,14 +442,10 @@
                 X.orbit.move(j,H.grasp.p,base);
                 if(!tracker.pinched)X.orbit.drag=-1;
             }
-            X.consumed=true;
             H={};continue;
         }
-        if(X.spatialDrag || X.orbit.drag>=0){if(!holding)H={};continue;}
+        if(X.dragging(j)){if(!holding)H={};continue;}
         if(action!=Gesture::None){X.action[j]=action;X.until[j]=S.elapsed+.53;}
-        if(touch>=0 && !L.Latched[j])submit(touch,field::InputType::Finger);
-        L.Latched[j]=touch>=0;
-        if(touch>=0)UI.changeFocus(touch,S.elapsed);
         if(L.Neutral)continue;
         if(holding && inPlay && tracker.stable!=ain::hands::Shape::Two)continue;
         if(action==Gesture::MenuDown)C.order=field::Order::Back;
@@ -338,8 +461,10 @@
             X.source=field::xr::Source::Finger;
         }
     }
+    if(!UI.sliding && V.StoredSettings!=UI.settingsRevision){
+        field::saveSpatialSettings(UI.settings);V.StoredSettings=UI.settingsRevision;
+    }
     if(!busy)L.Neutral=false;
-    V.Bag.sync(UI,S);
     if(K.selected.active && !L.Pad[S.dominant].valid){
         K.selected.apply(S,C,eye);
         if(C.worldPin)X.source=field::xr::Source::Selection;
@@ -349,37 +474,32 @@
         X.source=field::xr::Source::Selection;
     }
     K.homeForward=field::heading(X.orbit.yaw);
-    if(S.mode==field::Entry::Field && S.page!=field::Page::Hidden && !X.consumed &&
-       K.motion.active && (ain::length(K.motion.delta)>.0001 || std::abs(K.motion.yawDelta)>.0001) &&
-       C.order==field::Order::None && C.choose<0 && V.Bag.owner<0 && !S.attack.casting){
-        // A clear non-dominant movement dismisses an idle action panel. A
-        // touch, pinch drag or item already captured by the panel wins.
-        S.act(field::Order::Back);V.Bag.clear();L.PendingTap=0;
-    }
     K.finishDrag(S,C,Dt);
-    if(!X.consumed && S.page==field::Page::Hidden && C.order==field::Order::None){
+    if(S.canPlayThrough(C.order)){
         const double angle=K.motion.yawDelta;
         if(std::abs(angle)>1.e-7){
             // Preserve the current eye position while rotating the world about
             // the user's head, not about the room origin or a chair leg.
             L.Initial=Head-FRotator(0,-FMath::RadiansToDegrees(angle),0).RotateVector(Head-L.Initial);
-            L.Turn+=angle;C.yaw+=angle;X.orbit.yaw+=angle;
+            K.stick.rotateReference(C.headOffset,angle);
+            L.Turn+=angle;C.yaw+=angle;X.orbit.yaw+=angle;UI.windows.turnBy(angle);
         }
-    }else C.bodyStep={};
-    const bool activeTool=K.active().owned() && S.mode==field::Entry::Field && S.page==field::Page::Hidden;
-    const bool inputBusy=L.Neutral || V.Bag.owner==S.dominant || X.orbit.drag==S.dominant ||
-        (!activeTool && (X.consumed || X.orbit.drag>=0 || V.Bag.owner>=0));
+    }
+    const bool inputBusy=L.Neutral || V.Bag.owner==S.dominant || X.dragging(S.dominant) || UI.moving(S.dominant) ||
+        (L.Latched[S.dominant] && (K.equipped==field::Tool::Palm || !K.active().owned()));
     K.fitBlades(L.HeroVariant);
     K.update(S,C,L.Base,Dt,eye,field::forward(C.yaw,C.pitch),inputBusy);
     if(const int speech=V.Speech.apply(S,C,V.VoiceEnabled && !L.Neutral && K.staff.held()))
         field::speakSpells(speech>0);
     UI.groundSword=K.sword.grounded()?int(std::ceil(K.sword.remaining())):0;
     UI.groundStaff=K.staff.grounded()?int(std::ceil(K.staff.remaining())):0;
-    UI.lockedTarget=K.locked;UI.withShield=K.shield;
+    UI.lockedTarget=K.locked;UI.withShield=K.shield;UI.inspection=X.showStatus;
+    const int support=1-S.dominant;
+    UI.controllerMove=L.Pad[support].valid;
     for(int k=0;k<2;k++){
         auto& h=k==0?X.glass.left:X.glass.right;
-        h={};h.tracked=X.visible[k];h.reading=L.Hands[k].reading;h.stable=L.Hands[k].stable;
-        h.pinched=L.Hands[k].pinched;
+        h={};h.tracked=X.visible[k];h.reading=L.Tracking.trackers[k].reading;h.stable=L.Tracking.trackers[k].stable;
+        h.pinched=L.Tracking.trackers[k].pinched;
         if(k==S.dominant && K.equipped!=field::Tool::Palm){
             h.weapon=int(K.active().state);h.staff=K.equipped==field::Tool::Spell;h.upright=K.active().upright();
         }
@@ -393,10 +513,10 @@
         if(k==S.dominant && K.equipped!=field::Tool::Palm && K.active().held() &&
             (K.equipped==field::Tool::Sword?S.technique==8:S.magic==8))h.weapon=11;
         h.moving=K.motion.active && !K.tether.busy() && k!=S.dominant;h.casting=S.attack.casting&&k==S.dominant;
-        h.occupied=V.Bag.owner==k || S.kept.fruit.hand==k || X.orbit.drag==k || X.spatialDrag!=0;
+        h.occupied=V.Bag.owner==k || S.kept.fruit.hand==k || X.dragging(k) || UI.moving(k);
         h.action=S.elapsed<X.until[k]&&!h.moving&&!h.occupied?X.action[k]:Gesture::None;
     }
-    if(L.bListening && (S.elapsed>L.VoiceUntil || S.mode!=field::Entry::Idle)){field::listenNative(false);L.bListening=false;}
+    if(L.bListening && (S.elapsed>L.VoiceUntil || (S.mode!=field::Entry::Idle && S.mode!=field::Entry::Paused))){field::listenNative(false);L.bListening=false;}
     if(PC->WasInputKeyJustPressed(EKeys::Enter))C.order=field::Order::Enter;
     for(int i=0;i<128;i++){
         double& lift=V.Lifts[i];

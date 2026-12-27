@@ -194,7 +194,31 @@ void Session::startleBoar(V impact,double radius){
     animal.flight=1.51;
     emit(Sound::Alert,animal.p,.49,-17);
 }
-void Session::stepEnemy(const World& world,double dt,bool guard){
+void Session::bashShield(const ShieldFace& shield){
+    auto& b=sim.boar;
+    if(!shield.active || elapsed-lastBash<.25 || b.phase==Phase::Down || b.phase==Phase::Lost ||
+       !valid(shield.face.r) || length(shield.face.p-head())>1.55)return;
+    const V toward=unit(flat(b.p-feet()));
+    if(length(toward)<.5 || dot(shield.face.r.y,toward)<.18)return;
+    const V travel=shield.face.p-shield.previous;
+    const V nose=b.p+b.facing*.68+Z*.67;
+    const V shoulder=b.p+b.facing*.21+Z*.74;
+    if(!shield.swept(nose+travel,nose,.269) && !shield.swept(shoulder+travel,shoulder,.443))return;
+    const V towardContact=nose-shield.face.p;
+    auto hit=trace(shield.face.p,unit(towardContact),length(towardContact));
+    if(hit.kind!=Species::None && hit.kind!=Species::Boar)return;
+    aggroBoar();
+    const double power=sat(shield.strength);
+    lastBash=elapsed;
+    wound(6.+6.*power,b.p,.24,false,toward*(1.63+1.35*power));
+    if(b.active()){
+        b.phase=Phase::Recover;b.timer=.42;b.stun=.17+power*.16;
+        b.reaction=.41;b.force=.72+power*.26;
+    }
+    emit(Sound::Block,shield.face.p,.78,-16,Element::Physical,toward);
+    hitPause(shield.face.p,.034);
+}
+void Session::stepEnemy(const World& world,double dt,const Command& cmd){
     auto& b=sim.boar;
     b.flash=std::max(0.,b.flash-dt);
     b.reaction=std::max(0.,b.reaction-dt);
@@ -283,9 +307,16 @@ void Session::stepEnemy(const World& world,double dt,bool guard){
             far=b.p+move*lo;
         }
         double gap=length(flat(closest(feet(),b.p,far)-feet()));
-        if(gap<1.33 && std::abs(feet().z-b.p.z)<1.65 && !b.struck){
+        const auto& shield=cmd.shield;
+        const V nose=b.facing*.68+Z*.67;
+        const bool intercept=shield.active && !b.struck && dot(shield.face.r.y,-b.facing)>.18 &&
+            dot(flat(shield.face.p-feet()),-b.facing)>.10 &&
+            shield.swept(b.p+nose,far+nose,.269);
+        if((intercept || gap<1.33) && std::abs(feet().z-b.p.z)<1.65 && !b.struck){
             b.struck=true;
-            bool stoppedHere=guard && dot(heading(player.yaw),-b.facing)>.47;
+            // Keyboard guard has no tracked face. A physical shield can only
+            // defend where its actual surface meets the swept snout.
+            bool stoppedHere=intercept || (!shield.active && cmd.guard && dot(heading(player.yaw),-b.facing)>.47);
             lastArmourHit=wear::charge(clothing,dot(heading(player.yaw),-b.facing),stoppedHere);
             sim.health=std::max(0.,sim.health-lastArmourHit.received);
             if(useSpatialCombat){
@@ -297,7 +328,7 @@ void Session::stepEnemy(const World& world,double dt,bool guard){
                 }
                 hitPause(head()-Z*.31,stoppedHere?.031:.061);
             }
-            emit(stoppedHere?Sound::Block:Sound::Hurt,feet()+Z*1.33,.82);
+            emit(stoppedHere?Sound::Block:Sound::Hurt,intercept?shield.face.p:feet()+Z*1.33,.82);
             if(sim.health<=0){
                 b.phase=Phase::Lost;emit(Sound::Defeat,b.p);cancel();page=Page::Actions;
                 return;
@@ -410,7 +441,7 @@ void Session::offline(double seconds){
     }
 }
 void Session::resetTrial(){
-    sim.boar=Boar{};
+    sim.boar=Boar{};lastBash=-1.;
     sim.health=100;
     sim.combatAge=0;
     attack={};cooldown=0;history.clear();stopped=false;
@@ -441,9 +472,10 @@ void Session::rest(){
     hand={};waitOpen={true,true};waitingRelease=true;
 }
 void Session::act(Order o){
-    if(o==Order::None)return;
+    if(o==Order::None || o==Order::TintValue)return;
     if(mode==Entry::Idle){
         if(o==Order::Enter){
+            arrival.confirm(player.foot);
             mode=Entry::Starting;entered=elapsed;page=Page::Hidden;emit(Sound::Enter,head(),.92);
         }
         return;
@@ -452,7 +484,9 @@ void Session::act(Order o){
     if(mode==Entry::Paused){
         if(o==Order::Resume || o==Order::Enter){
             recoverTrial();
-            mode=Entry::Field;page=Page::Hidden;emit(Sound::Restore,head(),.50);
+            arrival.confirm(player.foot);entered=elapsed;
+            mode=arrival.enabled?Entry::Starting:Entry::Field;
+            page=Page::Hidden;emit(Sound::Restore,head(),.50);
         }
         return;
     }
@@ -472,12 +506,21 @@ void Session::act(Order o){
         page=Page::Hidden;emit(Sound::Start,sim.boar.p,.76);return;
     }
     if(o==Order::Leave){
-        rest();pausedAt=elapsed;mode=Entry::Paused;page=Page::Hold;
+        mapOpen=gmOpen=false;
+        arrival.reset();rest();pausedAt=elapsed;mode=Entry::Paused;page=Page::Hold;
         emit(Sound::Dismiss,head(),.57);return;
     }
+    if(o==Order::CloseMap || o==Order::CloseGM){
+        (o==Order::CloseMap?mapOpen:gmOpen)=false;
+        mapLast=mapOpen;
+        emit(Sound::Dismiss,head(),.29);return;
+    }
     if(o==Order::Back){
-        if(attack.cutReady || attack.casting || attack.drawing)cancel();
-        else page=page==Page::Hidden?Page::Actions:Page::Hidden;
+        if(page!=Page::Hidden)page=Page::Hidden;
+        else if(attack.cutReady || attack.casting || attack.drawing)cancel();
+        else if(mapOpen && (mapLast || !gmOpen)){mapOpen=false;mapLast=false;}
+        else if(gmOpen){gmOpen=false;mapLast=mapOpen;}
+        else page=Page::Actions;
         emit(Sound::Dismiss,head(),.29);return;
     }
     if(o==Order::Chop){
@@ -489,10 +532,16 @@ void Session::act(Order o){
     if(o==Order::Confirm && page==Page::Actions){page=Page::Hidden;return;}
     if(o==Order::Swap){dominant=1-dominant;page=Page::Hidden;cancel();}
     if(o==Order::Palm){cancel();equipped=Tool::Palm;page=Page::Hidden;}
-    if(o==Order::Spells){cancel();page=Page::Spells;}
-    if(o==Order::Arts){cancel();page=Page::Arts;}
-    if(o==Order::Satchel){cancel();page=Page::Satchel;}
-    if(o==Order::Appearance){cancel();page=Page::Appearance;}
+    if(o==Order::Overview)page=Page::Actions;
+    if(o==Order::Spells)page=Page::Spells;
+    if(o==Order::Arts)page=Page::Arts;
+    if(o==Order::Satchel)page=Page::Satchel;
+    if(o==Order::Appearance)page=Page::Appearance;
+    if(o==Order::GM || o==Order::Map){
+        mapLast=o==Order::Map;
+        (mapLast?mapOpen:gmOpen)=true;
+        page=Page::Hidden;
+    }
     if(o==Order::ClearGlass || o==Order::AdaptiveGlass || o==Order::TintGlass){
         kept.glass.mode=o==Order::ClearGlass?GlassMode::Clear:(o==Order::AdaptiveGlass?GlassMode::Adaptive:GlassMode::Tint);
         ++kept.revision;

@@ -39,7 +39,9 @@
 #include "ProceduralMeshComponent.h"
 #include "Sound/SoundBase.h"
 #include "Play/Draw.h"
+#include "Play/HandFrame.h"
 #include "People/Resident.h"
+#include "People/FirstPerson.h"
 #include "People/Grove.h"
 #include "People/Tour.h"
 #include "People/Trade.h"
@@ -53,6 +55,7 @@
 #include "SpatialLens.h"
 #endif
 #include "Play/StageInput.h"
+#include "Play/ContactInk.h"
 #include "Play/PlayerLook.h"
 #include "Play/LivingVine.h"
 #include "Spatial/Finish.h"
@@ -60,6 +63,15 @@
 
 #if AINCRAD_VISIONOS
 #include "Vision/FieldState.h"
+#elif defined(SAO_UI_REHEARSAL)
+#include "RenderTimer.h"
+#include "DynamicRHI.h"
+#include "ImageUtils.h"
+#include "Vision/SpatialPane.h"
+#include "Vision/Battle.h"
+#include "Vision/ImmersiveArt.h"
+#include "Play/GlassSurface.h"
+#include "Math/RotationMatrix.h"
 #endif
 namespace field=ain::play;
 namespace {struct FResidentScene;struct FSAOReel;struct FFieldDressing;struct FDreamLighting;struct FMagicPlayShow;}
@@ -96,25 +108,29 @@ struct FFieldRuntime
 #endif
     field::Interface UI;
     field::Command Input;
-    ain::hands::Tracker Hands[2];
+    field::WorldButton AttackButton[2]{},MouseAttack{};
+    field::xr::HandFrame Tracking;
     std::vector<field::Packet> Messages;
     field::Finger Pad[2]{};
     double Stick[2][2]{},LastHandChange[2]{};
     bool Trigger[2]{},Button[2]{},Back[2]{},HasPose=false,Paused=false,Neutral=false,Latched[2]{};
     bool bDeskHold=false,bBitePose=false,bListening=false,bWaitingSave=false;
-    int DeskHand=1,Hover=-1;
+    int DeskHand=1;
     int ProbeFrame=-1;
 #if !UE_BUILD_SHIPPING && PLATFORM_MAC
     TSharedPtr<SAOOptics::ILayer> VerifyLens;
 #endif
     int Ticks=0,TrackedFrames=0;
     double FrameStart=0;
-    double VoiceUntil=0,NextPaint=0,NextSave=0,Turn=0,CurrentReach=.56;
+    double VoiceUntil=0,NextSave=0,Turn=0,CurrentReach=.56;
     uint64 Heard=0,SavedRevision=0,PendingTap=0;
     int TapTarget=-1;
     FVector Initial=FVector::ZeroVector;
     FString Path;
-    uint32 ScreenSignature=0;
+    field::InkPlan Print;
+#if !AINCRAD_VISIONOS
+    uint64 PanelLayout=0;
+#endif
 };
 namespace {
 FVector FieldCM(ain::V p){return FVector(p.y*100.,p.x*100.,p.z*100.);}
@@ -234,30 +250,56 @@ void BuildFields(AActor* Stage,UMaterialInterface* Material,const ain::World& Wo
         flush(!foliage);
     }
 }
-void PlacePanel(UProceduralMeshComponent* Target,const field::Pose& Plane){
-    FProcMeshSection shape;
-    double width=800./field::Interface::ppm,height=450./field::Interface::ppm;
-    for(int j=0;j<4;j++){
-        double u=(j==1||j==2)?1.:0.,v=j>=2?1.:0.;
-        FProcMeshVertex Vtx;
-        Vtx.Position=FieldCM(Plane.at({(u*2-1)*width,0.,(1-v*2)*height}));
-        Vtx.Color=FColor::White;
-        Vtx.Normal=-FieldCM(Plane.r.y).GetSafeNormal();
-        Vtx.Tangent=FProcMeshTangent(FieldCM(Plane.r.x).GetSafeNormal(),false);
-        Vtx.UV0={u,v};shape.SectionLocalBox+=Vtx.Position;shape.ProcVertexBuffer.Add(Vtx);
+void PlacePanel(UProceduralMeshComponent* Target,const field::Interface& UI,uint64& layout){
+    const auto& plane=UI.plane;
+    const auto rotation=FRotationMatrix::MakeFromXY(FieldCM(plane.r.y),FieldCM(plane.r.x)).ToQuat();
+    Target->SetWorldLocationAndRotation(FieldCM(plane.p),rotation);
+    field::InkPlan::Hash key;
+    const auto& windows=UI.windows;
+    for(auto layer:{field::ArmWindows::Map,field::ArmWindows::GM}){
+        const auto& w=windows.get(layer);
+        key.add(w.open);
+        if(!w.open)continue;
+        const auto p=plane.local(w.pose.p);
+        const auto x=plane.r.local(w.pose.r.x);
+        key.number(p.x);key.number(p.y);key.number(p.z);key.number(x.x);key.number(x.y);
     }
-    for(int i:{0,2,1,0,3,2})shape.ProcIndexBuffer.Add(i);
+    if(layout==key.v && Target->GetNumSections()>0)return;
+    layout=key.v;
+    FProcMeshSection shape;
+    auto strip=[&](int id,double start,double end,int slices){
+        const int base=shape.ProcVertexBuffer.Num();
+        for(int i=0;i<=slices;i++){
+            const double x=start+(end-start)*i/slices;
+            for(int j=0;j<2;j++){
+                FProcMeshVertex v;
+                const auto point=UI.position(id,x,900.*j);
+                const auto normal=ain::unit(UI.position(id,x,900.*j,.001)-point);
+                v.Position=FieldCM(plane.local(point));v.Color=FColor::White;
+                v.Normal=FieldCM(plane.r.local(normal)).GetSafeNormal();
+                v.Tangent=FProcMeshTangent(FieldCM(plane.r.local(ain::cross(field::Z,normal))).GetSafeNormal(),false);
+                v.UV0={UI.inkX(id,x)/1600.,double(j)};
+                shape.SectionLocalBox+=v.Position;shape.ProcVertexBuffer.Add(v);
+            }
+            if(i)for(int k:{0,3,2,0,1,3})shape.ProcIndexBuffer.Add(base+2*(i-1)+k);
+        }
+    };
+    strip(5,0.,windows.any()?1350.:1600.,1);
+    if(windows.map.open)strip(32,617.,1217.,36);
+    if(windows.gm.open)strip(53,598.,1198.,36);
     Complete(Target,shape);
 }
 #endif
-void ReplaceInk(UTexture2D* Panel,const field::Interface& UI,const field::Session& S){
+void ReplaceInk(UTexture2D* Panel,const field::Interface& UI,const field::Session& S,field::InkArea Area={}){
     int32 W=Panel->GetSizeX(),H=Panel->GetSizeY();
     std::vector<uint8_t> Pixels;
-    field::paintPanel(UI,S,W,H,Pixels);
+    if(Area.whole())Area={0,0,W,H};
+    field::paintPanel(UI,S,W,H,Pixels,nullptr,Area);
+    W=Area.w;H=Area.h;
     if(Pixels.size()!=size_t(W*H*4))return;
     auto* Bytes=static_cast<uint8*>(FMemory::Malloc(Pixels.size()));
     FMemory::Memcpy(Bytes,Pixels.data(),Pixels.size());
-    auto* Rect=new FUpdateTextureRegion2D(0,0,0,0,W,H);
+    auto* Rect=new FUpdateTextureRegion2D(Area.x,Area.y,0,0,W,H);
     Panel->UpdateTextureRegions(0,1,Rect,W*4,4,Bytes,
         [](uint8* Data,const FUpdateTextureRegion2D* Regions){FMemory::Free(Data);delete Regions;});
 }
@@ -267,6 +309,9 @@ void ReplaceInk(UTexture2D* Panel,const field::Interface& UI,const field::Sessio
 #if !AINCRAD_VISIONOS
 #include "People/DreamLighting.inl"
 #include "People/MagicPlayShow.inl"
+#endif
+#if SAO_SPATIAL_UI
+#include "Vision/MenuGlass.inl"
 #endif
 #if PLATFORM_MAC && !UE_BUILD_SHIPPING
 #include "People/Reel.inl"
@@ -352,10 +397,11 @@ void AFieldPawn::BeginPlay(){
 #if AINCRAD_VISIONOS
     auto& View=L.Vision;
     if(!FParse::Param(FCommandLine::Get(),TEXT("SAONoOptics")))View.Optics=SAOOptics::Create();
+    L.Game.arrival.enabled=View.Optics && View.Optics->CompositesGlass();
     View.VoiceEnabled=field::voiceOptIn();
     L.People=MakeShared<FResidentScene>();
     if(!L.People->Open(Stage))L.People.Reset();
-    else if(L.LookApplied)L.People->OpenPlayer(L.HeroVariant);
+    else L.People->OpenPlayer(L.HeroVariant);
     UE_LOG(LogTemp,Display,TEXT("SAO_CAST loaded=%d"),int(L.People.IsValid()));
     const bool FromSource=field::avatarReady();
     UE_LOG(LogTemp,Display,TEXT("SAO_AVATAR mesh=%d"),int(FromSource));
@@ -392,6 +438,9 @@ void AFieldPawn::BeginPlay(){
 #if AINCRAD_VISIONOS
     Panel=UTexture2D::CreateTransient(2048,1152,PF_B8G8R8A8);
     L.Vision.Main.Mesh=Glass;L.Vision.Main.Pixels=Panel;
+    Glass->SetTranslucentSortPriority(9);
+#elif defined(SAO_UI_REHEARSAL)
+    Panel=UTexture2D::CreateTransient(2048,1152,PF_B8G8R8A8);
     Glass->SetTranslucentSortPriority(9);
 #else
     Panel=UTexture2D::CreateTransient(1600,900,PF_B8G8R8A8);
@@ -464,6 +513,10 @@ void AFieldPawn::BeginPlay(){
     FCoreDelegates::ApplicationHasReactivatedDelegate.AddUObject(this,&AFieldPawn::Resume);
     FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this,&AFieldPawn::Suspend);
     FCoreDelegates::ApplicationHasEnteredForegroundDelegate.AddUObject(this,&AFieldPawn::Resume);
+#if defined(SAO_UI_REHEARSAL)
+    if(L.Reel)L.Reel->MenuPanel=Panel;
+#endif
+    L.UI.systemReduce=field::systemReducesMotion();
     L.UI.draw(L.Game);ApplyPose();
     Compose();
 #if !AINCRAD_VISIONOS
@@ -478,7 +531,7 @@ void AFieldPawn::Desktop(float Dt,APlayerController* PC){
     auto pressed=[&](const FKey& K){return PC->WasInputKeyJustPressed(K);};
     auto released=[&](const FKey& K){return PC->WasInputKeyJustReleased(K);};
     auto axis=[&](const FKey& A,const FKey& B){return double(key(A))-double(key(B));};
-    const bool Menu=S.page!=field::Page::Hidden;
+    const bool Menu=S.page!=field::Page::Hidden || S.toolsOpen();
     float DX=0,DY=0;PC->GetInputMouseDelta(DX,DY);
     C.look=true;
     C.yaw=S.player.yaw+(Menu?0:DX*.0025)+axis(EKeys::Right,EKeys::Left)*Dt*1.74;
@@ -490,20 +543,49 @@ void AFieldPawn::Desktop(float Dt,APlayerController* PC){
         float U,V;
         if(PC->GetMousePosition(U,V)){
             FVector At,Ray;
-            if(PC->DeprojectScreenPositionToWorld(U,V,At,Ray))
-                id=UI.selectRay(LocalMetres(At),ain::unit(LocalMetres(Ray)));
+            if(PC->DeprojectScreenPositionToWorld(U,V,At,Ray)){
+                const auto from=LocalMetres(At),direction=ain::unit(LocalMetres(Ray));
+                id=UI.selectRay(from,direction);
+#if !SAO_SPATIAL_UI
+                if(field::ArmWindows::handle(id) && leftMouse){
+                    ain::V hit;const auto layer=field::ArmWindows::layer(id);
+                    if(UI.projectRay(layer,from,direction,hit))
+                        UI.windows.begin(id,UI.frame(layer).at(hit)-UI.windows.base);
+                }
+                if(UI.windows.moving!=field::ArmWindows::Book && key(EKeys::LeftMouseButton)){
+                    ain::V hit;const auto layer=UI.windows.moving;
+                    if(UI.projectRay(layer,from,direction,hit))UI.windows.drag(UI.frame(layer).at(hit)-UI.windows.base);
+                }else if(id==32 || UI.chart.panning){
+                    ain::V uv;
+                    if(UI.mapRay(from,direction,uv)){
+                        if(leftMouse && id==32)UI.mapGrab(0,uv);
+                        if(UI.chart.panning && !UI.chart.pan(uv))UI.mapRelease(true);
+                    }else if(UI.chart.panning)UI.mapRelease(true);
+                }
+                if(!UI.chart.panning && UI.windows.moving==field::ArmWindows::Book &&
+                   UI.pointerSlider(C,from,direction,leftMouse,key(EKeys::LeftMouseButton)))id=UI.pointerTrack;
+#endif
+            }
         }
         UI.changeFocus(id,S.elapsed);
-        if(leftMouse)UI.accept(C,id,field::InputType::Desktop,S.elapsed);
+#if !SAO_SPATIAL_UI
+        if(!key(EKeys::LeftMouseButton)){
+            UI.pointerOnRail=false;UI.windows.moving=field::ArmWindows::Book;
+            if(UI.chart.panning)UI.mapRelease(!released(EKeys::LeftMouseButton));
+        }
+#endif
+        if(leftMouse && id!=74 && id!=39 && id!=32)UI.accept(C,id,field::InputType::Desktop,S.elapsed);
     }
     if(pressed(EKeys::Enter)||pressed(EKeys::Gamepad_FaceButton_Bottom))
         C.order=S.mode==field::Entry::Idle?field::Order::Enter:S.mode==field::Entry::Paused?field::Order::Resume:field::Order::Challenge;
-    if(pressed(EKeys::Escape) || pressed(EKeys::RightMouseButton)){C.order=field::Order::Back;C.cancel=true;}
+    if(pressed(EKeys::Escape) || pressed(EKeys::RightMouseButton)){C.order=field::Order::Back;C.cancel=!Menu;}
     if(pressed(EKeys::Tab))C.order=field::Order::Spells;
     if(pressed(EKeys::B))C.order=field::Order::Arts;
     if(pressed(EKeys::I))C.order=field::Order::Satchel;
     if(pressed(EKeys::P))C.order=S.mode==field::Entry::Paused?field::Order::Resume:field::Order::Leave;
     if(pressed(EKeys::T))C.order=field::Order::Appearance;
+    if(S.canPlay() && pressed(EKeys::M))C.order=S.mapOpen?field::Order::CloseMap:field::Order::Map;
+    if(S.canPlay() && pressed(EKeys::F9)){UI.gmTab=3;C.order=S.gmOpen?field::Order::CloseGM:field::Order::GM;}
     if(pressed(EKeys::Q))C.order=field::Order::Swap;
     if(pressed(EKeys::K))C.order=field::Order::Chop;
     if(pressed(EKeys::R))C.order=field::Order::Restart;
@@ -518,14 +600,16 @@ void AFieldPawn::Desktop(float Dt,APlayerController* PC){
             C.choose=I;C.book=S.page==field::Page::Arts?field::Tool::Sword:field::Tool::Spell;
         }
     }
-    if(!Menu){
-        C.press=leftMouse||pressed(EKeys::F);
-        C.release=released(EKeys::LeftMouseButton)||released(EKeys::F);
+    if(S.canPlay()){
+        L.MouseAttack.route(C,leftMouse,released(EKeys::LeftMouseButton),!Menu);
+        C.press|=pressed(EKeys::F);
+        C.release|=released(EKeys::F);
         double forward=PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftY);
         double side=PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
         if(std::abs(forward)>.16)C.drive=forward;
         if(std::abs(side)>.16)C.strafe=side;
     }
+    else L.MouseAttack={};
     if(pressed(EKeys::H) && S.kept.fruit.hand>=0){
         L.DeskHand=1-S.kept.fruit.hand;C.trade=true;
     }
@@ -628,13 +712,46 @@ void AFieldPawn::Tick(float DeltaSeconds){
     const auto BeforeMove=L.Game.feet();
     const bool WasDefeated=L.Game.defeated();
 #endif
+#if AINCRAD_VISIONOS
+    L.Game.arrival.duration=L.UI.settings.duration;
+    if(!L.Input.tracked)L.Game.arrival.ready=false;
+#endif
     L.Game.advance(L.Base,L.Input,Dt);
+#if AINCRAD_VISIONOS
+    {
+        auto& view=L.Vision;
+        auto& guide=L.UI.gripGuide;
+        const int side=1-L.Game.dominant;
+        if(L.Game.mode==field::Entry::Field && !L.UI.controllerMove){
+            const auto prior=guide.cue;
+            const auto& kit=view.Kit;
+            guide.sample(side,L.Game.elapsed,kit.fingers,kit.stick,L.Game.voluntaryTravel);
+            if(prior!=guide.cue){
+                UE_LOG(LogTemp,Display,TEXT("SAO_GRIP hand=%d step=%d cue=%d tracked=%d loose=%d ready=%d offset_mm=%.1f travel_mm=%.1f"),
+                    side,guide.step(),int(guide.cue),int(kit.fingers.tracked),int(kit.fingers.loose),
+                    int(kit.stick.ready),ain::length(kit.stick.filtered)*1000.,guide.travel*1000.);
+            }
+        }else if(!guide.done)guide.reset(side);
+    }
+#endif
 #if AINCRAD_VISIONOS && !UE_BUILD_SHIPPING
     if(WasDefeated && !L.Game.defeated()){
         UE_LOG(LogTemp,Display,TEXT("SAO_RECOVERY active=1 hp=%d shift_cm=%.2f"),int32(FMath::RoundToInt(L.Game.sim.health)),100.*ain::length(L.Game.feet()-BeforeMove));
     }
     if(L.Game.mode==field::Entry::Field){
         auto& report=L.Vision;const auto& kit=report.Kit;
+        if(L.UI.inspectItems()){
+            const auto& probe=L.Game.contactReport;
+            const auto& apple=L.Game.kept.fruit;
+            const int surface=int(L.Game.fruitSupport());
+            const int state=int(probe.stage)+(probe.side+1)*16+(apple.hand+1)*64+
+                int(probe.touching)*256+int(probe.gripping)*512+int(probe.obstructed)*1024+surface*2048;
+            if(state!=report.ItemState){
+                report.ItemState=state;
+                UE_LOG(LogTemp,Display,TEXT("SAO_ITEM stage=%d hand=%d touch=%d gripping=%d owner=%d obstructed=%d support=%d"),
+                    int(probe.stage),probe.side,int(probe.touching),int(probe.gripping),apple.hand,int(probe.obstructed),surface);
+            }
+        }else report.ItemState=-1;
         const double wish=ain::length(L.Input.bodyStep);
         if(L.Input.oneCut || (L.Input.jab && L.Game.lastContact>L.Game.elapsed-Dt-.0001) ||
             L.Input.release || L.Input.treasurePick || (L.Input.grabbing!=field::Species::None && report.LastTarget!=int(L.Input.grabbing))){
@@ -681,7 +798,10 @@ void AFieldPawn::Tick(float DeltaSeconds){
         L.Vision.Overlay->SetVisibility(false);
         Actors->SetVisibility(false);L.Vision.HideRigid();L.Vision.DiscardBoar=true;
         L.Vision.Hands.Mesh->SetVisibility(false);
-        if(L.Vision.Optics)L.Vision.Optics->Submit({});
+        if(L.Vision.Optics){
+            if(L.Game.arrival.enabled)PublishOptics(L);
+            else L.Vision.Optics->Submit({});
+        }
         return;
     }
     RefreshPages(L,Stage,Surfaces,Dt);
@@ -691,13 +811,16 @@ void AFieldPawn::Tick(float DeltaSeconds){
     Stage->SetActorHiddenInGame(!L.Game.hasTracking);
     if(!L.Game.hasTracking)return;
 #endif
+    if(AINCRAD_VISIONOS || PreviousMenu!=L.Game.page)L.UI.systemReduce=field::systemReducesMotion();
     L.UI.draw(L.Game);
+#if AINCRAD_VISIONOS
+    L.Vision.Bag.sync(L.UI,L.Game,!L.Vision.Kit.bodyVisible);
+#endif
     if(PreviousMenu!=L.Game.page || Before!=L.Game.mode){
-        L.NextPaint=0;
         UE_LOG(LogTemp,Display,TEXT("SAO navigation mode=%d page=%d"),int(L.Game.mode),int(L.Game.page));
     }
 #if !AINCRAD_VISIONOS
-    bool bWantPointer=L.Game.page!=field::Page::Hidden;
+    bool bWantPointer=L.Game.page!=field::Page::Hidden || L.Game.toolsOpen();
     if(PC->bShowMouseCursor!=bWantPointer || L.Game.elapsed<.12){
         PC->bShowMouseCursor=bWantPointer;
         if(bWantPointer)PC->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false).SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock));
@@ -726,27 +849,26 @@ void AFieldPawn::Compose(){
 #else
     field::Model mesh;
     field::encounter(mesh,S);
+    if(L.UI.inspectItems() && S.canPlay()){
+        field::ContactInk probe{mesh,S.head()};probe.shape(S);probe.mesh(L.Base);
+    }
     FProcMeshSection Section;
     for(const auto& part:mesh.w.parts)
         for(const auto& t:part.tris)Triangle(Section,t,int(t.tone));
     Complete(Actors,Section);
     auto& ui=L.UI;
     Glass->SetVisibility(ui.count>0);
+    if(!ui.count)L.Print.invalidate();
     if(ui.count){
         const bool hud=S.page==field::Page::Hidden;
         if(hud){
-            ui.plane={S.head()+field::heading(S.player.yaw)*.70-field::Z*.061,field::axes(S.player.yaw)};
-            PlacePanel(Glass,ui.plane);
+            const double yaw=ui.windows.any()?ui.windows.baseYaw:S.player.yaw;
+            ui.plane={S.head()+field::heading(yaw)*.70-field::Z*.061,field::axes(yaw)};
         }
-        uint32 signature=uint32(S.page)*3041+uint32(L.Hover+2)*107+uint32(S.sim.health)*223+
-            uint32(ui.highlight+2)*503+uint32(S.magic)*7+uint32(S.technique)*11+uint32(S.equipped)*317+uint32(ui.count)*179+
-            uint32(S.kept.revision)*599;
-        bool animated=S.elapsed-ui.opened<.66 || S.elapsed-ui.pressed<.26;
-        if(S.elapsed>=L.NextPaint && (animated || signature!=L.ScreenSignature || L.NextPaint==0.)){
-            L.ScreenSignature=signature;
-            ReplaceInk(Panel,ui,S);PlacePanel(Glass,ui.plane);
-            L.NextPaint=S.elapsed+(animated?.033:.088);
-        }
+        PlacePanel(Glass,ui,L.PanelLayout);
+        L.Print.update(ui,S,Panel->GetSizeX(),Panel->GetSizeY(),false,[&](field::InkArea area){
+            ReplaceInk(Panel,ui,S,area);
+        });
     }
     if(!L.DreamLight || !L.DreamLight->IsDreamActive()){
         KeyLight->SetIntensity(float(5.73-4.41*S.sim.weather.shade()));
@@ -837,13 +959,19 @@ void AFieldPawn::Suspend(){
     if(!State||State->Paused)return;
     field::endNative();auto& L=*State;
 #if AINCRAD_VISIONOS
-    L.Vision.Controls.cancel();L.Vision.Bag.clear();L.Vision.Kit.clearInput();
+    if(L.Vision.UsingAvatar){field::playerHandsVisible(false);L.Vision.UsingAvatar=false;}
+    if(L.People)L.People->HidePlayer();
+    if(L.Vision.StoredSettings!=L.UI.settingsRevision)field::saveSpatialSettings(L.UI.settings);
+    L.Vision.Controls.cancel();L.UI.endMove();L.Vision.Bag.clear();L.Vision.Kit.clearInput();
+    for(auto& finger:L.Vision.Fingers)finger.cancel();
+    L.UI.cancelFeedback();L.Vision.Rescue.reset();L.Vision.RescueKey=-1;
     L.Vision.Speech.stop();
     L.Vision.ControllerReady[0]=L.Vision.ControllerReady[1]=false;
     L.Vision.RestoreFacing=true;
 #endif
     L.Game.rest();L.HasPose=false;L.Neutral=true;L.Paused=true;
-    L.Pad[0]=L.Pad[1]={};L.Hands[0].reset();L.Hands[1].reset();
+    L.AttackButton[0]=L.AttackButton[1]=L.MouseAttack={};
+    L.Pad[0]=L.Pad[1]={};L.Tracking.reset();
     L.PendingTap=0;L.bListening=false;L.bDeskHold=false;L.bBitePose=false;
     L.Stick[0][0]=L.Stick[0][1]=L.Stick[1][0]=L.Stick[1][1]=0;
     SaveJourney();

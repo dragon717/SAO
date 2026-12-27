@@ -9,7 +9,7 @@ namespace dye {
 enum Id:int { Chalk=0,Setts=1,Stone=2,Basalt=4,Grass=5,Wall=6,Wood=7,Dirt=8,Slate=9,Terra=10,
    Brass=11,Quartz=12,Lamp=13,Green=14,Pond=15,Iron=16,Red=17,Gold=18,Blue=20,Rough=21,
    Marble=22,Berry=24,Leaf=26,Bark=30,
-   Hide=32,Mane,Nose,Tusk,Pupil,AppleSkin,Flesh,Glove,Skin,Steel,Leather,DarkGold,
+   Hide=32,Mane,Nose,Tusk,Pupil,AppleSkin,Flesh,DarkWrap,Skin,Steel,Leather,DarkGold,
    Heat,Ember,Flare,Ice,Glacier,Dew,Indigo,Poison,Embers,Ash,Sand,Fern,Wild,Sunflower,Petal,
    Herb,Crack,Silver,Cloud,Glass,Amber,Foam,Cloth,Carbon,BarkFace,Grain,
    Pink,Velvet,Clay,Deep,Inlay,Orange,Runes,Lichen,Reed,Ink,Teeth,RubyCut,Rime,Spray,WetFilm,Condensation};
@@ -35,7 +35,7 @@ void scenery(Model& g);
 
 void boar(Model& g,const Session& s,int study=0);
 void boarPose(Model& g,const Boar& b,double now,V eye,int study=0);
-void actorHands(Model& g,const Session& s);
+void heldEquipment(Model& g,const Session& s);
 void drawWeather(Model& g,const Session& s);
 enum class GroundPass { All, Animated, Flowers, Scorch };
 void drawArts(Model& g,const Session& s,GroundPass pass=GroundPass::All);
@@ -69,6 +69,6 @@ template<GroundPass Pass> struct GroundRows {
 void objects(Model& g,const Session& s,bool includeFruit=true);
 void appleMesh(Model& g,const Apple& a);
 inline void encounter(Model& g,const Session& s){
-    objects(g,s);boar(g,s);actorHands(g,s);drawArts(g,s);drawWeather(g,s);
+    objects(g,s);boar(g,s);heldEquipment(g,s);drawArts(g,s);drawWeather(g,s);
 }
 } // namespace ain::play

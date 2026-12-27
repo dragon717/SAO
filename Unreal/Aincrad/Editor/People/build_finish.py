@@ -3,21 +3,15 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from material_graph import *
 folder('/Game/Runtime/People')
-for who in ['Ren','Ada','Ren_Hands','Ada_Hands']:
-    base=texture(root/'Design/MetaHuman/Forge'/(who+'_Basecolor.png'),'T_'+who+'_Skin')
-    nrm=texture(root/'Design/MetaHuman/Forge'/(who+'_Normal.png'),'T_'+who+'_Dermis','normal')
-    start('M_'+who)
-    unlit=sampler(base);detail=sampler(nrm,'NORMAL')
-    albedo=mul(unlit,node('VertexColor'))
-    # Match the measured sRGB midtones of face and hand maps in linear space.
-    if who=='Ren_Hands':
-        albedo=custom('return saturate(Skin*float3(1.83,1.10,.68));',dict(Skin=albedo))
-    if who=='Ada_Hands':
-        albedo=custom('return saturate(Skin*float3(.54,.184,.114));',dict(Skin=albedo))
-    setout(albedo,'BASE_COLOR');setout(detail,'NORMAL')
-    setout(.48,'ROUGHNESS');setout(.31,'SPECULAR')
-    setout(mul(albedo,.064),'EMISSIVE_COLOR')
-    done()
+face=root/'Design/MetaHuman/Forge'
+base=texture(face/'Ada_Basecolor.png','T_Ada_Skin')
+nrm=texture(face/'Ada_Normal.png','T_Ada_Dermis','normal')
+start('M_Ada')
+albedo=mul(sampler(base),node('VertexColor'))
+setout(albedo,'BASE_COLOR');setout(sampler(nrm,'NORMAL'),'NORMAL')
+setout(.48,'ROUGHNESS');setout(.31,'SPECULAR')
+setout(mul(albedo,.064),'EMISSIVE_COLOR')
+done()
 
 start('M_Cloth',True)
 fiber=custom("""float weave=0.5+0.5*sin(UV.x*3100.+sin(UV.y*119.))*cos(UV.y*2540.);

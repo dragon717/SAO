@@ -73,4 +73,4 @@ def make(s,origin):
    aa=np.vstack((aa,rows));tt=np.vstack((tt,faces))
   write(aa,tt)
  out.close()
-make('Ren',[-.0669,10.8823,182.7225]);make('Ada',[.0077,8.76875,162.3301])
+make('Ada',[.0077,8.76875,162.3301])

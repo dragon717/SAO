@@ -79,7 +79,10 @@ Action Tracker::sample(const Landmarks& points,double time,bool tracked,bool occ
     if(proposed!=reading.shape){
         proposed=reading.shape;proposedAt=time;
     }else if(time-proposedAt>=.065)stable=proposed;
-    const double closed=std::clamp(next.palm*.27,.014,.026);
+    // Short palms can close with a small residual gap between the distal
+    // joints. Keep a shared 1.5 mm tolerance, the separate open threshold
+    // and the dwell time for both hands and both input adapters.
+    const double closed=std::clamp(next.palm*.27+.0015,.016,.026);
     const double clear=std::clamp(next.palm*.48,.029,.046);
     if(next.gap>=clear){
         closeAt=-1;

@@ -32,6 +32,41 @@ struct Stroke {
         return path;
     }
 };
+// Shield impacts use the wrist's travel relative to the player's base.
+// The direction of the palm, head motion and walking speed never add energy.
+struct ShieldStroke {
+    bool seen=false,latched=false;
+    V wrist{},head{},face{},rise{};
+    double time=0,peak=-10,window=0,power=0;
+    void reset(){*this={};}
+    void sample(ShieldFace& out,V joint,V base,V eye,double dt){
+        V local=joint-base;
+        V delta=local-wrist;
+        delta.z-=std::max(0.,(eye-base).z-head.z);
+        const bool continuous=seen && dt>0 && dt<.13 && length(delta)<.026+4.8*dt;
+        out.previous=continuous?base+face:out.face.p;
+        if(!continuous)reset();
+        seen=true;wrist=local;head=eye-base;face=out.face.p-base;
+        if(!continuous)return;
+        window=std::max(0.,window-dt);
+        if(latched){
+            peak=std::max(peak,local.z);
+            if(local.z<peak-.062){latched=false;window=0;}
+        }
+        if(!latched){
+            if(delta.z<.38*dt || time+dt>.21){time=0;rise={};}
+            if(delta.z>.38*dt){
+                time+=dt;rise=rise+delta;
+                if(rise.z>.093 && rise.z>.94*time && rise.z>length(rise)*.71){
+                    latched=true;peak=local.z;window=.115;
+                    power=sat((rise.z/time-.94)/1.45);
+                    time=0;rise={};
+                }
+            }
+        }
+        out.bash=window>0;out.strength=power;
+    }
+};
 struct BareFist {
     Stroke stroke;
     void apply(Command& c,int hand,V eye,double dt,bool permitted){
@@ -69,7 +104,7 @@ struct SelectedPoint {
     }
     void apply(const Session& s,Command& cmd,V eye){
         if(!active)return;
-        if(s.mode!=Entry::Field||s.page!=Page::Hidden||s.elapsed>until||length(world-eye)>50.){
+        if(!s.canPlay()||s.elapsed>until||length(world-eye)>50.){
             clear();return;
         }
         if(s.attack.casting)until=s.elapsed+2.;

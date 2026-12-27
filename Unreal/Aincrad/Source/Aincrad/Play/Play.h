@@ -40,13 +40,44 @@ struct Pose {
     V local(V v) const{return r.local(v-p);}
 };
 enum class Entry:uint8_t { Idle, Starting, Field, Paused };
+struct EntryReveal {
+    bool enabled=false,ready=false;
+    V atFoot{}; // Absolute world metres, captured once per confirmation.
+    double phase=0,duration=2.35;
+    void confirm(V foot){atFoot=foot;phase=0.;}
+    // Start under the player. Let the first metres take time, then reach
+    // the distant skyline. Looking up or leaning never moves the origin.
+    double radius()const{
+        const double u=sat(phase);
+        return .32+1.20*std::expm1(4.7*u+3.7*u*u*u*u);
+    }
+    double width()const{return std::clamp(radius()*.12,.15,72.);}
+    double distance(V world)const{
+        const V q=world-atFoot;
+        return length(V{q.x,q.y,.32*q.z});
+    }
+    void reset(){phase=0;ready=false;}
+    bool advance(double dt){
+        // Confirmation releases the grid. The nearby pages and render fence
+        // release the rest of the opening.
+        if(ready || phase<.38)
+            phase=std::min(ready?1.:.38,phase+dt/std::clamp(duration,.8,4.5));
+        return ready && phase>=1.;
+    }
+    double sky()const{return smooth((phase-.74)/.26);}
+};
 enum class InputType:uint8_t { Desktop, Finger, SpatialTap, Controller, Voice, Replay };
 enum class Element:uint8_t { Fire, Frost, Gust, Bloom, Meteor, Vortex, Tornado, Time, Cleave, Water, Physical };
 enum class Tool:uint8_t { Spell, Sword, Palm };
 enum class Page:uint8_t { Hidden, Start, Actions, Spells, Arts, Satchel, Hold, Appearance };
 enum class GlassMode:uint8_t { Clear, Adaptive, Tint };
-struct GlassChoice {GlassMode mode=GlassMode::Clear; double hue=.593, strength=.39;};
-enum class Order:uint8_t { None, Enter, Spells, Arts, Satchel, Back, Palm, Challenge, Open, Leave, Resume, Restart, Swap, Chop, Confirm, Appearance, ClearGlass, AdaptiveGlass, TintGlass, TintStep, Hue };
+struct GlassChoice {
+    GlassMode mode=GlassMode::Clear;
+    double hue=.593,strength=.39;
+    // v6 stores the optically usable range. The control spans 0 to 100%.
+    double amount()const{return sat((strength-.08)/.75);}
+};
+enum class Order:uint8_t { None, Enter, Spells, Arts, Satchel, Back, Palm, Challenge, Open, Leave, Resume, Restart, Swap, Chop, Confirm, Appearance, ClearGlass, AdaptiveGlass, TintGlass, TintStep, Hue, Overview, TintValue, GM, Map, CloseGM, CloseMap };
 enum class Sound:uint8_t {
     Enter, Reveal, Touch, Dismiss, Grip, Release, Bite, Drop, Handoff,
     Start, Alert, Rush, Block, Hurt, Miss, Edge, Hit, Victory, Unlock, Loot, Denied, Defeat,
@@ -78,6 +109,28 @@ struct Finger {
     bool valid=false,held=false,controller=false,hasJoints=false;
     hands::Landmarks joints{};
 };
+struct ShieldFace {
+    // The rim, collision disc and raised boss share the rendered grip frame.
+    static constexpr double reach=.068,radius=.173,stretch=1.17;
+    Pose face{};
+    V previous{};
+    bool active=false,bash=false;
+    double strength=0;
+    bool touches(V centre,double size)const{
+        if(!active)return false;
+        V q=face.local(centre);
+        if(q.y<-.045 || q.y>size+.056)return false;
+        const double t=std::max(1.,std::hypot(q.x,q.z/stretch)/radius);
+        return length(q-V{q.x/t,0,q.z/t})<=size+.015 ||
+               length(q-Y*.033)<=size+.036;
+    }
+    bool swept(V from,V to,double size)const{
+        if(!active || !(length(to-from)<.70))return false;
+        const int count=std::max(1,int(std::ceil(length(to-from)/.018)));
+        for(int i=0;i<=count;i++)if(touches(from+(to-from)*(double(i)/count),size))return true;
+        return false;
+    }
+};
 struct Command {
     // A packet is edge-triggered for order/press/release. A physical action
     // contributes at most one packet, even if a controller is also paired.
@@ -94,9 +147,11 @@ struct Command {
     // Motion hardware reports real contact edges; non-XR commands keep the
     // existing click/hold pathway. Vectors are local metres.
     bool physical=false,gripped=false,sweep=false,swingStart=false;
+    bool itemBlocked[2]{};
     bool oneCut=false,jab=false,worldPin=false;
-    V cutAlong{},fistFrom{},fistTo{},pinnedTarget{};
+    V cutAlong{},fistFrom{},fistTo{},pinnedTarget{},rollDirection{};
     double punchSpeed=0;
+    ShieldFace shield{};
     Species grabbing=Species::None;
     int grabIndex=-1;
     V pullPoint{};
@@ -119,6 +174,14 @@ struct Skill {
 const Skill& spell(int i);
 const Skill& art(int i);
 const char* cueName(Sound cue);
+enum class ContactStage:uint8_t { Away, Stowed, Untracked, Reach, Touch, Occupied, Unarmed, Held, Blocked };
+enum class FruitSupport:uint8_t { None, Tray, Ground, Stump, Block };
+struct ContactReport {
+    ContactStage stage=ContactStage::Away;
+    int side=-1;
+    bool touching=false,gripping=false,obstructed=false;
+    V point{};
+};
 struct Apple {
     Pose pose{tray+Z*appleRadius,{}};
     Pose offset{};
@@ -131,6 +194,38 @@ struct Apple {
     bool armed=true;
     bool settled=true;
     bool stowed=false;
+    static constexpr double reach=.109,trayX=.276,trayY=.206;
+    V onSkin(V direction)const;
+    // Both the satchel and the field place the peel on the palm pad.
+    // The pinch starts a grab. It is not the centre of a 96 mm object.
+    static bool palmAnchor(const Finger& f,V& pad,V& normal){
+        if(!f.valid || !f.hasJoints || f.controller)return false;
+        const auto& j=f.joints;
+        const V knuckles=(j[5]+j[9]+j[13]+j[17])*.25;
+        const double span=length(knuckles-j[0]),breadth=length(j[5]-j[17]);
+        if(!(span>.025 && span<.18 && breadth>.024 && breadth<.145))return false;
+        normal=-f.grasp.r.z;
+        const double thickness=std::clamp(breadth*.188,.009,.016);
+        pad=j[0]+(knuckles-j[0])*.78+normal*thickness;
+        return true;
+    }
+    Pose inPalm(const Finger& f,Basis orientation)const{
+        Pose result{f.grasp.p,orientation};V pad,normal;
+        if(palmAnchor(f,pad,normal)){
+            const double radius=length(onSkin(orientation.local(-normal)));
+            result.p=pad+normal*(radius+.0012);
+        }
+        return result;
+    }
+    Pose inPalm(const Finger& f)const{
+        V pad,normal;
+        if(!palmAnchor(f,pad,normal))return f.grasp;
+        // Leave the stalk pointing away from the palm when lifting a stored fruit.
+        return inPalm(f,{-f.grasp.r.x,f.grasp.r.y,normal});
+    }
+    // The same bitten surface that forms the mesh also accepts fingertips.
+    bool touches(const hands::Landmarks& joints,V* hit=nullptr)const;
+    bool touches(const Finger& f,V* hit=nullptr)const;
     double density(V local)const;
     bool flesh(V local)const;
 };
@@ -266,26 +361,33 @@ struct Session {
     wear::Harness clothing{};
     wear::Impact lastArmourHit{};
     Entry mode=Entry::Idle;
+    EntryReveal arrival;
     Page page=Page::Start;
+    // Independent utility windows never pause the field or enter a save.
+    bool mapOpen=false,gmOpen=false,mapLast=false;
+    bool toolsOpen()const{return mapOpen || gmOpen;}
     Tool equipped=Tool::Sword;
     int magic=0,technique=0,dominant=right;
+    int characterLevel=1; // Starting role level. Never derived from map floor or kill count.
     double elapsed=0,entered=0,pausedAt=0,cooldown=0,feetDistance=0;
-    double impactStop=0,attackFreeze=0,lastWind=-10,queuedUntil=-10,lastContact=-10;
-    V recoil{},lunge{},recoilFrom{},strikeAt{};
+    double impactStop=0,attackFreeze=0,lastWind=-10,lastContact=-10;
+    V recoil{},lunge{},strikeAt{};
     double recoilAge=0,recoilSpan=0,lungeAge=0,lungeSpan=0,bodyAge=0,bodySpan=0,bodyLift=0;
     int bodyMove=0;
     double bodyYaw=0;
     V bodyStart{};
     bool useSpatialCombat=false;
+    double voluntaryTravel=0; // This frame only, after collision, before rolls and impacts.
     void moveBody(const World& world,V delta,double dt,bool slide=false);
     void stepMotion(const World& world,const Command& cmd,double dt);
     void hitPause(V p,double duration);
-    double lastPress=-1,lastVoice=-1,historyClock=0,rewindClock=0;
+    double historyClock=0,rewindClock=0;
     bool stopped=false,wasStopped=false,hasTracking=true,waitingRelease=false;
     Player player{origin,0.,-.065,origin.z+eyeHeight};
     V headOffset{};
     std::array<Finger,2> hand{};
     std::array<bool,2> waitOpen{};
+    ContactReport contactReport{}; // One input sample, never serialized.
     Attack attack{};
     Sim sim{};
     Legacy kept{};
@@ -299,6 +401,7 @@ struct Session {
     V aim()const{return forward(player.yaw,player.pitch);}
     V mouth()const;
     V chestHandle()const;
+    FruitSupport fruitSupport()const;
     bool chestReady()const{
         return kept.chest.available && (kept.chest.claimed || kept.worldTime-kept.noticed>=.99);
     }
@@ -313,11 +416,21 @@ struct Session {
     int treasureRay(V from,V direction)const;
     void resetTrial();
     bool defeated()const{return sim.boar.phase==Phase::Lost||sim.health<=0.;}
+    // Only a real interruption suspends body input. A book is a world-space overlay.
+    bool canPlay()const{
+        return mode==Entry::Field && hasTracking && !defeated() && page!=Page::Hold && page!=Page::Start;
+    }
+    bool canPlayThrough(Order o)const{
+        return canPlay() && o!=Order::Swap && o!=Order::Leave && o!=Order::Restart &&
+            o!=Order::Challenge && o!=Order::Resume && o!=Order::Palm;
+    }
     void recoverTrial();
     void act(Order o);
     void cancel();
     void stepObjects(const Command&,double dt,bool edges);
-    void stepEnemy(const World& world,double dt,bool guard);
+    void stepEnemy(const World& world,double dt,const Command& cmd);
+    void bashShield(const ShieldFace& shield);
+    double lastBash=-1.;
     void stepWorld(double dt);
     void stepTools(const Command&,double dt,bool edges);
     void stepAttack(double dt);

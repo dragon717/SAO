@@ -16,15 +16,21 @@ double cutAt(V v){
     // apple space, so a handoff or rotation cannot move the exposed flesh.
     return length(v)-.0262+.00136*std::cos(v.x*402.)*std::cos(v.y*331.)*std::cos(v.z*258.);
 }
-bool onTray(V p){return std::abs(p.x-tray.x)<.276 && std::abs(p.y-tray.y)<.206;}
-double floorFor(const Session& s,V p){
-    double h=onTray(p)?tray.z:0.;
-    if(length(flat(p-firewood))<.295)h=std::max(h,firewood.z);
+bool onTray(V p){return std::abs(p.x-tray.x)<Apple::trayX && std::abs(p.y-tray.y)<Apple::trayY;}
+double floorFor(const Session& s,V p,FruitSupport* support=nullptr){
+    double h=0.;
+    FruitSupport source=FruitSupport::Ground;
+    auto above=[&](double z,FruitSupport surface){
+        if(z>h){h=z;source=surface;}
+    };
+    if(onTray(p))above(tray.z,FruitSupport::Tray);
+    if(length(flat(p-firewood))<.295)above(firewood.z,FruitSupport::Stump);
     for(const auto& b:s.sim.blocks){
         V v=p-b.position;
         if(std::abs(v.x)<b.half.x && std::abs(v.y)<b.half.y && v.z>0)
-            h=std::max(h,b.position.z+b.half.z);
+            above(b.position.z+b.half.z,FruitSupport::Block);
     }
+    if(support)*support=source;
     return h+appleRadius;
 }
 bool obstructed(const Session& s,V p){
@@ -54,6 +60,13 @@ V sweepFruit(const Session& s,V p,V dest){
     return at;
 }
 }
+FruitSupport Session::fruitSupport()const{
+    if(kept.fruit.stowed)return FruitSupport::None;
+    const auto p=kept.fruit.pose.p;
+    FruitSupport source{};
+    const double h=floorFor(*this,p,&source);
+    return std::abs(p.z-h)<=.002?source:FruitSupport::None;
+}
 double Apple::density(V p)const{
     double s=skin(p);
     for(int i=0;i<bites;i++)s=std::max(s,-cutAt(p-cuts[i]));
@@ -62,6 +75,31 @@ double Apple::density(V p)const{
 bool Apple::flesh(V p)const{
     for(int i=0;i<bites;i++)if(std::abs(cutAt(p-cuts[i]))<.0024 && skin(p)<.00012)return true;
     return false;
+}
+V Apple::onSkin(V direction)const{
+    double lo=0,hi=.067;
+    for(int k=0;k<13;k++){
+        const double r=(lo+hi)*.5;
+        if(density(direction*r)>0.)hi=r;else lo=r;
+    }
+    return direction*((lo+hi)*.5);
+}
+bool Apple::touches(const hands::Landmarks& joints,V* hit)const{
+    for(int k:{8,4,12,16,20}){
+        const auto p=joints[k];
+        if(!(length(p-pose.p)<.075))continue;
+        if(density(pose.local(p))<=.012){
+            if(hit)*hit=p;
+            return true;
+        }
+    }
+    return false;
+}
+bool Apple::touches(const Finger& f,V* hit)const{
+    if(!f.valid || !(length(f.grasp.p-pose.p)<.173))return false;
+    if(f.hasJoints && touches(f.joints,hit))return true;
+    if(hit)*hit=f.grasp.p;
+    return length(f.grasp.p-pose.p)<(f.hasJoints?.060:reach);
 }
 void Session::stepObjects(const Command& cmd,double dt,bool edges){
     auto& a=kept.fruit;
@@ -82,8 +120,9 @@ void Session::stepObjects(const Command& cmd,double dt,bool edges){
         a.settled=false;
         emit(loss?Sound::Cancel:Sound::Release,a.pose.p,.41);
     };
-    std::array<bool,2> rising{};
+    std::array<bool,2> rising{},enteredSurface{},contacts{};
     if(edges){
+        contactReport={};
         for(int i:{left,right}){
             const Finger old=hand[i];
             Finger current=cmd.palms[i];
@@ -91,14 +130,34 @@ void Session::stepObjects(const Command& cmd,double dt,bool edges){
                length(current.grasp.p-head())>1.73){
                 waitOpen[i]=true;current={};
             }else if(!current.held)waitOpen[i]=false;
-            if(waitOpen[i])current.held=false;
+            const bool gripping=current.held;
+            if(cmd.itemBlocked[i] && gripping)waitOpen[i]=true;
+            if(waitOpen[i] || cmd.itemBlocked[i])current.held=false;
             rising[i]=current.held && !old.held;
+            V contact{};
+            if(!a.stowed && current.valid){
+                contacts[i]=a.touches(current,&contact);
+                enteredSurface[i]=cmd.physical && current.held && old.held && old.valid &&
+                    (current.hasJoints || current.controller) && contacts[i] && !a.touches(old) &&
+                    length(current.grasp.p-old.grasp.p)<.23;
+                if(contacts[i] || (contactReport.side<0 && length(a.pose.p-current.grasp.p)<.26)){
+                    auto& info=contactReport;
+                    info.side=i;info.point=contact;info.touching=contacts[i];info.gripping=gripping;
+                    info.stage=cmd.itemBlocked[i]?ContactStage::Occupied:waitOpen[i]?ContactStage::Unarmed:
+                        (attack.casting || attack.drawing)?ContactStage::Blocked:contacts[i]?ContactStage::Touch:ContactStage::Reach;
+                }
+            }
             hand[i]=current;
         }
         // A fresh grasp on the other hand wins over a same-sample release.
         for(int i:{dominant,1-dominant}){
-            if(!rising[i] || i==a.hand || !hand[i].valid)continue;
-            if(!a.stowed && length(hand[i].grasp.p-a.pose.p)<.109 && !attack.casting && !attack.drawing){
+            // A pinch may start just outside the apple. Crossing its skin
+            // while still pinched is also a grab, but never steals a held
+            // item or re-arms a hand that reappeared closed.
+            const bool contactEdge=a.hand<0 && enteredSurface[i] && page==Page::Hidden;
+            if((!rising[i] && !contactEdge) || i==a.hand || !hand[i].valid)continue;
+            const bool near=length(hand[i].grasp.p-a.pose.p)<Apple::reach || contacts[i];
+            if(!a.stowed && near && !attack.casting && !attack.drawing){
                 take(i);
                 break;
             }
@@ -106,14 +165,16 @@ void Session::stepObjects(const Command& cmd,double dt,bool edges){
         if(a.hand>=0 && (!hand[a.hand].valid || !hand[a.hand].held)){
             bool lost=!hand[a.hand].valid;
             int other=1-a.hand;
-            if(!lost && hand[other].valid && waitOpen[other] &&
-               length(hand[other].grasp.p-a.pose.p)<.109){
+            if(!lost && hand[other].valid && waitOpen[other] && !cmd.itemBlocked[other] &&
+               length(hand[other].grasp.p-a.pose.p)<Apple::reach){
                 // New tracker arrived closed. Keep the apple supported above
                 // that hand only while it is actually underneath the object.
                 a.handoffWindow=.22;a.waitingFor=other;a.v={};
             }
             drop(lost);
         }
+        if(a.stowed)contactReport.stage=ContactStage::Stowed;
+        else if(contactReport.side<0 && !hand[0].valid && !hand[1].valid)contactReport.stage=ContactStage::Untracked;
         if(cmd.order==Order::None && page==Page::Hidden && !cmd.interact && a.hand<0){
             int pick=cmd.treasurePick;
             for(int i:{dominant,1-dominant})if(!pick && rising[i])pick=treasureTarget(hand[i].grasp.p);
@@ -144,10 +205,22 @@ void Session::stepObjects(const Command& cmd,double dt,bool edges){
     if(a.hand>=0){
         const auto& palm=hand[a.hand].grasp;
         V before=a.pose.p;
+        // Keep world contact on acquisition. Roll the apple into the palm
+        // over the next few substeps, then track that palm without lag.
+        const auto& fingers=hand[a.hand];
+        V pad,normal;
+        if(cmd.physical && Apple::palmAnchor(fingers,pad,normal)){
+            const Basis orientation=palm.r.combine(a.offset.r);
+            const V socket=palm.local(a.inPalm(fingers,orientation).p);
+            a.offset.p=a.offset.p+clampLength(socket-a.offset.p,1.12*dt);
+        }
         V dest=palm.at(a.offset.p);
         if(length(dest-a.pose.p)>.81){drop(true);return;}
         a.pose.p=sweepFruit(*this,a.pose.p,dest);
-        if(length(dest-a.pose.p)>.205){drop(true);return;}
+        contactReport.obstructed=length(dest-a.pose.p)>.003;
+        if(length(dest-a.pose.p)>.205){drop(true);contactReport.stage=ContactStage::Blocked;return;}
+        contactReport.side=a.hand;contactReport.stage=ContactStage::Held;
+        contactReport.point=palm.p;contactReport.gripping=true;
         a.pose.r=palm.r.combine(a.offset.r);
         if(cmd.rollApple){
             a.offset.r=a.offset.r.combine(axes(dt*2.43,.16*dt,.67*dt));
@@ -189,7 +262,7 @@ void Session::stepObjects(const Command& cmd,double dt,bool edges){
             if(length(a.v)<.093){a.settled=true;a.v={};}
         }
         a.pose.p=sweepFruit(*this,before,dest);
-        if(length(a.pose.p-dest)>.001)a.v=a.v*(-.17);
+        if(length(a.pose.p-dest)>.001){a.v=a.v*(-.17);contactReport.obstructed=true;}
         if(a.pose.p.z<=.0485 && length(a.v)<.06){a.settled=true;a.v={};}
         if(!a.settled)a.pose.r=a.pose.r.combine(axes(a.v.x*dt*9.,a.v.y*dt*10.));
     }

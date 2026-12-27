@@ -1,24 +1,13 @@
 #pragma once
 #include "People/Resident.h"
 #include "People/TownDress.h"
+#include "Play/ResidentMarks.h"
 namespace ain::people::town {
 constexpr std::array<Local,8> castOrder{Local::Scout,Local::Potter,Local::Herbalist,Local::Orchard,
                                       Local::Warden,Local::Smith,Local::Bard,Local::Courier};
-inline V mark(const Session& s,int index){
-    // The witness is the saved actor. Its salvage route and inventory live in
-    // Session. Market stalls keep their world marks. The courier is on dry
-    // ground to the right of spawn, outside the straight approach to the boar.
-    constexpr V market[]={{72.94,-4789,0},{68.7,-4788.4,0},{72.94,-4771.5,0},
-                          {68.7,-4770.9,0},{72.1,-4754,0},{68.7,-4753.4,0}};
-    if(index==7)return {2.4,2.8,0};
-    if(index>0 && index<=6)return market[index-1]-origin;
-    auto point=s.kept.witness;
-    if(s.sim.water(point))point.x=std::max(point.x,-2.43);
-    return point;
-}
 struct Life {
     using Finish=tailoring::Finish;
-    using Form=renhands::Pose;
+    using Form=handrig::Pose;
     const Cast& cast;
     Person& actor;
     const FaceBase& face;
@@ -180,8 +169,9 @@ struct Life {
     void hands(){
         auto& dest=actor.parts[Fabric];
         for(int j:{0,1}){
-            const double scale0=lady(id)?.854:.934;
-            auto joints=cast.arms[j].script(forms[j],Cast::source(b.wrist[j]),Cast::source(b.fingers[j]),
+            const int role=lady(id)?1:0;
+            const double scale0=role?1.13:1.10;
+            auto joints=cast.handRig(role,j).script(forms[j],Cast::source(b.wrist[j]),Cast::source(b.fingers[j]),
                                             Cast::source(b.palm[j]),bend[j]);
             auto scalePoint=[&](V a){return b.wrist[j]+(a-b.wrist[j])*scale0;};
             auto& finger=actor.fingers[j];finger={};finger.valid=finger.hasJoints=true;
@@ -201,7 +191,7 @@ struct Life {
                 continue;
             }
             auto start=dest.vertices.size();
-            cast.palmMesh(dest,j,joints,b.elbow[j]);
+            cast.palmMesh(dest,j,joints,b.elbow[j],0.,role);
             for(size_t k=start;k<dest.vertices.size();++k){
                 auto& v=dest.vertices[k];
                 v.position=scalePoint(v.position);

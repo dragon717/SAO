@@ -13,3 +13,4 @@ fragment uint handleFS(V v [[stage_in]]) {
     if(!v.value || dot(d,d)>v.size.z*v.size.z) discard_fragment();
     return v.value;
 }
+#include "Surface.metal"

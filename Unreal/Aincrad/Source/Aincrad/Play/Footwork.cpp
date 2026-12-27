@@ -36,9 +36,12 @@ void Session::moveBody(const World& world,V stepDelta,double dt,bool slide){
 void Session::stepMotion(const World& w,const Command& c,double dt){
     if(mode!=Entry::Field || !hasTracking)return;
     if(((c.roll>=8&&c.roll<=10)||c.roll==12) && bodyMove==0 && !stopped && !attack.casting && attack.index<0 &&
-       page==Page::Hidden && recoilSpan==0 && cooldown<=0){
+       canPlayThrough(c.order) && recoilSpan==0 && cooldown<=0){
         bodyMove=c.roll==12?10:c.roll;bodyAge=0;bodySpan=1.18;bodyStart=feet();bodyYaw=player.yaw+(c.roll==12?pi:0.);
-        lunge=heading(bodyYaw+(bodyMove==10?0.:(bodyMove==8?-1.:1.)*pi*.5))*1.92;
+        const double offset=bodyMove==10?0.:(bodyMove==8?-1.:1.)*pi*.5;
+        const V requested=flat(c.rollDirection);
+        if(std::abs(length(requested)-1.)<.01)bodyYaw=std::atan2(requested.x,requested.y)-offset;
+        lunge=heading(bodyYaw+offset)*1.92;
         lungeSpan=.67;lungeAge=-.215;cooldown=1.22;
         emit(Sound::Swipe,head()-Z*.58,.44,-9);
     }

@@ -1,51 +1,6 @@
 #include "Draw.h"
 namespace ain::play {
-namespace {
-using namespace dye;
-void talon(Model& g,const Finger& finger,bool leftSide,bool holds,bool weapon,V elbow){
-    Pose f=finger.grasp;
-    const double mirror=leftSide?-1.:1.;
-    auto q=[&](double a,double b,double c){return f.at({mirror*a,b,c});};
-    V wrist=q(.021,-.124,-.014),palm=q(.012,-.055,-.01);
-    if(finger.hasJoints){
-        wrist=finger.joints[0];palm=(finger.joints[0]+finger.joints[9])*.5;
-        for(int j=0;j<5;j++){
-            V base=wrist;
-            for(int k=0;k<4;k++){
-                V p=finger.joints[1+j*4+k];double radius=k==0?.0133:(j==0?.0111:.0094)-.00049*k;
-                g.line(base,p,radius*1.09,radius,shade(Glove,.771),7);
-                g.ball(p,{radius,radius,radius},shade(k>1?Leather:Glove,.71),7,5);
-                base=p;
-            }
-        }
-    }else{
-        double flex=holds?1.0:weapon?.954:.19;
-        for(int i=0;i<4;i++){
-            double x=(i-1.52)*.0228;
-            double reach=1.-std::abs(i-1.3)*.119;
-            V joint=q(x,-.044,.002);
-            for(int j=0;j<3;j++){
-                double t=flex*(.86+j*.81);
-                V next=joint+f.r.world({mirror*(i-1.55)*.001,.032*reach*std::cos(t),-.034*reach*std::sin(t)});
-                if(holds)next=next+f.r.z*.014+f.r.x*(mirror*.009);
-                g.line(joint,next,.0111-.0011*j,.0096-.001*j,shade(Glove,.73),7);
-                g.ball(next,{.0101,.0103,.0101},shade(j==2?Leather:Glove,.79),8,5);joint=next;
-            }
-        }
-        V root=q(-.028,-.093,0),hinge=q(-.069,-.061,-.016),point=q(holds?-.041:-.033,.002,-.002);
-        g.line(root,hinge,.018,.015,shade(Glove,.687));
-        g.line(hinge,point,.015,.009,shade(Glove,.8));
-    }
-    g.ball(palm,{.051,.069,.024},shade(Glove,.711),14,8,f.r);
-    V arm=finger.hasJoints?f.r.y*(-1.):unit(elbow-wrist);
-    g.line(wrist,wrist+arm*.151,.038,.052,shade(Leather,.522),13);
-    g.line(wrist-arm*.014,wrist+arm*.013,.046,.046,shade(DarkGold,.716),12);
-    g.line(wrist+arm*.066,wrist+arm*.148,.048,.058,shade(Cloth,.772),13);
-    g.line(wrist+arm*.135,wrist+arm*.146,.061,.061,shade(Brass,.675),12);
-    if(!finger.hasJoints)g.line(wrist+arm*.144,elbow,.056,.077,shade(Cloth,.61),13);
-}
-}
-void actorHands(Model& g,const Session& s){
+void heldEquipment(Model& g,const Session& s){
     using namespace dye;
     if(s.mode!=Entry::Field)return;
     g.begin("Player.Held");
@@ -81,15 +36,6 @@ void actorHands(Model& g,const Session& s){
                 r=r.combine(axes(-side*(.26+sweep*1.16),.69-.51*sweep,0));
             }
         }
-        [[maybe_unused]] V elbow=s.head()+hand.grasp.r.world({side*.254,.08,-.39});
-        Finger glove=hand;glove.grasp={center,r};
-#if AINCRAD_VISIONOS
-        // The OS composites the real upper limbs. Only held equipment and
-        // the explicitly enabled tracking overlay belong over a live hand.
-        if(!hand.controller && !hand.hasJoints)talon(g,glove,j==0,carried,weapon,elbow);
-#else
-        if(!hand.controller)talon(g,glove,j==0,carried,weapon,elbow);
-#endif
         if(!weapon)continue;
         V dir=live && length(hand.bladeEnd-center)>.21?unit(hand.bladeEnd-center):r.y;
         V across=unit(cross(dir,r.z));

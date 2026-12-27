@@ -7,23 +7,34 @@
 #include "Play/LegacySpell.h"
 #include "Play/Regions.h"
 #include "Vision/Battle.h"
+#include "Play/GlassSurface.h"
+#include "Play/Boundary.h"
 #include "Play/StaffSpeech.h"
 #include "Play/Avatar.h"
 #include "Async/Async.h"
 #include "Math/RotationMatrix.h"
 #include "GameFramework/WorldSettings.h"
+#include "RenderCommandFence.h"
 
-struct FSpatialPane {
-    UProceduralMeshComponent* Mesh=nullptr;
-    UTexture2D* Pixels=nullptr;
-    double Radius=0,Next=0;
-    bool Compact=false;
-    uint64 Signature=~uint64(0);
-};
+#include "Vision/SpatialPane.h"
 enum class EFieldHint : uint8 { Clear,Preparing,Tracking,Boundary,ReadFailure };
 struct FFieldVision {
+    std::shared_ptr<const SAOSurface::Mesh> GlassShape;
+    ain::play::glass::Atlas Atlas;
+    int SurfaceBuilds=0;
     ain::play::xr::SpatialState Controls;
+    bool UsingAvatar=false;
+    ain::play::xr::Boundary Rescue;
+    ain::V SafeFoot{};
+    bool HaveSafeFoot=false;
+    int RescueKey=-1;
+    ain::play::xr::DirectContact Fingers[2];
+    unsigned StoredSettings=0;
+    double LastDirect=-1;
+    int DirectTarget=-1;
     ain::play::Regions Stream;
+    FRenderCommandFence ArrivalFence;
+    bool AwaitingPages=false;
     ain::play::xr::Pocket Bag;
     ain::play::xr::Loadout Kit;
     TSharedPtr<SAOOptics::ILayer> Optics;
@@ -38,12 +49,11 @@ struct FFieldVision {
     double PeakInputMs=0,LastPoll=0,PollSum=0,MaxPoll=0;
     int InputSamples=0,OverBudget=0,PollIntervals=0;
     int FlowerChanges=0;
-    int SpatialAction=-1,LastTarget=0;
+    int SpatialAction=-1,LastTarget=0,ItemState=-1;
     double LastInputReport=-1,RequestedMove=0,ActualMove=0;
 #endif
     TFuture<std::vector<uint8_t>> PendingStatus;
     uint64 PendingSignature=0;
-    int StatusVersion=0;
     bool VoiceEnabled=false;
     ain::play::xr::StaffSpeech Speech;
     double LastArmAt=0.,ReachEstimate=.565;
@@ -65,17 +75,16 @@ struct FFieldVision {
     void HideRigid(){for(auto* mesh:Rigid)if(mesh)mesh->SetVisibility(false);}
     FSpatialPane Hands,Life,Foe,Hint,Main;
     EFieldHint Problem=EFieldHint::Clear;
-    double PropAt=0,BoarAt=0,NextLoad=0,FrameBudget=0,NextInfo=2,PointTime=-1;
+    double PropAt=0,BoarAt=0,NextLoad=0,NextInfo=2;
     double LastDamage=-10,LastHealth=100;
     double MissingSince=-1,ControllerSeen[2]{},LastTapContact=-1;
     int LastBites=-1;
     bool ControllerReady[2]{},TapLeft=false;
     double MovedAt=-1,LastRecorded=-10,NextAttempt=0;
     double BuildMs=0,ActorMs=0,LoadMs=0,ControlMs=0,PeakMs=0;
-    int Frames=0,Lost=0,Bounds=0,Geometry=0,AtRest=0,LastMeshes=0;
+    int Frames=0,Lost=0,Bounds=0,Geometry=0;
     bool HaveDisk=false,HaveFloor=false,SawScene=false,RestoreFacing=false,Dirty=false;
-    bool ShowPhysical=false,NeedsFrame=true,HasPhysicalPose=false,ForceStatus=false;
-    ain::V LastFoot{},LastSaved{},LastEye{},LastHeading{},LastHandLocal[2]{};
+    ain::V LastFoot{},LastSaved{},LastEye{},LastHandLocal[2]{};
     uint64 PropsRevision=~uint64(0);
     ~FFieldVision(){if(Source)std::fclose(Source);}
     bool open(){

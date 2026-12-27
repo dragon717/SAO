@@ -42,6 +42,7 @@ struct Weapon {
     V recallOrigin{},recallAxis{},recallSide{},recallGoal{};
     double recallTime=0,recallSpan=.4,grace=0,catchAt=-1;
     bool grounded()const{return state==State::Grounded;}
+    bool pickupArmed()const{return grounded() && pendingPickup;}
     bool returning()const{return state==State::Returning;}
     bool call(V destination){
         if(!grounded()||!(length(destination-center)<14.))return false;

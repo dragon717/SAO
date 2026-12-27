@@ -51,7 +51,7 @@ struct FResidentScene {
             int(Player.points.size()),LoadedRole<0?0:int(Player.bank.clips()));
         return LoadedRole==role;
     }
-    TStrongObjectPtr<UMaterialInterface> Materials[7];
+    TStrongObjectPtr<UMaterialInterface> Materials[4];
     AActor* Scene=nullptr;
     TStrongObjectPtr<UMaterialInterface> Finish;
     std::array<Figure,9> Figures;
@@ -61,8 +61,7 @@ struct FResidentScene {
         auto read=[](const char* name,auto& asset){return FResidentScene::Asset(name,asset);};
         if(!Cast.load(read))return false;
         int i=0;
-        for(const TCHAR* name:{TEXT("M_Cloth"),TEXT("M_Ren"),TEXT("M_Cornea"),TEXT("M_Groom"),
-                             TEXT("M_Ren_Hands"),TEXT("M_Ada"),TEXT("M_Ada_Hands")}){
+        for(const TCHAR* name:{TEXT("M_Cloth"),TEXT("M_Ada"),TEXT("M_Cornea"),TEXT("M_Groom")}){
             FString file=FString::Printf(TEXT("/Game/Runtime/People/%s.%s"),name,name);
             auto* mat=LoadObject<UMaterialInterface>(nullptr,*file);
             if(!mat)return false;
@@ -113,16 +112,43 @@ struct FResidentScene {
         auto& f=Figures[index];
         for(int i=0;i<ain::people::PartCount;++i){
             auto*& element=f.Meshes[i];
-            int slot=i;
-            if(variant==1 && i==ain::people::Complexion)slot=5;
-            if(variant==1 && i==ain::people::Hands)slot=6;
+            const int slot=i==ain::people::Hands?0:(variant==1 || (variant==2 && i==ain::people::Locks))?i:0;
             if(!element)element=FieldMesh(Scene,Materials[slot].Get());
             else if(variant!=f.Variant)element->SetMaterial(0,Materials[slot].Get());
             Upload(element,f.State.parts[i]);
         }
         f.Variant=variant;f.Visible=true;
     }
-    void HideAll(){for(auto& f:Figures)f.Hide();}
+    ain::people::FirstPerson Wearer;
+    UProceduralMeshComponent* BodyMesh=nullptr;
+    UProceduralMeshComponent* HandMesh=nullptr;
+    bool BodyShown=false;
+    void HidePlayer(){
+        if(!BodyShown)return;
+        if(BodyMesh)BodyMesh->SetVisibility(false);
+        if(HandMesh)HandMesh->SetVisibility(false);
+        Wearer.reset();BodyShown=false;
+    }
+    bool FirstView(const field::Session& s,int role,double yaw,const std::array<field::Finger,2>& palms,const field::xr::AppleGrip& fruit){
+        using namespace ain::people;
+        if(!s.canPlay() || !OpenPlayer(role) || !Wearer.pose(Cast,Player,s,yaw,palms,!BodyShown,&fruit)){
+            HidePlayer();return false;
+        }
+        if(!BodyMesh)BodyMesh=FieldMesh(Scene,Materials[0].Get(),false);
+        auto* skin=Materials[0].Get();
+        if(!HandMesh)HandMesh=FieldMesh(Scene,skin,false);
+        else if(HandMesh->GetMaterial(0)!=skin)HandMesh->SetMaterial(0,skin);
+        const auto& base=Wearer.root;
+        const auto rot=FRotationMatrix::MakeFromXY(FieldCM(base.r.y),FieldCM(base.r.x)).ToQuat();
+        for(auto* mesh:{BodyMesh,HandMesh}){
+            mesh->SetWorldLocationAndRotation(FieldCM(base.p),rot);
+            mesh->SetWorldScale3D(FVector(Wearer.size));
+        }
+        if(Wearer.bodyChanged)Upload(BodyMesh,Wearer.player.parts[Fabric]);
+        if(Wearer.handsChanged)Upload(HandMesh,Wearer.player.parts[Hands]);
+        BodyShown=true;return true;
+    }
+    void HideAll(){HidePlayer();for(auto& f:Figures)f.Hide();}
     void Populate(const field::Session& s){
         using namespace ain::people;using ain::V;
         static_assert(town::castOrder.size()+1==std::tuple_size_v<decltype(Figures)>);

@@ -20,17 +20,12 @@ inline CGImageRef render(int index,const Apple& fruit){
     constexpr int n=240;
     std::vector<unsigned char> pixels(n*n*4);
     std::vector<float> depth(n*n,-1.f);
-    V eye=unit({.24,-1,.27});
-    if(index==0&&fruit.bites){
-        V bite=unit(fruit.cuts[fruit.bites-1]);
-        eye=unit(bite+cross(Z,bite)*.69+V{.10,-.05,.16});
-        if(length(flat(eye))<.08)eye=unit(eye-Y*.14);
-    }
-    V rightAxis=unit(cross(Z,eye)),up=cross(eye,rightAxis);
+    const SatchelView view(index,fruit);
+    V eye=-view.frame.y,rightAxis=view.frame.x,up=view.frame.z;
     V light=unit(eye*.72-rightAxis*.65+up*.93),halfway=unit(light+eye);
-    double zoom=n/(index==0?.147:index<3?.117:1.022);
+    double zoom=n/view.span;
     auto project=[&](V v){return V{n*.5+dot(v,rightAxis)*zoom,
-        n*.5+(index?0:.009*zoom)-dot(v,up)*zoom,dot(v,eye)};};
+        n*.5+view.offset*zoom-dot(v,up)*zoom,dot(v,eye)};};
     for(const auto& part:model.w.parts)for(const auto& f:part.tris){
         V a=project(f.a),b=project(f.b),c=project(f.c),ab=b-a,ac=c-a;
         double area=ab.x*ac.y-ab.y*ac.x;
@@ -64,8 +59,7 @@ inline CGImageRef render(int index,const Apple& fruit){
                           provider,nullptr,true,kCGRenderingIntentDefault);
     CGColorSpaceRelease(space);CGDataProviderRelease(provider);return im;
 }
-// Cache only the three visible thumbnails (675 KiB RGBA). Return retained
-// references so prewarming and the HUD may run on different threads.
+// Keep the three inventory slots and two weapon icons. The caller owns a retained image.
 inline CGImageRef copyImage(int index,const Apple* current){
     struct Cache {
         std::mutex lock;
@@ -89,8 +83,5 @@ inline CGImageRef copyImage(int index,const Apple* current){
         if(index==0)cache.key=fruit;
     }
     return im?CGImageRetain(im):nullptr;
-}
-inline void prewarm(const Apple* fruit=nullptr){
-    for(int i=0;i<3;i++)if(auto image=copyImage(i,fruit))CGImageRelease(image);
 }
 }

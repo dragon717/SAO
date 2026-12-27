@@ -1,5 +1,6 @@
 #pragma once
 #include "Interface.h"
+#include "HandPose.h"
 #include "GroundPull.h"
 #include "CurvedGlass.h"
 #include "Draw.h"
@@ -7,10 +8,34 @@
 #include "SpellAim.h"
 
 namespace ain::play::xr {
+// The bearing and height belong to the shoulder. Keep the strip inside a
+// narrow cone from either eye as the boar passes the player's near plane.
+struct EnemyMeter {
+    static constexpr double radius=.66,span=radius*(2.*pi/3.),height=.244;
+    Pose pose{};
+    double scale=1.;
+    static EnemyMeter read(const Boar& b,V eye){
+        V centre=b.p+Z*1.43;
+        const double facing=std::atan2(b.facing.x,b.facing.y)+.82;
+        const double distance=length(centre-eye);
+        const double room=std::max(0.,distance-.04);
+        double t=std::min(1.,.255*room/radius)*smooth((distance-.22)/.24);
+        return {{centre+heading(facing)*(radius*t),axes(facing+pi)},t};
+    }
+};
 // Local game metres, Z up. A body's yaw only changes after turning away.
 // Pitch and roll are never fed into the orbit, so looking up reveals HP.
 struct Orbit {
     double yaw=0,offset=-.60,elevation=-.12,range=arc::menuDepth;
+    double lifeYaw=0;
+    bool following=false;
+    static constexpr double lifeAngle=42.*pi/180.,lifeElevation=.36;
+    static double lifeRadius(double reach){
+        return std::ceil(std::clamp(reach+.15,.70,1.24)*50.)/50.;
+    }
+    Pose meter(V base,double radius)const{
+        return {base+heading(lifeYaw)*radius+Z*(std::tan(lifeElevation)*radius),axes(lifeYaw)};
+    }
     bool initialized=false,custom=false;
     V dragStart{},hitAnchor{};
     enum class Grab:uint8_t{Direct,Device,Ray,Point};
@@ -19,18 +44,23 @@ struct Orbit {
     bool captured=false;
     Pose diagnostic{},health{};
     static constexpr double width=.389,height=width*display::GestureGlassHeight/display::GestureGlassWidth;
-    static constexpr double gaugeWidth=.42,gaugeHeight=gaugeWidth*display::HealthGlassHeight/display::HealthGlassWidth;
     int drag=-1;
     V anchor{},previous{};
     void update(V head,double facing,double dt,bool leftHanded){
-        if(!initialized){initialized=true;yaw=facing;offset=leftHanded?.60:-.60;}
+        if(!initialized){initialized=true;lifeYaw=yaw=facing;following=false;offset=leftHanded?.60:-.60;}
         const double gap=std::remainder(facing-yaw,2*pi);
         if(drag<0 && std::abs(gap)>.78)yaw+=std::copysign(std::min(std::abs(gap)-.78,dt*1.37),gap);
         double a=yaw+offset;
         diagnostic={head+forward(a,elevation)*range,axes(a,elevation)};
-        // The meter stays above eye level in player space instead of scrolling
-        // upward with the gaze. A self-view is brought forward for legibility.
-        health={head+forward(yaw,.612)*.83,axes(yaw,.612)};
+        // A separate horizontal bearing survives menu drags and ignores head pitch.
+        const double separation=std::remainder(facing-lifeYaw,2*pi);
+        if(std::abs(separation)>.35)following=true;
+        if(following){
+            const double delta=separation*(1.-std::exp(-dt*5.6));
+            lifeYaw+=std::clamp(delta,-2.45*dt,2.45*dt);
+            if(std::abs(separation)<.025)following=false;
+        }
+        health=meter(head,lifeRadius(.66));
     }
     bool intersects(V o,V d,V& result,double margin=.0)const{
         V a=diagnostic.local(o),b=diagnostic.r.local(d);
@@ -98,12 +128,6 @@ struct Orbit {
         diagnostic={anchor,axes(yaw+offset,elevation)};
     }
 };
-inline bool validJoints(const hands::Landmarks& p,V head){
-    for(const auto& q:p)if(!std::isfinite(dot(q,q))||length(q-head)>1.7)return false;
-    const double span=length(p[5]-p[17]),palm=length(p[9]-p[0]);
-    return span>.026 && span<.145 && palm>.032 && palm<.172 &&
-        length(cross(unit(p[9]-p[0]),unit(p[5]-p[17])))>.4;
-}
 inline bool surfaceRay(const World& w,V start,V d,V& answer,double limit=6.75){
     const V from=start+origin;
     double best=limit;bool walkable=false;
@@ -176,15 +200,17 @@ struct SpatialState {
     hands::Action action[2]{};
     double until[2]{};
     std::array<std::array<V,26>,2> joints{};
-    bool visible[2]{},showBones=true,showStatus=true,consumed=false;
+    bool visible[2]{},showBones=false,showStatus=false;
     uint64_t spatialDrag=0,systemTap=0;
+    int dragHand=-1;
+    bool dragging(int j)const{return orbit.drag==j || (spatialDrag && dragHand==j);}
     double selectUntil=-1;
     V selectOrigin{},selectDirection{};
     Source source=Source::Head;
     void cancel(){
-        pull.reset();orbit.drag=-1;spatialDrag=systemTap=0;selectUntil=-1;
+        pull.reset();orbit.drag=dragHand=-1;spatialDrag=systemTap=0;selectUntil=-1;
         for(int j=0;j<2;j++){visible[j]=false;action[j]=hands::Action::None;until[j]=0;}
-        glass={};consumed=false;
+        glass={};
     }
 };
 } // namespace ain::play::xr

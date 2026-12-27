@@ -11,7 +11,12 @@ import Foundation
     @objc(configureImmersiveSpaceInImmersiveStyle:inUpperLimbVisibility:)
     static func configureImmersiveSpace(inImmersiveStyle style: Int32, inUpperLimbVisibility limbs: Int32) {
         let session = LaunchSession.shared
+#if SAO_SYSTEM_HOVER
+        // Keep the same tracking origin while the drawable opens into the field.
+        session.style = .mixed
+#else
         session.style = style == 1 ? .mixed : .full
+#endif
         session.limbs = limbs == 0 ? .hidden : (limbs == 1 ? .visible : .automatic)
         session.gate.configure()
         NSLog("[SAO] launch.configured style=%d limbs=%d", style, limbs)
@@ -22,6 +27,14 @@ import Foundation
     static let shared = LaunchSession()
     @Published var style: any ImmersionStyle = .full
     @Published var limbs: Visibility = .automatic
+    @Published var characterHands = false
+    private var limbObserver: NSObjectProtocol?
+    private init() {
+        limbObserver = NotificationCenter.default.addObserver(forName: .init("SAOAvatarHands"), object: nil, queue: .main) { [weak self] note in
+            let shown = (note.object as? NSNumber)?.boolValue ?? false
+            Task { @MainActor in self?.characterHands = shown }
+        }
+    }
     @Published var gate = Startup()
     private var began = false
     private var attempt = 0
@@ -52,6 +65,12 @@ private func localized(_ key: String) -> String {
 }
 
 struct EntryWindow: View {
+#if DEBUG
+    private static let buildDigits: String? = {
+        guard let url = Bundle.main.url(forResource: "SAOBuild", withExtension: "txt") else { return nil }
+        return try? String(contentsOf: url, encoding: .utf8)
+    }()
+#endif
     @ObservedObject var session: LaunchSession
     @Environment(\.openImmersiveSpace) private var openSpace
     @Environment(\.dismissWindow) private var dismiss
@@ -123,6 +142,18 @@ struct EntryWindow: View {
         .padding(.horizontal, 38).padding(.vertical, 28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .topTrailing) { EntryGear { AccessPanel() } }
+#if DEBUG
+        .overlay(alignment: .bottomLeading) {
+            if let digits = Self.buildDigits {
+                Text(verbatim: digits)
+                    .font(.system(size: 11, weight: .regular, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.38))
+                    .lineLimit(1).fixedSize()
+                    .padding(.leading, 29).padding(.bottom, 13)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
+        }
+#endif
         .sheet(isPresented: $settings) { AccessPanel() }
         .onAppear { session.start(); advance() }
         .onChange(of: session.gate.phase) { _, _ in advance() }
@@ -180,7 +211,7 @@ final class SAOVisionDelegate: IOSAppDelegate {
             }
         }
         .immersionStyle(selection: $session.style, in: .mixed, .full)
-        .upperLimbVisibility(session.limbs)
+        .upperLimbVisibility(session.characterHands ? .hidden : session.limbs)
     }
 }
 

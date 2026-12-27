@@ -104,7 +104,7 @@ void Shoot(FFieldRuntime& L,field::Model& live,ain::V& eye,ain::V& target,double
         const V normal=-w.across;
         const V originPoint=reached?w.center:s.head()+V{.223,.47,-.37};
         auto& rig=people.Cast.arms[1];using Source=ain::people::Cast;
-        auto fingers=rig.script(w.tool==Tool::Sword?renhands::Pose::Sword:renhands::Pose::Staff,
+        auto fingers=rig.script(w.tool==Tool::Sword?handrig::Pose::Sword:handrig::Pose::Staff,
             Source::source(originPoint),Source::source(front),Source::source(normal),reached?.99f:float(.17+.63*smooth((n-16.)/9.)));
         Finger actual;actual.valid=actual.hasJoints=true;
         for(int i=0;i<21;i++)actual.joints[i]=Source::game(fingers[i]);
@@ -604,7 +604,7 @@ void Shoot(FFieldRuntime& L,field::Model& live,ain::V& eye,ain::V& target,double
                 s.head()+V{-.245,.61-.177*approach-.13*leave,-.161-.258*approach-.44*leave};
             auto& h=people.Cast.arms[j];using Source=ain::people::Cast;
             const V f=j?unit(Y-Z*.68):unit(Y-Z*.23);
-            auto marks=h.script(renhands::Pose::Sword,Source::source(point),Source::source(f),Source::source(j?-X:X),
+            auto marks=h.script(handrig::Pose::Sword,Source::source(point),Source::source(f),Source::source(j?-X:X),
                 float(j?.93:smooth((t-.33)/.27)));
             hero.State.clear();
             V elbow=sleeve(point,j);

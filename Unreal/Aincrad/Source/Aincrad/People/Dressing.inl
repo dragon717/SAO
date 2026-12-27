@@ -346,15 +346,7 @@ struct FFieldDressing {
         }
     }
 
-    // 兼容 @cinema-qa 冻结接口名：锁定全部已构建植被 Patch，严禁在视野内做任何二次销毁/重建
-    void SetFilmFrozen(bool bFreeze) {
-        bFreezeSettled = bFreeze;
-    }
-    void SetFilmLocked(bool bFreeze) {
-        bFreezeSettled = bFreeze;
-    }
-
-    // 兼容 @cinema-qa 冻结接口名：按多段世界坐标航点一次性预构建全部植被并锁死稳态
+    // 开拍前沿世界坐标航点预加载植被，并固定已生成的地块。
     void PreloadAllAndLock(const std::vector<ain::V>& Waypoints, double MarginM = 115.0) {
         if (Waypoints.empty()) return;
         if (Waypoints.size() == 1) {
@@ -377,6 +369,16 @@ struct FFieldDressing {
 #endif
     }
 
+    bool EntryActive = false;
+    void EntryWave(const field::EntryReveal& entry,bool active){
+        EntryActive=active;
+        if(HoloGrid){
+            HoloGrid->SetScalarParameterValue(TEXT("FootEntry"),active?1.f:0.f);
+            HoloGrid->SetScalarParameterValue(TEXT("GridScaleCm"),active?72.f:320.f);
+        }
+        SetMaterializeWave(active,entry.atFoot,float(entry.radius()),float(entry.width()),active?.81f:0.f);
+    }
+
     // 辅助：依据当前扫描波前裁决单个 64m 区块的精确三态显隐
     void ApplyWaveToSector(FSectorRecord& sec) {
         auto* main = sec.SectorComp.IsValid() ? sec.SectorComp.Get() : sec.MainComp.Get();
@@ -395,7 +397,11 @@ struct FFieldDressing {
         }
         // 按区块包围球半径 sec.RadiusM 做保守三态裁决（根治 #56 扫描波峰后方出现 25m 天蓝虚空断层）：
         // 只要波前边缘触及该块，立刻提前打开 Solid/Water 并保持 Holo 覆盖，由 M_HoloGrid 逐像素无缝揭幕！
-        const double distM = ain::length(sec.CenterLocal - WaveOriginLocal);
+        auto delta = sec.CenterLocal - WaveOriginLocal;
+        // M_HoloGrid gives height a 0.32 weight. Preserve opaque depth ahead
+        // of the crest so Compositor Services can cut on the actual surface.
+        if(EntryActive)delta.z *= .32;
+        const double distM = ain::length(delta);
         const double guard = double(WaveWidthM);
         if (distM + sec.RadiusM < double(WaveRadiusM) - guard) {
             // 整块已完全位于波后：永久稳态实景显示，全息线框彻底退场
@@ -408,6 +414,12 @@ struct FFieldDressing {
             }
             sec.State = ESectionState::Settled;
         } else if (distM - sec.RadiusM > double(WaveRadiusM) + guard) {
+            if(EntryActive){
+                main->SetVisibility(true);
+                if(holo)holo->SetVisibility(false);
+                sec.State=ESectionState::Wireframe;
+                return;
+            }
             // 整块尚未触及波前：隐藏实景，呈现清晰统一的《起始之城》青蓝全息线框占位
             if (sec.SolidSection >= 0) main->SetMeshSectionVisible(sec.SolidSection, false);
             if (sec.WaterSection >= 0) main->SetMeshSectionVisible(sec.WaterSection, false);
@@ -472,7 +484,7 @@ struct FFieldDressing {
         bWaveActive = bActive;
         WaveOriginLocal = WorldOrigin - ain::play::origin;
         WaveRadiusM = RadiusM;
-        WaveWidthM = FMath::Max(BandWidthM, 2.0f);
+        WaveWidthM = FMath::Max(BandWidthM, EntryActive ? .06f : 2.0f);
         WaveGridOpacity = FMath::Clamp(GridOpacity, 0.0f, 1.0f);
 
         if (HoloGrid) {

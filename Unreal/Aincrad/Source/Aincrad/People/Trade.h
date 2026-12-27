@@ -55,12 +55,12 @@ inline void trade(Cast& library,Person& person,ain::play::Model& props,int shop,
         // Relax the grip before fitting skin to the cylindrical handle.
         auto& mesh=person.parts[Hands];mesh.clear();
         for(int j=0;j<2;j++){
-            auto bones=library.arms[j].script(renhands::Pose::Staff,Cast::source(p.wrist[j]),
+            auto bones=library.handRig(variant,j).script(handrig::Pose::Staff,Cast::source(p.wrist[j]),
                 Cast::source(p.fingers[j]),Cast::source(p.palm[j]),j?.79f:.24f);
             auto& f=person.fingers[j];
             for(int k=0;k<21;k++)f.joints[k]=Cast::game(bones[k]);
             f.tip=f.joints[8];f.grasp.p=(f.tip+f.joints[4])*.5;
-            library.palmMesh(mesh,j,bones,p.elbow[j]);
+            library.palmMesh(mesh,j,bones,p.elbow[j],0.,variant);
         }
         for(auto& v:mesh.vertices){
             V d=flat(v.position-handle);
@@ -88,11 +88,11 @@ inline void trade(Cast& library,Person& person,ain::play::Model& props,int shop,
     Mesh& hands=person.parts[Hands];hands.clear();
     double support=-1.;
     for(int j=0;j<2;j++){
-        auto joints=library.arms[j].script(renhands::Pose::Open,Cast::source(p.wrist[j]),Cast::source(p.fingers[j]),Cast::source(Z));
+        auto joints=library.handRig(variant,j).script(handrig::Pose::Open,Cast::source(p.wrist[j]),Cast::source(p.fingers[j]),Cast::source(Z));
         auto& f=person.fingers[j];
         for(int k=0;k<21;k++)f.joints[k]=Cast::game(joints[k]);
         f.tip=f.joints[8];f.grasp.p=(f.tip+f.joints[4])*.5;
-        library.palmMesh(hands,j,joints,p.elbow[j]);
+        library.palmMesh(hands,j,joints,p.elbow[j],0.,variant);
     }
     for(auto& v:hands.vertices){
         V delta=v.position-centre;

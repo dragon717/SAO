@@ -17,7 +17,8 @@
 #include "Misc/ScopeLock.h"
 
 #if defined(SAO_SYSTEM_HOVER)
-extern "C" void SAOHoverEye(unsigned Frame,int EyeIndex,const void* Shapes,unsigned Count);
+extern "C" void SAOHoverEye(unsigned Frame,int EyeIndex,const void* Shapes,unsigned Count,
+                            const SAOSurface::Eye& Eye,const SAOSurface::Snapshot& Surface);
 #endif
 namespace SAOOptics {
 class FPaneVS final : public FGlobalShader
@@ -59,17 +60,21 @@ END_SHADER_PARAMETER_STRUCT()
 class FObserver final : public FSceneViewExtensionBase {
 public:
     FObserver(const FAutoRegister& Token):FSceneViewExtensionBase(Token){}
-    TArray<FPane> Published;
+    TArray<FPane> Published,EyePanes;
+    FPresentation Pending,Current;
+    uint32 LastFrame=~uint32(0);
     FCriticalSection Guard;
     virtual void PostRenderView_RenderThread(FRDGBuilder& Graph,FSceneView& View) override {
         if(!View.Family || !View.Family->RenderTarget || View.bIsSceneCapture || View.bIsReflectionCapture ||
             !View.Family->EngineShowFlags.Game)return;
-        TArray<FPane> Panes;
-        {
+        // Both eyes must see the same pose, atlas and hover identifiers even
+        // if the game thread publishes the next menu between their callbacks.
+        if(LastFrame!=View.Family->FrameNumber){
             FScopeLock Lock(&Guard);
-            Panes=Published;
+            EyePanes=Published;Current=Pending;LastFrame=View.Family->FrameNumber;
         }
-        if(Panes.IsEmpty())return;
+        const auto& Panes=EyePanes;
+        if(Panes.IsEmpty() && !Current.Surface)return;
         // Use the resolved colour at the end of this eye's render, not the
         // desktop mirror or a second scene capture. Never sample across eyes.
         FRDGTextureRef Target=View.Family->RenderTarget->GetRenderTargetTexture(Graph);
@@ -133,10 +138,32 @@ public:
         // there is no glass, and queue its payload ahead of the same RHI present.
         const unsigned Frame=View.Family->FrameNumber;
         const int EyeIndex=View.StereoViewIndex;
+        SAOSurface::Eye Projection;
+        if(Current.Surface){
+            const auto Base=View.WorldToScreen(Current.Base);
+            const FVector4 cols[]={View.WorldToScreen(Current.Base+Current.Right)-Base,
+                View.WorldToScreen(Current.Base+Current.Forward)-Base,
+                View.WorldToScreen(Current.Base+Current.Up)-Base,Base};
+            for(int i=0;i<4;++i){
+                const auto& v=cols[i];auto* column=Projection.matrix+i*4;
+                column[0]=float(v.X);column[1]=float(v.Y);column[2]=float(v.Z);column[3]=float(v.W);
+            }
+            // Build the inverse in double precision before reducing to
+            // centimetres relative to the confirmed point on the floor.
+            const auto& inverse=View.ViewMatrices.GetClipToWorld();
+            for(int i=0;i<4;++i){
+                auto* column=Projection.relative+i*4;
+                const double w=inverse.M[i][3];
+                column[0]=float((inverse.M[i][0]-Current.Foot.X*w)*.01);
+                column[1]=float((inverse.M[i][1]-Current.Foot.Y*w)*.01);
+                column[2]=float((inverse.M[i][2]-Current.Foot.Z*w)*.01);
+                column[3]=float(w);
+            }
+        }
         Graph.AddPass(RDG_EVENT_NAME("SAO.TrackingAreas"),ERDGPassFlags::None,
-            [Frame,EyeIndex,Areas=MoveTemp(Areas)](FRHICommandListImmediate& Cmd){
-                Cmd.EnqueueLambda([Frame,EyeIndex,Areas](FRHICommandListBase&){
-                    SAOHoverEye(Frame,EyeIndex,Areas.GetData(),Areas.Num());
+            [Frame,EyeIndex,Projection,Sheet=Current.Surface,Areas=MoveTemp(Areas)](FRHICommandListImmediate& Cmd){
+                Cmd.EnqueueLambda([Frame,EyeIndex,Projection,Sheet,Areas](FRHICommandListBase&){
+                    SAOHoverEye(Frame,EyeIndex,Areas.GetData(),Areas.Num(),Projection,Sheet);
                 });
             });
 #endif
@@ -194,8 +221,16 @@ class FLayer final : public ILayer {
 public:
     TSharedPtr<FObserver,ESPMode::ThreadSafe> Observer;
     FLayer():Observer(FSceneViewExtensions::NewExtension<FObserver>()){}
-    void Submit(TArray<FPane>&& Items) override {
-        FScopeLock Lock(&Observer->Guard);Observer->Published=MoveTemp(Items);
+    bool CompositesGlass() const override {
+#if defined(SAO_SYSTEM_HOVER)
+        return true;
+#else
+        return false;
+#endif
+    }
+    void Submit(TArray<FPane>&& Items,FPresentation Presentation) override {
+        FScopeLock Lock(&Observer->Guard);
+        Observer->Published=MoveTemp(Items);Observer->Pending=MoveTemp(Presentation);
     }
 };
 TSharedPtr<ILayer> Create(){return MakeShared<FLayer>();}

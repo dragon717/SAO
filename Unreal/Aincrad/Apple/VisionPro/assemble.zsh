@@ -29,10 +29,12 @@ if [[ "${SAO_USE_STAGED:-0}" != 1 ]];then
   if [[ ! -d "$stage/cookeddata" || ! -f "$stage/.sao-cooked-$cfg" ||
       ! -s "$stage/Manifest_UFSFiles_VisionOS.txt" ]] ||
       ! grep -qi 'Aincrad/Content/Localization/Game/zh-Hans/Game.locres' "$stage/Manifest_UFSFiles_VisionOS.txt" ||
-      [[
-      -n "$(find "$root/Config" "$root/Content" "$root/Shaders" "$root/Aincrad.uproject" -type f -newer "$stage/.sao-cooked-$cfg" -print -quit 2>/dev/null)" ]];then
+      [[ -n "$(find "$root/Config" "$root/Content" "$root/Shaders" "$root/Aincrad.uproject" -newer "$stage/.sao-cooked-$cfg" -print -quit 2>/dev/null)" ]];then
     "$engine/Build/BatchFiles/Mac/Build.sh" AincradEditor Mac Development -Project="$root/Aincrad.uproject" -WaitMutex -MaxParallelActions=4
-    "$engine/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$root/Aincrad.uproject" -target=Aincrad -unattended -nop4 -platform=VisionOS -clientconfig="$cfg" -skipbuildeditor -nocompileeditor -cook -map=/Engine/Maps/Entry -stage -pak -iostore -skippackage -NoCodeSign -xcodebuildoptions=CODE_SIGNING_ALLOWED=NO -utf8output
+    # The cooker invokes a separate ValidatePlatforms UBT process. It needs
+    # the same lock policy as the editor build or another target makes xros
+    # disappear from the platform list during a cook.
+    UBT_EXTRA_ARGS="${UBT_EXTRA_ARGS:-} -WaitMutex" "$engine/Build/BatchFiles/RunUAT.sh" -WaitForUATMutex BuildCookRun -project="$root/Aincrad.uproject" -target=Aincrad -unattended -nop4 -platform=VisionOS -clientconfig="$cfg" -skipbuildeditor -nocompileeditor -cook -map=/Engine/Maps/Entry -stage -pak -iostore -skippackage -NoCodeSign -xcodebuildoptions=CODE_SIGNING_ALLOWED=NO -utf8output
     [[ -d "$stage/cookeddata" ]] && touch "$stage/.sao-cooked-$cfg"
   fi
 fi
@@ -44,12 +46,19 @@ fi
 if [[ "$dest" != *.app || "$exe" != "$dest/"* ]];then print -u2 'error: Invalid app bundle layout.';exit 3;fi
 mkdir -p "$dest/cookeddata"
 /bin/zsh "$root/Apple/VisionPro/regions.zsh" "$dest"
+ditto "$root/Art/Map/Floor1.heights" "$dest/Floor1.heights"
 ditto "$root/Art/Avatar/FieldSwordsman.bin" "$dest/FieldSwordsman.bin"
 mkdir -p "$dest/People" "$dest/Showroom"
 for model in Look{0..5}; do
   /usr/bin/ditto "$root/Art/Showroom/$model.usdz" "$dest/Showroom/$model.usdz"
 done
-for model in Grove Motion RenLeft RenRight RenFace AdaFace RenHair AdaHair SmithHair Traveler0 Traveler1;do
+# The signed output is incremental. Drop retired packaged character files
+# when their source disappears, keeping the independent plant cache intact.
+models=(Grove Motion Traveler0Left Traveler0Right Traveler1Left Traveler1Right AdaFace AdaHair SmithHair Traveler0 Traveler1)
+for previous in "$dest"/People/*.bin(N);do
+  [[ "${previous:t}" == Plants.bin || -f "$root/Art/People/${previous:t}" ]] || /bin/rm -f "$previous"
+done
+for model in "${models[@]}";do
   ditto "$root/Art/People/$model.bin" "$dest/People/$model.bin"
 done
 /bin/zsh "$root/Apple/VisionPro/Launch/link.zsh"
@@ -75,4 +84,13 @@ opts=(-metalretainrefs -ForceDPCVars=r.Mobile.XRMSAAMode=0,r.MSAACount=1,r.Mobil
 [[ "$cfg" != Shipping ]] && opts+=(-metalgpudebug)
 printf '%s %s\n' "$(tr -d '\r\n' < "$stage/uecommandline.txt")" "${(j: :)opts}" > "$dest/uecommandline.txt"
 if [[ -d "$root/Intermediate/IOS/UPLBuild" ]];then rsync -a "$root/Intermediate/IOS/UPLBuild/" "$dest/";fi
+# Keep the display code in the signed bundle. Xcode resolves this build's
+# version before UBT writes Versions.xcconfig for the next invocation.
+if [[ "$cfg" != Shipping ]];then
+  revision="${CURRENT_PROJECT_VERSION##*.}"
+  [[ "$revision" == <-> ]] || { print -u2 "error: 无效的构建号 $CURRENT_PROJECT_VERSION";exit 7; }
+  printf '%03d%s' "$revision" "$(TZ=Asia/Shanghai /bin/date +%y%m%d%H%M)" > "$dest/SAOBuild.txt"
+else
+  rm -f -- "$dest/SAOBuild.txt"
+fi
 print "SAO | UE 5.9 | $cfg | visionOS | bundled $(du -sh "$dest/cookeddata" | awk '{print $1}')"

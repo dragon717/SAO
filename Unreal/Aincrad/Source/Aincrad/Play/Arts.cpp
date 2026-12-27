@@ -37,7 +37,7 @@ void Session::aggroBoar(){
 void Session::fistContact(V from,V to,double speed){
     auto& b=sim.boar;
     if(cooldown>0 || speed<.82 || speed>13. || !std::isfinite(speed) || !hasTracking ||
-       page!=Page::Hidden || mode!=Entry::Field || stopped || kept.fruit.hand==dominant ||
+       !canPlay() || stopped || kept.fruit.hand==dominant ||
        attack.index>=0 || b.phase==Phase::Down || b.phase==Phase::Lost)return;
     const V travel=to-from;
     if(!(length(travel)>.0001 && length(travel)<.39 && length(to-head())<1.41))return;
@@ -73,8 +73,8 @@ void Session::fistContact(V from,V to,double speed){
     }
 }
 void Session::physicalHit(V from,V to,double speed){
-    if(cooldown>0 || speed<=1.55 || speed>18. || !hasTracking || page!=Page::Hidden ||
-        mode!=Entry::Field || stopped || equipped!=Tool::Sword || kept.fruit.hand==dominant || attack.index>=0)return;
+    if(cooldown>0 || speed<=1.55 || speed>18. || !canPlay() ||
+        stopped || equipped!=Tool::Sword || kept.fruit.hand==dominant || attack.index>=0)return;
     const auto& grip=hand[dominant];
     V animal=sim.boar.p+Z*.714;
     // Hit the swept blade, including both ends of the shaft.
@@ -251,7 +251,7 @@ void Session::stepTools(const Command& cmd,double dt,bool edges){
                     }
                 }
             }
-            emit(Sound::Charge,head()+direction*.61,.47,technique,spec.element);
+            if(technique>0)emit(Sound::Charge,head()+direction*.61,.47,technique,spec.element);
         }else{
             attack.casting=true;
             attack.channel=cmd.guard;

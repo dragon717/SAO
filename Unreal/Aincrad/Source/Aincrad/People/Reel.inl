@@ -8,12 +8,14 @@ struct FSAOReel {
     std::FILE* Events=nullptr;
     uint64 LastSound=0;
 #include "People/Direction.inl"
+#if defined(SAO_UI_REHEARSAL)
+#include "People/MenuTake.inl"
+#endif
     TUniquePtr<FArchive> Stream;
     std::FILE* Source=nullptr;
     field::Regions Regions;
     TMap<int32,UProceduralMeshComponent*> Tiles;
     bool DreamLocked=false;
-    int DreamPreloadCount=0;
 #if !AINCRAD_VISIONOS
     bool Floor1HeroMounted=false;
     TArray<UHierarchicalInstancedStaticMeshComponent*> Floor1HeroHISMs;
@@ -102,9 +104,8 @@ struct FSAOReel {
             if(!Regions.preloadSphere(centerWorld,detailR,groundR,
                 [&](int id,bool shadow,const std::vector<field::RegionTri>& f){
                     Tiles.Add(id,L.Dressing->Page(shadow,f));
-                },&addedPages,true))return false;
+                },addedPages))return false;
             L.Dressing->PreloadAllAndLock(waypoints,115.0);
-            DreamPreloadCount=addedPages;
             DreamLocked=true;
             UE_LOG(LogTemp,Display,TEXT("SAO_DREAM_LOCK scene=%s pages=%d"),*Scene,addedPages);
         }
@@ -121,10 +122,10 @@ struct FSAOReel {
                     Tiles.Add(id,L.Dressing->Page(shadow,f));++changes;
                 },[&](int id){
                     if(auto** ptr=Tiles.Find(id)){(*ptr)->DestroyComponent();Tiles.Remove(id);++changes;}
-                },120000,true))return false;
+                },120000,Scene!=TEXT("entry_surface") && Scene!=TEXT("ui_motion")))return false;
             if(!changes)break;
         }
-        L.Dressing->Tick(L.Game,eye,true);
+        L.Dressing->Tick(L.Game,eye,Scene!=TEXT("entry_surface") && Scene!=TEXT("ui_motion"));
         return true;
     }
     FDelegateHandle Handler;
@@ -154,6 +155,20 @@ struct FSAOReel {
             Width=W;Height=H;
             UE_LOG(LogTemp,Display,TEXT("SAO_CINEMA dimensions=%dx%d"),Width,Height);
         }
+#if defined(SAO_UI_REHEARSAL)
+        if(Scene==TEXT("ui_motion") && FParse::Param(FCommandLine::Get(),TEXT("SAOTakeStills"))){
+            const int n=Start+Index;
+            if((AtlasTake && (n==75 || n==142 || (n>=284 && n<=315) || n==396 || (n>=409 && n<=440) || n==464 || n==620 || n==670 || (n>=689 && n<=714) || (n>=750 && n<=765) || n==828)) ||
+               n%30==0 || (n>=41 && n<=57) || (n>=148 && n<=170) || (n>=686 && n<=751) ||
+               (n>=790 && n<=900) || (n>=977 && n<=994) || (n>=1043 && n<=1056) || (n>=1110 && n<=1146) ||
+               (n>=1277 && n<=1291) || (n>=1620 && n<=1638) || (n>=1895 && n<=1950)){
+                TArray64<uint8> data;
+                FImageUtils::PNGCompressImageArray(W,H,MakeArrayView(Pixels),data);
+                const auto file=Base+FString::Printf(TEXT("-%04d.png"),n);
+                if(!FFileHelper::SaveArrayToFile(data,*file)){Finish(false);return;}
+            }
+        }
+#endif
         if(Raw){
             const size_t count=size_t(W)*H;
             if(std::fwrite(Pixels.GetData(),sizeof(FColor),count,Raw)!=count){Finish(false);return;}
@@ -178,14 +193,23 @@ struct FSAOReel {
         auto folder=FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("LocalProof/Reel"));
         IFileManager::Get().MakeDirectory(*folder,true);
         Base=folder/Scene;
-        auto cues=Base+TEXT("-events.csv");
+        const bool metrics=Scene==TEXT("ui_motion") && FParse::Param(FCommandLine::Get(),TEXT("SAOUIFrameTimes"));
+        auto cues=Base+(metrics?TEXT("-frames.csv"):TEXT("-events.csv"));
         Events=std::fopen(TCHAR_TO_UTF8(*cues),"w");
         if(!Events)return false;
-        std::fprintf(Events,"frame,time,cue,level,id,distance,pan\n");
+        if(!metrics)
+            std::fprintf(Events,"frame,time,cue,level,id,distance,pan\n");
         if(Scene==TEXT("tour") || Scene==TEXT("route") || Scene==TEXT("shoreview")){
             FString data=folder/(Scene==TEXT("shoreview")?TEXT("shore.csv"):TEXT("full.csv"));
             if(!Route.read(TCHAR_TO_UTF8(*data)))return false;
         }
+#if defined(SAO_UI_REHEARSAL)
+        if(metrics){
+            MeasureUI=true;
+            std::fprintf(Events,"frame,page,game_ms,render_ms,rhi_ms,gpu_ms,menu_ms,full,patches,uploads_bytes,status_uploads,meshes\n");
+            return true;
+        }
+#endif
         if(FParse::Param(FCommandLine::Get(),TEXT("SAOPipe"))){
             auto sock=Base+TEXT(".pipe");
             Raw=std::fopen(TCHAR_TO_UTF8(*sock),"wb");
@@ -212,11 +236,27 @@ struct FSAOReel {
         int frame=Start+Index;
         double t=double(frame)/Rate;
         Window->SetVisibility(false);
-        s.mode=Entry::Field;s.page=Page::Hidden;
-        if(!IsGameplay())s.elapsed=s.sim.now=t;
+        if(Scene!=TEXT("ui_motion")){
+            s.mode=Entry::Field;s.page=Page::Hidden;
+            if(!IsGameplay())s.elapsed=s.sim.now=t;
+        }
         V eye{},target{};double fov=46.;
         Model live;live.volumetric=L.Dressing->Flame.Ready();
-        if(IsGameplay()){
+        if(Scene==TEXT("ui_motion")){
+#if defined(SAO_UI_REHEARSAL)
+            if(!Source && !Landscape(L,{},Y)){Finish(false);return;}
+            if(!MenuFrame(L,Window,live,frame,eye,target,fov)){Finish(false);return;}
+#else
+            UE_LOG(LogTemp,Error,TEXT("Use Validation/record_spatial_ui.zsh"));Finish(false);return;
+#endif
+        }else if(Scene==TEXT("entry_surface")){
+            // Offscreen material check only. Never drive a headset camera.
+            auto& entry=s.arrival;entry.confirm(s.player.foot);
+            entry.phase=sat(frame/double(std::max(1,Total-1)));
+            const double up=smooth((entry.phase-.06)/.48);
+            eye=s.head()+X*(.18*up);target=eye+forward(-.16*up,-1.42+1.22*up);fov=87.;
+            objects(live,s);boar(live,s);
+        }else if(IsGameplay()){
             if(!Source && !Landscape(L,{},Y)){Finish(false);return;}
             Shoot(L,live,eye,target,fov,frame);
         }else if(!Route.frames.empty()){
@@ -250,6 +290,10 @@ struct FSAOReel {
         objects(live,s);boar(live,s);
         }
         if(!Landscape(L,eye,unit(target-eye))){Finish(false);return;}
+        if(Scene==TEXT("entry_surface")){
+            if(!L.Dressing->HoloGrid){Finish(false);return;}
+            L.Dressing->EntryWave(s.arrival,s.arrival.phase<1.);
+        }
 #if !AINCRAD_VISIONOS
         // 在每帧地形分页与 Dressing->Tick 完成后应用梦幻光照时段与《起始之城》波前状态，
         // 确保双天体、体积云雾、路灯、萤火虫与全息网格扫描波前零闪烁同步。
@@ -282,7 +326,7 @@ struct FSAOReel {
         L.Dressing->Flame.Draw(s,eye,true);
         L.Dressing->Display(SceneMesh,live,s);
 #if !AINCRAD_VISIONOS
-        if(IsFloor1Panorama()&&!Floor1HeroMounted){
+        if((IsFloor1Panorama()||Scene==TEXT("r9_flora_closeup")||Scene==TEXT("r9_bird_to_eye"))&&!Floor1HeroMounted){
             AActor* Host=Cast<AActor>(SceneMesh->GetOwner());
             MountFloor1HeroCluster(Host?Host:Pawn);
         }
@@ -298,7 +342,7 @@ struct FSAOReel {
         const bool active=SpellTake(Scene)!=ain::visit::Action::Recall || Scene==TEXT("fight")||Scene==TEXT("tether")||Scene==TEXT("cut")||Scene==TEXT("meteor")||
             Scene==TEXT("recall")||Scene==TEXT("storm");
         if(IsDreamTake()){
-            // 梦幻大场景按构图景别精细设置电影光圈：黄昏略浅虚化前景萤火虫，航拍/山川/巨石拱门深景深保证云海与藤蔓纤毫毕现。
+            // 梦幻大场景按构图景别精细设置电影光圈：黄昏略浅虚化前景萤火虫，航拍/山川/巨石拱门/瀑布深景深保证云海、水底与藤蔓纤毫毕现。
             Camera->PostProcessSettings.DepthOfFieldFstop=
                 Scene==TEXT("dream_twilight")?6.3f:
                 (Scene==TEXT("dream_mountain")||Scene==TEXT("dream_vine_arch")||Scene==TEXT("dream_panoramic")||IsFloor1Panorama())?11.0f:

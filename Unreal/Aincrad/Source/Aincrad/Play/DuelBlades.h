@@ -66,7 +66,7 @@ struct Blade:Bench {
         mill(Z*.967,X,Y*.56,10,{{0,.013,mount},{.013,.014,mount},{.049,.004,old},{.061,0.,0}});
     }
     void night(){
-        binding(-.009,.096,.015,10,shade(Carbon,.28),shade(Glove,.43),shade(Slate,.56));
+        binding(-.009,.096,.015,10,shade(Carbon,.28),shade(DarkWrap,.43),shade(Slate,.56));
         for(double z:{-.111,.083})collar(z,.02,.009,cold);
         mill({},X,Y*.81,8,{{-.172,0.,cold},{-.162,.018,cold},{-.146,.024,steel},
              {-.138,.023,cold},{-.120,.018,dark},{-.113,.016,0.}});

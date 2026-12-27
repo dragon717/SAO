@@ -43,17 +43,17 @@ inline void wrappedGrip(Model& g,V c,V u,V v,double halfSpan,int wraps){
 inline void drawShield(Model& g,V grip,Basis B,bool armed){
     using namespace dye;
     const double iron=shade(Iron,.59),rim=shade(Steel,.82),hide=shade(Leather,.53),bronze=shade(Brass,.65);
-    const V front=B.y,up=B.z,p=grip+front*.068;
+    const V front=B.y,up=B.z,p=grip+front*ShieldFace::reach;
     // Dished backing, rolled edge and hollow boss share a single closed section.
-    turnedFitting(g,p,B.x,up*(-1.17),26,{
+    turnedFitting(g,p,B.x,up*(-ShieldFace::stretch),26,{
         {.034,0,iron},{.028,.029,iron},{.009,.051,hide},{-.006,.063,hide},
-        {-.015,.163,iron},{-.016,.170,rim},{-.012,.173,iron},{.003,.173,rim},
+        {-.015,.163,iron},{-.016,.170,rim},{-.012,ShieldFace::radius,iron},{.003,ShieldFace::radius,rim},
         {.006,.169,iron},{.006,.16,hide},{.002,.158,hide},{.006,.125,iron},
         {.009,.124,rim},{.009,.114,iron},{.007,.112,hide},{.011,.074,iron},
         {.014,.073,rim},{.014,.058,iron},{.036,.046,rim},{.051,.027,iron},{.056,0,0}});
     for(int i=0;i<24;++i){
         const double angle=2*pi*i/24.;
-        const V dir=B.x*std::cos(angle)+up*(1.17*std::sin(angle));
+        const V dir=B.x*std::cos(angle)+up*(ShieldFace::stretch*std::sin(angle));
         const V bolt=p+dir*(i%2?.119:.066)+front*(i%2?.008:.013);
         turnedFitting(g,bolt,B.x,up*(-1.),6,{{0,.005,bronze},{.003,.004,shade(Brass,.8)},{.004,0,0}});
     }

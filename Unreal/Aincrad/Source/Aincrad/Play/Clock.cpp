@@ -58,6 +58,7 @@ void Session::stepWorld(double dt){
     stepBody(dt);
 }
 void Session::advance(const World& world,const Command& cmd,double dt){
+    voluntaryTravel=0;
     if(!std::isfinite(dt)||dt<=0)return;
     dt=std::min(dt,.25);
     const double frameTime=dt;
@@ -82,14 +83,18 @@ void Session::advance(const World& world,const Command& cmd,double dt){
     if(page==Page::Appearance && std::isfinite(cmd.parameter)){
         if(cmd.order==Order::Hue){
             kept.glass.mode=GlassMode::Tint;kept.glass.hue=sat(cmd.parameter);kept.revision++;
-        }else if(cmd.order==Order::TintStep){
-            kept.glass.strength=std::clamp(kept.glass.strength+cmd.parameter,.08,.83);kept.revision++;
+        }else if(cmd.order==Order::TintStep || cmd.order==Order::TintValue){
+            const double target=cmd.order==Order::TintStep?kept.glass.strength+cmd.parameter:.08+.75*sat(cmd.parameter);
+            const double strength=std::clamp(target,.08,.83);
+            if(std::abs(kept.glass.strength-strength)>.0001 || kept.glass.mode!=GlassMode::Tint){
+                kept.glass.mode=GlassMode::Tint;kept.glass.strength=strength;kept.revision++;
+            }
         }
     }
     if(mode==Entry::Idle){elapsed+=dt;return;}
     if(mode==Entry::Starting){
         elapsed+=dt;
-        if(elapsed-entered>=2.38){
+        if(arrival.enabled?arrival.advance(dt):elapsed-entered>=2.38){
             mode=Entry::Field;page=Page::Hidden;
             emit(Sound::Reveal,head()+aim()*.73,.70);
         }
@@ -110,13 +115,15 @@ void Session::advance(const World& world,const Command& cmd,double dt){
         impactStop=std::max(0.,impactStop-dt);
         attackFreeze=std::max(0.,attackFreeze-dt);
         if(cmd.physical){
-            if(bodyMove==0 && recoilSpan<=0 && page==Page::Hidden && !(sim.boar.phase==Phase::Lost))
+            if(bodyMove==0 && recoilSpan<=0 && canPlayThrough(cmd.order)){
                 moveBody(world,cmd.bodyStep/double(count),dt,true);
+                voluntaryTravel+=length(flat(feet()-prior));
+            }
             Command packet=cmd;
             if(!first)packet.roll=0;
             stepMotion(world,packet,dt);
         }
-        if(page==Page::Hidden && !attack.drawing && sim.boar.phase!=Phase::Lost &&
+        if(canPlayThrough(cmd.order) && !attack.drawing && !bodyMove && recoilSpan<=0 &&
            std::isfinite(cmd.drive) && std::isfinite(cmd.strafe) &&
            (std::abs(cmd.drive)>.001 || std::abs(cmd.strafe)>.001)){
             auto beforeMove=player;
@@ -126,10 +133,10 @@ void Session::advance(const World& world,const Command& cmd,double dt){
         feetDistance+=length(flat(feet()-prior));
         if(feetDistance>.852){feetDistance-=.852;emit(Sound::Foot,feet(),.36);}
         stepObjects(cmd,dt,first);
-        if(first && cmd.physical && cmd.jab && !cmd.gripped && !cmd.cancel && !cmd.treasurePick && cmd.order==Order::None)
+        if(first && cmd.physical && cmd.jab && !cmd.gripped && !cmd.cancel && !cmd.treasurePick && canPlayThrough(cmd.order))
             fistContact(cmd.fistFrom,cmd.fistTo,cmd.punchSpeed);
         if(first && cmd.physical && cmd.gripped && cmd.sweep && equipped==Tool::Sword && technique!=8 &&
-           page==Page::Hidden && !stopped && !attack.casting && cmd.sweepSpeed>1.55){
+           canPlayThrough(cmd.order) && !stopped && !attack.casting && cmd.sweepSpeed>1.55){
             if(cmd.swingStart && elapsed-lastWind>.108){
                 emit(Sound::Swipe,cmd.point,std::clamp(cmd.sweepSpeed/6.,.26,.95),-7,
                     Element::Physical,unit(cmd.point-cmd.previousPoint));
@@ -161,13 +168,15 @@ void Session::advance(const World& world,const Command& cmd,double dt){
             if(history.size()>=112)history.pop_front();
             history.push_back({sim});
         }
+        if(first && cmd.physical && cmd.shield.bash && canPlayThrough(cmd.order) && !bodyMove)
+            bashShield(cmd.shield);
         if(attackFreeze<=0)stepAttack(dt);
         if(sim.weather.active)storm::prepare(*this,world);
         stepWorld(dt);
         auto lastPose=motionSample(sim.boar);
         sim.boar.towed=false;
         if(cmd.physical && cmd.grabbing!=Species::None)drawCloser(world,cmd,dt);
-        if(impactStop<=0)stepEnemy(world,dt,cmd.guard);
+        if(impactStop<=0)stepEnemy(world,dt,cmd);
         updateMotion(sim.boar,lastPose,feet(),dt);
     }
 }

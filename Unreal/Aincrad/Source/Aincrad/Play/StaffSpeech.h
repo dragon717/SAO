@@ -28,9 +28,9 @@ struct StaffSpeech {
     }
     // Returns +1 to start local speech, -1 to close it, zero on steady frames.
     int apply(const Session& s,Command& c,bool optIn){
-        const bool live=optIn && s.mode==Entry::Field && s.page==Page::Hidden &&
+        const bool live=optIn && s.canPlayThrough(c.order) &&
             s.equipped==Tool::Spell && c.gripped && c.physical &&
-            c.order==Order::None && c.choose<0 && c.tracked;
+            (c.order!=Order::Back || s.page!=Page::Hidden) && c.choose<0 && c.tracked;
         if(!optIn || !c.gripped)failed=false; // retry on a fresh grip, never every frame
         if(!live || failed){
             if(primed && c.choose<0)c.cancel=true;

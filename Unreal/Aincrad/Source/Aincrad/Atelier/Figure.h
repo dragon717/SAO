@@ -69,7 +69,7 @@ struct Figure {
         sculptHead(rig,model,q,a.sex,a.t,a.smile,a.blink,a.lookRight,a.lookUp,a.mouth,a.fine);
         if(a.hair)mane(model.parts[Locks],q,a.sex,a.t,a.sway,a.wind,a.fine);
         for(int j=0;j<2;++j){
-            using Shape=renhands::Pose;
+            using Shape=handrig::Pose;
             const auto& hand=a.hands[j];
             auto shape=hand.pinch?Shape::Pinch:hand.tool==Tool::Spell?Shape::Staff:Shape::Sword;
             auto joints=rig.arms[j].script(shape,Cast::source(p.wrist[j]),Cast::source(p.fingers[j]),

@@ -1,7 +1,8 @@
 #pragma once
 #include "Play/SpatialControls.h"
 #include "Play/WorldDrag.h"
-#include "Play/WristRoll.h"
+#include "Play/GripStick.h"
+#include "Play/Forearm.h"
 #include "Play/WeaponDraw.h"
 #include "Play/CombatGestures.h"
 #include "Play/WorldGrip.h"
@@ -87,6 +88,8 @@ struct Loadout {
     bool shieldFalling=false,shieldDropped=false,shieldSeen=false,shieldLatch=false;
     double shieldFloorTime=0;
     LetGo shieldRelease;
+    ShieldStroke shieldStroke;
+    Forearm supportArm;
     Basis shieldAxes()const{
         auto rightAxis=unit(cross(shieldFront,shieldUp));
         return {rightAxis,shieldFront,unit(cross(rightAxis,shieldFront))};
@@ -99,10 +102,7 @@ struct Loadout {
             second.select(Tool::Sword,j,eye,homeForward);
             second.holster();
         }
-        if(second.side!=j){
-            if(sword.side==j)std::swap(second,sword);
-            second.side=j;
-        }
+        second.side=j;
         auto ground=[&](V p){V hit;return surfaceRay(world,p+Z*.46,-Z,hit,3.25)?hit.z:s.feet().z;};
         // The shield rests on the support side, below the ordinary drag path.
         // It has no menu button. Only open -> fingers around the actual grip
@@ -112,7 +112,7 @@ struct Loadout {
         Weapon::Contact palm;
         const bool valid=Weapon::palm(hand,j,palm);
         const V grip=palm.p;
-        const bool playing=s.page==Page::Hidden && s.kept.fruit.hand!=j && c.order==Order::None;
+        const bool playing=s.canPlayThrough(c.order) && s.kept.fruit.hand!=j;
         if(shieldFalling){
             for(double t=std::min(.15,dt);t>0;t-=1./120.){
                 double h=std::min(1./120.,t);
@@ -134,67 +134,116 @@ struct Loadout {
             if(!shieldDropped){shieldCentre=belt;shieldFront=homeForward;shieldUp=Z;}
             const bool near=valid && length(grip-shieldCentre)<.121 && !second.owned() && playing;
             if(!near)shieldArmed=false;
-            if(near && palm.open)shieldArmed=true;
-            if(near && shieldArmed && palm.closed){
+            if(near && palm.open && !steering)shieldArmed=true;
+            if(near && shieldArmed && palm.closed && !steering){
                 shield=true;shieldRest=grip;shieldCentre=grip;shieldSupplied=true;
                 shieldArmed=shieldDropped=shieldFalling=shieldSeen=false;
                 shieldRelease.reset();shieldLatch=true;
                 drag.cancel();motion={};c.bodyStep={};s.emit(Sound::Grip,grip,.41,-5);
             }
         }
+        if(!shield || !valid || !playing)shieldStroke.reset();
         if(shield && !valid){
             shieldSeen=false;shieldLatch=false;shieldRelease.reset();
         }
         if(shield && valid){
             const auto offset=grip-eye;
             const bool inView=dot(unit(offset),unit(forward))>.33 && length(offset)<1.24;
+            const bool relaxedGrip=hand.hasJoints && FingerGrip::read(hand.joints,true).loose;
             if(palm.closed)shieldLatch=true;
-            if(!hand.controller && palm.open && (!inView || !playing))shieldLatch=false;
+            if(!hand.controller && palm.open && !relaxedGrip && (!inView || !playing))shieldLatch=false;
             if(shieldSeen && dt>.0001 && dt<.12){
                 const auto v=clampLength((offset-shieldPrevious)/dt,4.3);
                 shieldVelocity=shieldVelocity+(v-shieldVelocity)*(1-std::exp(-dt/.07));
             }else shieldVelocity={};
             shieldPrevious=offset;shieldSeen=true;
-            if(shieldRelease.sample(dt,grip,eye,playing&&(hand.controller||inView),palm.open,shieldLatch,hand.controller)){
+            if(shieldRelease.sample(dt,grip,eye,playing&&!s.bodyMove&&(hand.controller||inView),palm.open&&!relaxedGrip,shieldLatch,hand.controller)){
                 shield=false;shieldFalling=true;shieldLatch=shieldSeen=false;shieldCentre=grip;
                 shieldVelocity.z=std::min(-.22,shieldVelocity.z);c.guard=false;
                 shieldRelease.reset();drag.cancel();motion={};c.bodyStep={};
             }else{
-                // Handle is at the metacarpal grip centre. The longitudinal
-                // axis follows the thumb web. The boss faces along the fist,
-                // including roll, independently of gaze and stance.
+                // Align the disc with the forearm. A wrist bend changes the
+                // stick, not the shield's facing or its point of contact.
                 shieldFront=unit(cross(palm.a,palm.x));shieldUp=palm.a;
-                if(motion.active){
+                shieldCentre=grip;
+                const V wristPoint=hand.controller?grip:hand.joints[0];
+                if(!hand.controller && supportArm.valid()){
+                    const Basis frame=palmAxes(hand.joints);
+                    shieldFront=unit(frame.world(supportArm.axis));
+                    shieldUp=unit(frame.y-shieldFront*dot(frame.y,shieldFront));
+                    const V inner=unit(cross(shieldFront,shieldUp))*(j==left?1.:-1.);
+                    const double size=length(hand.joints[9]-wristPoint);
+                    shieldCentre=wristPoint+shieldFront*(size*.83)+inner*.026;
+                }else if(motion.active && hand.controller){
                     shieldCentre=shieldRest+turn(motion.shieldDelta,s.player.yaw-std::atan2(forward.x,forward.y));
-                }else shieldRest=shieldCentre=grip;
-                c.guard|=dot(offset,unit(flat(forward)))>.14 && grip.z>eye.z-.66;
+                }
+                if(!hand.controller || !motion.active)shieldRest=shieldCentre;
+                if(playing && !s.bodyMove && !s.stopped && ain::play::valid(shieldAxes())){
+                    c.shield.active=true;
+                    c.shield.face={shieldCentre+shieldFront*ShieldFace::reach,shieldAxes()};
+                    if(hand.controller || supportArm.valid())
+                        shieldStroke.sample(c.shield,hand.controller?shieldCentre:wristPoint,eye-c.headOffset,eye,dt);
+                    else shieldStroke.reset();
+                    c.guard=shieldCentre.z>eye.z-.81 && length(flat(shieldCentre-eye))>.14;
+                }else shieldStroke.reset();
             }
         }
-        const bool permitted=s.mode==Entry::Field && s.page==Page::Hidden && !shield && s.kept.fruit.hand!=j;
+        const bool permitted=playing && !shield;
         second.update(dt,permitted?hand:Finger{},eye,homeForward,permitted,ground,forward);
         if(second.owned()||shield)c.palms[j].held=false;
         if(second.swingStart && !motion.active)s.emit(Sound::Swipe,second.tip(),.46,-7);
     }
     WorldDrag drag;
     DragOutput motion;
-    WristRoll wrist;
-    V trail[6]{},shieldRest{},perspective{},travelDirection{};
-    double intentAt=-10;
-    bool rollPending=false;
+    GripStick stick;
+    FingerGrip fingers;
+    V trail[6]{},shieldRest{},perspective{},rollDirection{};
+    bool steering=false;
+    void bareHand(Session& s,Command& c,const hands::Landmarks& joints,Forearm arm,
+                  bool tracked,bool blocked,double now,double dt,V eye,bool fullHand=true){
+        const int side=1-s.dominant;
+        supportArm=arm;
+        const bool caught=shield || second.owned() || second.returning() || callItem;
+        fingers=tracked?FingerGrip::read(joints,shield,stick.centredAt>=0):FingerGrip{};
+        const bool loose=fingers.loose;
+        Finger h;h.valid=tracked && fullHand;h.hasJoints=true;h.joints=joints;
+        const bool grip=h.valid && !loose && Weapon::hooks(h)>=3;
+        const bool spread=h.valid && !loose && !grip &&
+            length(joints[8]-joints[5])>.048 && length(joints[12]-joints[9])>.049 &&
+            length(joints[16]-joints[13])>.042;
+        const V at=(joints[5]+joints[17])*.5;
+        motion={};rollDirection={};steering=false;
+        // Only a real grasp can acquire an object. Empty space never moves the world.
+        if(grip && !blocked && !caught && s.page==Page::Hidden && !tether.clutch &&
+           !(tether.lastSelect>=0 && s.elapsed-tether.lastSelect<.78)){
+            if(int id=pickWeapon(s,eye,unit(at-eye)))requestRecall(id,s.elapsed);
+        }
+        motion.active=motion.consume=grip;
+        tether.gesture(s,c,motion,side,eye,h.valid?joints[0]:at,at,h.valid,blocked,spread,caught||callItem,locked);
+        motion={};
+        auto input=stick.sample(fingers,s.feet(),side,now,c.yaw,
+            tracked && !blocked && !tether.busy() && !second.owned() && !second.returning() &&
+            !callItem && s.canPlayThrough(c.order) && !s.bodyMove,
+            locked && s.sim.boar.active(),s.sim.boar.p-s.feet(),
+            !s.stopped && !s.attack.casting && s.attack.index<0 && s.cooldown<=0,!shield && !shieldArmed);
+        steering=input.engaged;motion.yawDelta=input.yawDelta;
+        motion.delta=input.velocity*std::clamp(dt,0.,.084);
+        motion.active=length(motion.delta)>1e-7;
+        motion.consume=steering || tether.busy();
+        rollDirection=input.roll;
+    }
     bool locked=false,shield=false,hasLoadout=false,wasDragging=false,bodyVisible=false;
-    double lastLock=-10,rollAt=-10,
-        waitingInput=-10,lastChosen=-10,nearArc=.66,turnAt=-10,settle=.0,dragDistance=0;
-    int streak=0,heldGesture=-1;
-    V dragSum{};
+    double lastLock=-10,rollAt=-10,waitingInput=-10,nearArc=.66;
+    int streak=0;
     Tool equipped=Tool::Palm;
     int dominant=1;
     Weapon& active(){return equipped==Tool::Spell?staff:sword;}
     const Weapon& active()const{return equipped==Tool::Spell?staff:sword;}
     void clearInput(){
         if(second.held())second.state=Weapon::State::Lost;
-        shieldSeen=shieldLatch=false;shieldRelease.reset();edge.reset();fist={};selected.clear();tether.cancel();callItem=0;
-        drag.cancel();wrist.cancel();rollPending=false;motion={};wasDragging=false;intentAt=-10;dragSum={};
-        waitingInput=-10;streak=0;heldGesture=-1;
+        shieldSeen=shieldLatch=false;shieldRelease.reset();shieldStroke.reset();supportArm={};edge.reset();fist={};selected.clear();tether.cancel();callItem=0;
+        drag.cancel();stick.release();fingers={};rollDirection={};steering=false;motion={};wasDragging=false;
+        waitingInput=-10;streak=0;
         if(sword.held())sword.state=Weapon::State::Lost;
         if(staff.held())staff.state=Weapon::State::Lost;
     }
@@ -214,7 +263,7 @@ struct Loadout {
         if(s.elapsed-lastLock<.28)return false;
         auto& b=s.sim.boar;
         if(locked&&explicitToggle){locked=false;lastLock=s.elapsed;return true;}
-        if(!b.active())return false;
+        if(locked || !b.active())return false;
         V to=b.p+Z*.64-o;
         if(length(to)>28. || (!explicitToggle&&dot(unit(to),unit(d))<std::cos(.099+std::atan2(.40,length(to)))))return false;
         auto h=s.trace(o,to,length(to)+.2);
@@ -223,34 +272,33 @@ struct Loadout {
         s.emit(Sound::Touch,b.p+Z*1.1,.34);
         return true;
     }
-    void finishDrag(const Session& s,Command& c,double dt){
-        if(motion.active&&!wasDragging){
-            dragSum={};shieldRest=shieldCentre;
-        }
-        if(motion.active && s.page==Page::Hidden && c.order==Order::None){
-            c.guard|=motion.guarding;
+    void finishDrag(const Session& s,Command& c,double){
+        if(motion.active&&!wasDragging)shieldRest=shieldCentre;
+        if(motion.active && s.canPlayThrough(c.order)){
+            if(!shield)c.guard|=motion.guarding;
             c.bodyStep=motion.delta;
-            dragSum=dragSum+motion.delta;
-            dragDistance+=length(motion.delta);
-            if(length(motion.delta)/std::max(.001,dt)>.19){
-                travelDirection=unit(flat(motion.delta));intentAt=s.elapsed;
-            }
         }
-        if(std::hypot(c.drive,c.strafe)>.25){
-            travelDirection=unit(heading(c.yaw)*c.drive+heading(c.yaw+pi*.5)*c.strafe);intentAt=s.elapsed;
-        }
-        if(rollPending && s.elapsed-rollAt>=1.20 && s.mode==Entry::Field && s.page==Page::Hidden &&
-           !s.stopped && s.attack.index<0 && !s.bodyMove && c.order==Order::None){
-            const V v=(s.elapsed-intentAt<.95)?travelDirection:heading(c.yaw);
+        if(length(rollDirection)>.99 && s.elapsed-rollAt>=1.20 && s.canPlayThrough(c.order) &&
+           !s.stopped && !s.attack.casting && s.attack.index<0 && !s.bodyMove && s.cooldown<=0 && s.recoilSpan<=0){
+            c.rollDirection=rollDirection;
+            const V v=rollDirection;
             double side=dot(v,heading(c.yaw+pi*.5)),front=dot(v,heading(c.yaw));
             c.roll=std::abs(side)>.62?(side>0?9:8):(front<-.5?12:10);
             rollAt=s.elapsed;drag.cancel();c.bodyStep={};
         }
-        rollPending=false;
+        rollDirection={};
         wasDragging=motion.active;
     }
     void update(Session& s,Command& c,const World& world,double dt,V eye,V look,bool reserved){
         c.physical=true;
+        if(hasLoadout && dominant!=s.dominant){
+            // Change the roles, not the inventory. Never turn a held main
+            // sword into a lost offhand sword that masks the carried shield.
+            clearInput();dominant=s.dominant;second.side=1-dominant;
+            sword.side=staff.side=dominant;
+            c.bodyStep={};c.drive=c.strafe=0;c.roll=0;
+            shieldArmed=false;clenched[0]=clenched[1]=false;
+        }
         if(s.mode==Entry::Field){
             fitBlades(heroRole);
             supportItems(s,c,dt,eye,look,world);
@@ -270,8 +318,7 @@ struct Loadout {
             if(surfaceRay(world,at+Z*.42,-Z,hit,3.64))return hit.z;
             return s.feet().z;
         };
-        const bool free=inField && !reserved && s.kept.fruit.hand<0 && s.page==Page::Hidden &&
-            c.order==Order::None && c.choose<0;
+        const bool free=s.canPlayThrough(c.order) && !reserved && s.kept.fruit.hand!=s.dominant && c.choose<0;
         if(callItem && (s.elapsed>callUntil || s.page!=Page::Hidden))callItem=0;
         for(int j=0;j<2;j++){
             auto& h=c.palms[j];
@@ -304,7 +351,7 @@ struct Loadout {
         }
         c.press=c.release=false;
         const bool unarmed=equipped==Tool::Palm || (!active().owned() && !active().returning() && active().state!=Weapon::State::Near);
-        fist.apply(c,s.dominant,eye,dt,free && unarmed && !s.bodyMove && s.cooldown<=0 && !motion.active);
+        fist.apply(c,s.dominant,eye,dt,free && unarmed && !s.bodyMove && s.cooldown<=0);
         if(!inField || equipped==Tool::Palm){edge.reset();return;}
         auto& w=active();
         const bool quick=equipped==Tool::Sword?s.technique==8:s.magic==8;

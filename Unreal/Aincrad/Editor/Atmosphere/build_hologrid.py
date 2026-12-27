@@ -45,14 +45,15 @@ wave_width_p = node('ScalarParameter', parameter_name='WaveWidth', default_value
 grid_mode_p = node('ScalarParameter', parameter_name='GridMode', default_value=0.0)
 grid_opacity_p = node('ScalarParameter', parameter_name='GridOpacity', default_value=1.0)
 grid_scale_cm_p = node('ScalarParameter', parameter_name='GridScaleCm', default_value=320.0)
+entry_p = node('ScalarParameter', parameter_name='FootEntry', default_value=0.0)
 
 # 轻微沿世界法线外抬 3.0cm，杜绝全息网壳与底层稳态实景共面 z-fighting 闪烁（GridMode>=1.5 归零）
 wpo_expr = custom(
     """
 float active = 1.0 - smoothstep(1.5, 1.9, GridMode);
-return normalize(NWS + float3(0.0, 0.0, 0.001)) * (3.2 * active);
+return normalize(NWS + float3(0.0, 0.0, 0.001)) * (lerp(3.2, 0.45, FootEntry) * active);
 """,
-    dict(NWS=wnrm, GridMode=grid_mode_p),
+    dict(NWS=wnrm, GridMode=grid_mode_p, FootEntry=entry_p),
     3,
 )
 setout(wpo_expr, 'WORLD_POSITION_OFFSET')
@@ -107,7 +108,8 @@ float gridSoft = gridLine * moireFade + lineMacro * 0.55;
 // 3) 具现化扫描波前裁决（以水平距为主叠加少量垂直高度，使山峰/浮空岛更有层次感）
 float3 delta = WPos - WaveOrigin;
 float distCm = length(float3(delta.x, delta.y, delta.z * 0.32));
-float safeW = max(WaveWidth, 120.0);
+// The film starts 52 metres away. The headset starts at a 32 cm footprint.
+float safeW = max(WaveWidth, lerp(120.0, 6.0, FootEntry));
 // 远岸扫描带自适应拓宽增强因子（响应 R5 盲审备注：电光青->鎏金双色带在远岸略纤细）
 float farWaveBoost = smoothstep(65.0, 260.0, distCamM);
 
@@ -151,6 +153,15 @@ float3 finalRgb = holoRgb * holoMask + crestRgb * waveSpark * lerp(1.52, 1.82, f
 float holoAlpha = saturate(lerp(0.94, 0.99, saturate(gridSoft + fresnel * 0.35))) * holoMask;
 float finalAlpha = saturate(max(holoAlpha, waveSpark * 0.98)) * saturate(GridOpacity);
 
+if (FootEntry > 0.5) {
+    // Keep the contour narrow at arm's length. The blue lattice is bound to
+    // the same terrain, arch and water triangles that receive the final colour.
+    float edge = 1.0 - smoothstep(0.03, 0.28, abs((distCm - WaveRadius) / safeW));
+    float3 edging = lerp(float3(.20, .78, 1.26), float3(1.26, .73, .18), goldLerp);
+    finalRgb = holoRgb * holoMask * .73 + edging * edge * .68;
+    finalAlpha = max(.93 * holoMask, .74 * edge) * saturate(GridOpacity);
+}
+
 return float4(finalRgb, finalAlpha);
 """,
     dict(
@@ -164,6 +175,7 @@ return float4(finalRgb, finalAlpha);
         GridMode=grid_mode_p,
         GridOpacity=grid_opacity_p,
         GridScaleCm=grid_scale_cm_p,
+        FootEntry=entry_p,
     ),
     4,
 )
