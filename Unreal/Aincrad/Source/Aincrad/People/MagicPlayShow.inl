@@ -33,7 +33,6 @@ struct FMagicPlayShow {
     std::vector<ain::play::Sim> ShowcaseHistory;
     ain::play::Sim InitialSim{};
     bool bInitialCaptured = false;
-    size_t LastTreeHash = 0;
 
     // 自动检测当前磁盘/资源内的 T_RealCanopy 是否已升级为 4x2 (4096x2048)，防止过渡期采样错位。
     static bool DetectAtlas4x2(UMaterialInterface* RealMat) {

@@ -8,7 +8,6 @@ namespace ain::play::legacySpell {
 using namespace dye;
 constexpr double circle=2*pi, field=6.3/13.;
 constexpr double heights[]={3.5,7.5,11.5,16,21,27}, radii[]={9,4.8,7.2,3.8,11.5,3};
-constexpr int figures[]={3,4,6,5,8,3};
 inline double wrap(double f){return f-std::floor(f);}
 inline V normal(V n){return unit(cross(n,std::abs(n.z)>.93?Y:Z));}
 inline int color(Element e){
@@ -369,39 +368,6 @@ inline void funnel(Model& g,V p,double t,bool fire,double fade=1){
             V next=p+(top-p)*(i/32.)+radial(noise(i+(a<.1?71:37))*circle)*(.16+noise(i)*.46);
             g.line(last,next,a>.07&&a<.1?.012:.057,.022,shade(Glacier),4);last=next;
         }
-    }
-}
-inline void clockFace(Model& g,const Session& s,bool rewind){
-    double age=rewind?s.attack.charge-.32:s.elapsed;
-    for(auto it=s.events.rbegin();!rewind&&it!=s.events.rend();++it)if(it->cue==Sound::Stop){age=s.elapsed-it->time;break;}
-    double hand=.9-(rewind?age*4.6:0),spin=(.9-hand)*.087,write=sat(age*1.8);
-    Face f{g,s.feet()+Z*48,X,Y,.69*144};
-    f.arc(.985,.008,Flare,0,write,192);f.arc(.952,.004,Flare,0,write,192);
-    for(int i=0;i<60*write;i++){
-        double a=(i+.5)*circle/60;
-        f.stroke(f.at(a,.93),f.at(a,.952),.0028,Flare);
-        f.arc(.675,.007,Ember,a+2*spin,1./120,240);
-    }
-    for(int i=0;i<72*write;i++)f.rune((i+.5)*circle/72+spin*.6,.89,.021,i*7+1,Flare);
-    for(int i=0;i<12*write;i++){
-        double a=(i+.5)*circle/12-spin;
-        Face h{g,f.at(a,.772),X,Y,f.r};
-        h.arc(.078,.0045,Flare,0,1,24);h.arc(.092,.002,Ember,0,1,24);
-        f.rune(a,.772,.059,i*5+3,Flare);
-    }
-    Face{g,f.c,X,Y,f.r*.635}.seal(Element::Time,spin*2,write);
-    if(write>.75)for(int i=0;i<2;i++){
-        double a=i?hand/12+2.2:hand,d=i?.38:.6;
-        V q=f.at(a,d*.74),side=f.dir(a+pi/2)*(f.r*.032);
-        f.stroke(f.c,f.at(a,d),.005,Flare);
-        g.quad(f.at(a,d*.65),q+side,f.at(a,d*.83),q-side,shade(Flare));
-        Face{g,f.at(a,-d*.1),X,Y,f.r}.arc(.027,.005,Flare);
-        if(rewind)f.arc(1-wrap(age*1.6+i*.5),.005,Ember);
-    }
-    for(int i=0;i<900;i++){
-        V p=s.feet()+radial(i*2.4)*(1.2+22*std::pow(noise(i+44),.7))+Z*(.2+5.5*std::pow(noise(i+55),1.6));
-        double r=.021*sat(age*9)*(.7+.3*std::cos(i+age*3));
-        grain(g,p,Z*r*2,r*.32,Flare);
     }
 }
 inline void seam(Model& g,V p,V q,double t,double surge=-1){

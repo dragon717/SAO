@@ -655,18 +655,12 @@ struct FDreamLighting {
         CurrentMood = Mood;
         bAppliedOnce = true;
 
-        if (Dressing && Dressing->SkyShell) {
-            Dressing->SkyShell->SetVisibility(Mood == EDreamMood::Standard);
-        }
-
         const float MoodVal = float(int(Mood));
         if (WaterfallMat) {
             WaterfallMat->SetScalarParameterValue(TEXT("TimeMood"), MoodVal);
         }
         if (Dressing) {
-            if (Dressing->Water) {
-                Dressing->Water->SetScalarParameterValue(TEXT("TimeMood"), MoodVal);
-            }
+            Dressing->SetSkyShellVisible(Mood == EDreamMood::Standard);
             const float fireflyGlow = (Mood == EDreamMood::VioletTwilight) ? 1.85f
                                     : (Mood == EDreamMood::GoldenDawn)     ? 0.55f : 0.18f;
             const float petalGlow   = (Mood == EDreamMood::GoldenDawn)     ? 1.45f

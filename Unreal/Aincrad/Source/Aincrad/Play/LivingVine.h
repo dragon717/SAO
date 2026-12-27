@@ -179,7 +179,7 @@ inline std::vector<ain::V> sampleCatenaryBridge(
     return pts;
 }
 
-// 藤蔓基因参数：落实四力合成权重、临界直径、分级几何偏置与叶序参数。
+// 藤蔓基因参数：落实四力合成权重、分级几何偏置与叶序参数。
 struct VineGenome {
     uint64_t seed = 1001u;
     double ageYears = 12.0;          // 自然藤龄（年），与 magicGrowth 共同驱动藤长/分叉/叶片展开
@@ -196,7 +196,6 @@ struct VineGenome {
     double wAdhesion = 0.85;
     double wGravity = 0.22;
     double maxFloatLength = 0.70;    // 超过此悬空自由长度后重力压制主方向触发自然脱附
-    double maxTwineDiameter = 0.08;  // Goriely & Neukirch 临界缠绕直径（米）：粗柱严禁螺旋！
 
     // 可调生态扩展参数，赋予默认值以保持简洁构造与跨模块兼容。
     double maxLength = 12.0;         // 单株成熟主藤最大攀爬总长（米）
@@ -215,7 +214,6 @@ struct VineGenome {
     bool leafBaseAtHighV = true;     // RTR1 图集叶柄默认在底端 v1、叶尖在顶端 v0
     bool forceHangAfterCling = false;// 若为 true，主藤到达 clingStopRatio 后主动脱离垂悬
     double clingStopRatio = 0.75;    // 主动垂悬起始比例（例如拱腹垂帘）
-    bool useSolid3DLeaf = true;      // 启用全不透明 3D 实体心形/三裂爬山虎叶 + 真实叶柄
 };
 
 // 运行期轻量藤蔓状态：全 POD 风格零指针，便于 Session::history 直接值拷贝实现 8 键时溯完美复原。
@@ -966,23 +964,6 @@ inline void addSolidIvyLeafRTR1(
     mesh.stats.leafClusterCount++;
     if (autumn) mesh.stats.autumnLeafCount++;
     else mesh.stats.greenLeafCount++;
-}
-
-// 兼容旧接口名称：内部已直接路由到 3D 实体心形三裂爬山虎叶（彻底消灭方形平面贴片！）。
-inline void addCurvedLeafCard(
-    VineMesh& mesh,
-    const ain::V& petiolePos,
-    const ain::V& tipDir,
-    const ain::V& outNorm,
-    double width,
-    double length,
-    double archLift,
-    double wingCurl,
-    bool autumn,
-    bool baseAtHighV,
-    bool flipU) {
-    addSolidIvyLeafRTR1(mesh, petiolePos, tipDir, outNorm,
-                       width, length, archLift, wingCurl, autumn, baseAtHighV, flipU);
 }
 
 // 沿单条藤枝按二列对生/互生叠瓦叶序铺设 3D 实体爬山虎叶（基部老叶大而深→嫩尖小而翠）。

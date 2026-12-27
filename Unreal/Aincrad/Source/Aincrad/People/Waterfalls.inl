@@ -5,14 +5,6 @@
 // 2) 零文件冲突：DreamLighting.inl 仅需 #include 并调用 BuildDreamWaterfalls(...)。
 #if !AINCRAD_VISIONOS
 
-// 返回指定阶次瀑布在瀑底水潭的参考入水点，供雾团、反弹光与彩虹光晕对齐。
-inline ain::V DreamWaterfallSplashPoint(int StageId) {
-    for (const auto& St : ain::land::dreamWaterfallStages()) {
-        if (St.stage == StageId) return St.botCenter;
-    }
-    return ain::V{-52.0, -2858.0, 8.20};
-}
-
 // 统一构建全部 3 段梯级瀑布弧形水幕网格：
 // - Stage 1（上瀑）：高崖源头飞瀑 + 外层轻纱水帘；
 // - Stage 2（中瀑双叠宽幕，L3 主景）：南北双股分水宽幕绕开中央苔藓分水礁 {-63,-2858} +

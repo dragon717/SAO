@@ -981,34 +981,6 @@ inline void stepLivingTree(LivingTreeState& st, double dt) {
     }
 }
 
-// 射线与活树主干圆柱胶囊体求交，供雷闪/挥剑/法术精确选中。
-inline bool hitTreeTrunk(const LivingTreeState& st, V rayOrigin, V rayDir, double maxDist,
-                         double& outT, V& outHitPos, V& outHitNormal) {
-    if (st.severed) return false;
-    const V d = unit(rayDir);
-    if (length(d) < 0.5) return false;
-    const double H = treeHeightOf(st.genome);
-    const double r = std::max(0.18, trunkBaseRadius(st.genome) * 1.15);
-    const double ox = rayOrigin.x - st.rootPos.x;
-    const double oy = rayOrigin.y - st.rootPos.y;
-    const double a = d.x * d.x + d.y * d.y;
-    if (a < 1e-8) return false;
-    const double b = 2.0 * (ox * d.x + oy * d.y);
-    const double c = ox * ox + oy * oy - r * r;
-    const double disc = b * b - 4.0 * a * c;
-    if (disc < 0.0) return false;
-    const double sq = std::sqrt(disc);
-    double t = (-b - sq) / (2.0 * a);
-    if (t < 0.05) t = (-b + sq) / (2.0 * a);
-    if (t < 0.05 || t > maxDist) return false;
-    const V hit = rayOrigin + d * t;
-    if (hit.z < st.rootPos.z - 0.1 || hit.z > st.rootPos.z + H * 0.85) return false;
-    outT = t;
-    outHitPos = hit;
-    outHitNormal = unit(V{hit.x - st.rootPos.x, hit.y - st.rootPos.y, 0.0});
-    return true;
-}
-
 // 检测 9 号术雷闪的二维射线楔形平面是否横切树干，并返回精确切面高度、法线与倾倒方向。
 inline bool wedgeHitsTree(const LivingTreeState& st, V start, V r0, V r1,
                           double& outCutH, V& outCutN, V& outPushDir) {

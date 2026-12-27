@@ -81,7 +81,7 @@ struct WaterfallStage {
     double fallSpeed = 1.4;      // 建议材质下落速度参数
 };
 
-inline constexpr WaterfallStage waterfallStages[]={
+inline constexpr std::array<WaterfallStage,3> waterfallStages={{
     // 1) 上瀑：高崖源头飞瀑 {-142,-2892,37.5} → {-118,-2874,24.2}
     {
         1, "上瀑",
@@ -106,16 +106,8 @@ inline constexpr WaterfallStage waterfallStages[]={
         false, {}, 0.0, 0.0,
         8.5, 1.25
     }
-};
-inline constexpr int waterfallStageCount = int(sizeof(waterfallStages)/sizeof(waterfallStages[0]));
-
-// 导出 3 段瀑布共享容器接口，供 Context.cpp / Waterfalls.inl / VineDressing.cpp / Direction.inl 直接遍历。
-inline const std::array<WaterfallStage, 3>& dreamWaterfallStages(){
-    static const std::array<WaterfallStage, 3> stages={{
-        waterfallStages[0], waterfallStages[1], waterfallStages[2]
-    }};
-    return stages;
-}
+}};
+inline constexpr const auto& dreamWaterfallStages(){return waterfallStages;}
 
 // 星落溪流控制节点：源头高崖 → 上瀑(1) → 悬潭 → 中瀑双叠宽幕(2, L3 主景) →
 // 翡翠碧潭 → 蜿蜒大 S 弯急流(y≈-2832→-2886→-2838) → 下瀑跌水(3) →

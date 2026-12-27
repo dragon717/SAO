@@ -1,10 +1,6 @@
 #pragma once
 #include "People/Resident.h"
 namespace ain::atelier {
-inline double fenceDuration(int move){
-    constexpr double seconds[]={3.1,4.35,3.35,4.05,3.95,3.4,4.18,3.86,3.12};
-    return seconds[std::clamp(move,0,8)];
-}
 // One cycle returns to the common guard. Angles are radians in the actor frame.
 inline people::BodyPose fence(people::Cast&,int sex,int move,double u,V base,double yaw){
     using namespace ain::play;
